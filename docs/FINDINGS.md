@@ -356,7 +356,7 @@ python3 decomp/configure.py
 ninja -C decomp        # última linha: OK: build/EBOOT.elf é idêntico ao original
 ```
 
-## P-NOVO — Primeiro C++ dentro do build: 12 funções do jogo compiladas pela cadeia da Sony, EBOOT ainda idêntico; objdiff a 100%  ✅ 11/12/2026
+## P-105 — Primeiro C++ dentro do build: 12 funções do jogo compiladas pela cadeia da Sony, EBOOT ainda idêntico; objdiff a 100%  ✅ 11/12/2026
 
 Pacote T-53 e início da Fase 3. As 11 funções do T-01 (P-102), mais a segunda cópia do construtor,
 saem de `experiments/` e entram no build como `decomp/src/unknown/<endereço>.cpp`. Passo a passo em

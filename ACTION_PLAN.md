@@ -144,14 +144,14 @@ a Fase 2.
 **Pronto quando:** o build a partir do asm dá o SHA-256 do ELF limpo (marco **M0**).
 
 **Situação (11/12/2026): M0 alcançado (P-104).** `python3 decomp/configure.py && ninja -C decomp` dá um ELF idêntico
-ao `base/EBOOT.elf` (`decomp/README.md`). O 2.4 (`objdiff`, T-53) também está feito (P-NOVO da Fase 3).
+ao `base/EBOOT.elf` (`decomp/README.md`). O 2.4 (`objdiff`, T-53) também está feito (P-105).
 
 ### Fase 3 — Decompilação, função por função
 
 Fluxo de cada função: Ghidra/`m2c` dá o rascunho em C → ajusta até o `objdiff` mostrar 100% → troca o
 asm pelo C → `check` do binário inteiro continua passando.
 
-**Situação (11/12/2026): começou.** O build já leva C++: as 12 funções do T-01 estão em
+**Situação (11/12/2026): começou (P-105).** O build já leva C++: as 12 funções do T-01 estão em
 `decomp/src/unknown/`, compiladas pela cadeia da Sony (psp-gcc 1.7.1 + o montador 2.14 dela), e o EBOOT
 continua idêntico. O `objdiff` dá 100% nas 12. Antes de abrir os pacotes de decompilação:
 - [~] T-60 tipos compartilhados (`decomp/include/unknown.h` começado);

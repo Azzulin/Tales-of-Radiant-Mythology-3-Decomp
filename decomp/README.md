@@ -107,7 +107,7 @@ None of this blocks phase 3. It only means those bytes cannot move yet.
    `objdiff-cli report generate -p decomp`, or the `objdiff` GUI on `decomp/`. The *target* is the
    original assembly of the same range; the *base* is your compiled file.
 
-How the C/C++ side is built (P-NOVO in `docs/FINDINGS.md`):
+How the C/C++ side is built (P-105 in `docs/FINDINGS.md`):
 - **Sony's toolchain.** Each file is compiled by psp-gcc 1.7.1 *and assembled by Sony's assembler
   (binutils 2.14)*. The modern assembler expands `move` and `break` differently, and changes 6 of the
   first 11 functions.

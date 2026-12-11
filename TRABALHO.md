@@ -23,8 +23,7 @@ of done. The maintainer's full reasoning (in Portuguese) is in [`ORGANIZACAO.md`
 Want to do something that isn't listed? Open a **"Propose work"** issue; the maintainer turns it into
 a package.
 
-Package issues are being opened by the maintainer. If the one you want has no issue yet, ask in
-[Discussions → Q&A](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/discussions).
+Each package ID below links to its issue; all of them carry the [`package`](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues?q=is%3Aissue+label%3Apackage) label.
 
 The [project board](https://github.com/users/Azzulin/projects/1) shows every package by status. It is a view of the issues: if the board
 and an issue disagree, the issue's assignee wins.
@@ -38,20 +37,20 @@ for claims · **blocked** = waits for another package.
 
 | ID | Package | Type | Needs | Done when |
 |---|---|---|---|---|
-| T-01 | **Flags of the game's own C++** (plan 1.4) | open, 1 owner | — | 5 to 10 game functions print `IGUAL` in `ferramentas/compara_funcao.py`; the flags are recorded in a `P-NOVO` entry |
-| T-02 | **`ext`/`ins`** (1.6% of game functions use Allegrex `ext`/`ins`, which GCC 3.3.3 doesn't emit) | open, 1 owner | — | a compiler or patch that emits them and matches one affected function, or a `P-NOVO` entry showing none exists |
-| T-03 | **Compilation-unit map** (plan 1.5) → `MAPA_EBOOT.md` | maintainer | T-01 helps | every region of `.text` has an owner (source file, library, or "unknown") |
+| [T-01](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/1) | **Flags of the game's own C++** (plan 1.4) | open, 1 owner | — | 5 to 10 game functions print `IGUAL` in `ferramentas/compara_funcao.py`; the flags are recorded in a `P-NOVO` entry |
+| [T-02](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/2) | **`ext`/`ins`** (1.6% of game functions use Allegrex `ext`/`ins`, which GCC 3.3.3 doesn't emit) | open, 1 owner | — | a compiler or patch that emits them and matches one affected function, or a `P-NOVO` entry showing none exists |
+| [T-03](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/3) | **Compilation-unit map** (plan 1.5) → `MAPA_EBOOT.md` | maintainer | T-01 helps | every region of `.text` has an owner (source file, library, or "unknown") |
 
 ### Free names (libraries and dictionaries)
 
 | ID | Package | Type | Where it stands |
 |---|---|---|---|
-| T-06 | Names for the `sceLibc` exports that have none (SHA-1 name dictionary) | open | 126 without a name (`libc_sem_nome` in `simbolos/eboot.csv`) |
-| T-07 | Names for the 2,921 `EXP_ALFASYSTEM` exports (SHA-1 name dictionary) | open | not tried yet |
-| T-08 | LibTomCrypt: match the rest | open | psp-gcc 1.7.1 `-O3`: 21 identical, 291 different, 153 without a candidate |
-| T-09 | TomsFastMath: match | open | no results yet |
-| T-10 | Missing SDK libraries: `libm` and the region around `0x08AB3600` (`libgu` is a candidate) | open | `libm`: 11 of 216 identical |
-| T-11 | Labels already known from the translation project (95 pointer tables, `oldata` loader `0x08A04184`, synopsis table `0x08CF2F08`, `namco.bdi` opening, frame loop) | maintainer | — |
+| [T-06](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/6) | Names for the `sceLibc` exports that have none (SHA-1 name dictionary) | open | 126 without a name (`libc_sem_nome` in `simbolos/eboot.csv`) |
+| [T-07](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/7) | Names for the 2,921 `EXP_ALFASYSTEM` exports (SHA-1 name dictionary) | open | not tried yet |
+| [T-08](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/8) | LibTomCrypt: match the rest | open | psp-gcc 1.7.1 `-O3`: 21 identical, 291 different, 153 without a candidate |
+| [T-09](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/9) | TomsFastMath: match | open | no results yet |
+| [T-10](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/10) | Missing SDK libraries: `libm` and the region around `0x08AB3600` (`libgu` is a candidate) | open | `libm`: 11 of 216 identical |
+| [T-11](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/11) | Labels already known from the translation project (95 pointer tables, `oldata` loader `0x08A04184`, synopsis table `0x08CF2F08`, `namco.bdi` opening, frame loop) | maintainer | — |
 
 ### Naming by game area (15,826 functions, almost none named)
 
@@ -62,34 +61,34 @@ request. All are **open, 1 owner**. Naming rules: [`CONVENTIONS.md`](CONVENTIONS
 
 | ID | Area | Anchor |
 |---|---|---|
-| T-20 | **Text** (base of milestone M2 and of the translation) | `src/sys/gui/FontCache.cpp`, the 8 `sceLibFont` imports |
-| T-21 | Files and disc | `src/sys/file/` (`fcmd`, `sceio`, `umdio`), `IoFileMgrForUser` (14), `sceUmdUser` (5); the `namco.bdi` loader comes from T-11 |
-| T-22 | Audio | `sceSasCore` (27), `sceAtrac3plus` (11), `sceAudio` (9) |
-| T-23 | Video | `sceMpeg` (25) |
-| T-24 | Save data and system dialogs | `sceUtility` (24) |
-| T-25 | Graphics | `sceGe_user` (11), `sceDisplay` (10) |
-| T-26 | System: threads, memory, modules (including loading the `battle_prx`) | `ThreadManForUser` (40), `SysMemUserForUser` (9), `ModuleMgrForUser` (7) |
-| T-27 | Input, power, clock | `sceCtrl`, `scePower`, `sceImpose`, `sceRtc` |
-| T-28 | Game cryptography | `src/tow/crypt/` (`nsv_cipher_rsa`, `nsv_cipher_twofish`); coordinate with T-08 |
-| T-29 | Startup and main loop | entry point `0x08804128`, frame loop (from T-11) |
-| T-30 | Monster book | `src/tow/status/monsterbook/cStMBModel.cpp` |
-| T-31 | `src/sys/etc/sh2.cpp` | the source path left in `.rodata` |
+| [T-20](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/12) | **Text** (base of milestone M2 and of the translation) | `src/sys/gui/FontCache.cpp`, the 8 `sceLibFont` imports |
+| [T-21](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/13) | Files and disc | `src/sys/file/` (`fcmd`, `sceio`, `umdio`), `IoFileMgrForUser` (14), `sceUmdUser` (5); the `namco.bdi` loader comes from T-11 |
+| [T-22](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/14) | Audio | `sceSasCore` (27), `sceAtrac3plus` (11), `sceAudio` (9) |
+| [T-23](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/15) | Video | `sceMpeg` (25) |
+| [T-24](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/16) | Save data and system dialogs | `sceUtility` (24) |
+| [T-25](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/17) | Graphics | `sceGe_user` (11), `sceDisplay` (10) |
+| [T-26](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/18) | System: threads, memory, modules (including loading the `battle_prx`) | `ThreadManForUser` (40), `SysMemUserForUser` (9), `ModuleMgrForUser` (7) |
+| [T-27](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/19) | Input, power, clock | `sceCtrl`, `scePower`, `sceImpose`, `sceRtc` |
+| [T-28](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/20) | Game cryptography | `src/tow/crypt/` (`nsv_cipher_rsa`, `nsv_cipher_twofish`); coordinate with T-08 |
+| [T-29](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/21) | Startup and main loop | entry point `0x08804128`, frame loop (from T-11) |
+| [T-30](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/22) | Monster book | `src/tow/status/monsterbook/cStMBModel.cpp` |
+| [T-31](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/23) | `src/sys/etc/sh2.cpp` | the source path left in `.rodata` |
 
 ### Battle modules
 
 | ID | Package | Type | Needs |
 |---|---|---|---|
-| T-04 | Import the 153 `battle_prx` into Ghidra by script, each at the address the game loads it (from PPSSPP) (plan 1.1) | open, 1 owner | — |
-| T-05 | Measure how much code the `battle_prx` share (plan 1.3) | blocked | T-04 |
+| [T-04](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/4) | Import the 153 `battle_prx` into Ghidra by script, each at the address the game loads it (from PPSSPP) (plan 1.1) | open, 1 owner | — |
+| [T-05](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/5) | Measure how much code the `battle_prx` share (plan 1.3) | blocked | T-04 |
 
 ### Organization and CI (good first tasks if you like tooling)
 
 | ID | Package | Type |
 |---|---|---|
-| T-40 | `ferramentas/progresso.py` counts names straight from `simbolos/nomes_manuais.csv`, so a names-only pull request no longer touches `simbolos/eboot.csv` | open |
-| T-41 | Post-merge workflow on `main`: regenerates the README progress section, badges and JSON, writes at most one history line per day, and numbers `P-NOVO` entries | maintainer |
-| T-42 | CI guard against game data: rejects binary files, `.s`, `.elf`, `.prx`, `.bin`, and files over 1 MB outside `simbolos/` | open |
-| T-43 | `/claim` and `/release` comment commands (assignee, `status:` label and the card on the project board move together), plus a reminder for stale claims | open |
+| [T-40](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/24) | `ferramentas/progresso.py` counts names straight from `simbolos/nomes_manuais.csv`, so a names-only pull request no longer touches `simbolos/eboot.csv` | open |
+| [T-41](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/25) | Post-merge workflow on `main`: regenerates the README progress section, badges and JSON, writes at most one history line per day, and numbers `P-NOVO` entries | maintainer |
+| [T-42](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/26) | CI guard against game data: rejects binary files, `.s`, `.elf`, `.prx`, `.bin`, and files over 1 MB outside `simbolos/` | open |
+| [T-43](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/27) | `/claim` and `/release` comment commands (assignee, `status:` label and the card on the project board move together), plus a reminder for stale claims | open |
 
 ## Later phases (not open yet)
 

@@ -299,3 +299,59 @@ casamento que nenhum NID confirma (o `toascii`, 8 bytes, fica: o NID confirma). 
 py -3 -X utf8 tools/unit_map.py --validar
 py -3 -X utf8 tools/unit_map.py --aplicar   # regrava symbols/units.csv e a seção do EBOOT_MAP.md
 ```
+
+## P-NOVO — Marco M0: o EBOOT montado a partir do asm é idêntico ao original (SHA-256 `d87163b5…`)  ✅ 11/12/2026
+
+Pacotes T-50 (configuração do `splat`), T-51 (build) e T-52 (conferência). Como montar:
+`decomp/README.md`.
+
+**1. A cadeia:**
+- **`splat` 0.50.1 (plataforma `psp`):** um `.s` por bloco do `EBOOT_MAP.md` (285 arquivos de asm).
+- **binutils 2.45:** `mipsel-linux-gnu-as -march=allegrex -mabi=32` e `ld`.
+- **`tools/elf_pack.py`:** escreve o ELF no formato do PSP.
+- **Conferência:** SHA-256. `configure.py` leva ~30 s e `ninja` ~5 s.
+
+**2. O que foi preciso** (cada item é um erro que apareceu e como foi resolvido):
+- **Montador.**
+  - O `psp-as` 2.14 da Sony recusa `seb`, `ext` e `wsbh` nesta sintaxe, mesmo com `-march=allegrex`.
+  - O binutils 2.45 com `-march=allegrex` monta todo o Allegrex, **menos a VFPU**.
+  - Com `-mabi=eabi`, o gas não aceita `$t4`–`$t7` (usa os nomes do n32), então fica `-mabi=32`. O ABI do
+    objeto não importa, porque o `elf_pack` escreve as flags do ELF.
+- **VFPU:** as 487 instruções (6 arquivos) viram `.word` com o texto original em comentário
+  (`tools/vfpu_words.py`, decidido pelo opcode dos bytes, não pelo nome).
+- **Opções do `splat`.**
+  - `add_set_gp_64: False`: o `.set gp=64` é recusado num processador de 32 bits.
+  - `subalign: 4` e sem `ALIGN(16)` no fim das seções: o padrão (`SUBALIGN(16)`) deslocaria a `.lib.ent`,
+    que começa em `0x08B2049C`.
+- **Tabela de `switch` cortada.**
+  - O `spimdisasm` juntou o `float` de `0x08CFDFC0` com a tabela de `switch` de `0x08CFDFC4` num símbolo
+    só e cortou a tabela. O sintoma foi um `.L42400000` indefinido no link: `0x42400000` é o `float` 48.0.
+  - Resolvido dando ao `splat` o que o `tools/unit_map.py` já sabe: as 393 tabelas de `switch` (início e
+    tamanho) e as funções da lista do Ghidra, mais as 10 `_GLOBAL__I_`/`_D_` que o Ghidra não criou
+    (`tools/splat_config.py` gera o `decomp/symbol_addrs.txt`).
+
+**3. A forma do ELF do PSP** (o que o `elf_pack` reproduz; o `ld` sozinho não faz):
+- **Segmento:** um `PT_LOAD` em `0x1000`.
+  - vaddr `0x08804000`, filesz `0x596080`, memsz `0x11BB354`, RWX, alinhamento `0x1000`.
+  - **`p_paddr` = `0x31E53C`, a posição do `.rodata.sceModuleInfo` no arquivo** (convenção do PSP).
+- **Flags:** `e_flags` = `0x10A23001` (MIPS II | Allegrex | EABI32 | noreorder).
+- **Seções:** cada uma na posição `0x1000 + (endereço − 0x08804000)`; os vãos (28, 48, 16 e 1 bytes) são
+  zero.
+- **`.shstrtab`:** guarda `.shstrtab` e os nomes na ordem da tabela, **sem os que são sufixo de outro**: o
+  nome `.text` aponta para o fim de `.sceStub.text`. É a fusão de sufixos do GNU ld, então o original foi
+  linkado por um GNU ld e depois teve os símbolos removidos.
+
+**4. O que ainda não é asm:**
+- **Bytes do jogo:** cerca de 89 KB (1,5% da imagem) entram como bytes de `decomp/assets/`: as tabelas de
+  módulo do PSP (`.lib.ent*`, `.lib.stub*`, `.rodata.sce*`), o `.eh_frame` e o `.gcc_except_table`.
+- **Strings:** ficam como `.word`, sem o adivinhador de strings, porque o jogo mistura EUC-JP e Shift-JIS.
+
+**5. A conferência pega um byte:** trocar `addiu $sp, $sp, -0x10` por `-0x20` na primeira função faz o
+`check` falhar com "`.text`: 1 bytes, primeiro em `0x08804040`".
+
+**Reproduzir** (WSL, a partir de `rm3-decomp/`, com `base/` montada):
+
+```
+python3 decomp/configure.py
+ninja -C decomp        # última linha: OK: build/EBOOT.elf é idêntico ao original
+```

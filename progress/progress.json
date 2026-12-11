@@ -118,9 +118,9 @@
     {
       "phase": 2,
       "title": "Build skeleton (byte-identical asm build)",
-      "done": 0,
+      "done": 3,
       "partial": 0,
-      "open": 4
+      "open": 1
     },
     {
       "phase": 3,
@@ -144,5 +144,5 @@
       "open": 3
     }
   ],
-  "current_phase": 1
+  "current_phase": 2
 }

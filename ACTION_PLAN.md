@@ -128,14 +128,21 @@ a Fase 2.
 
 ### Fase 2 — Esqueleto do projeto de decomp
 
-- [ ] 2.1 `splat` configurado para o EBOOT: divide em `.s` por unidade de compilação (Fase 1.5) e os
+- [x] 2.1 `splat` configurado para o EBOOT: divide em `.s` por unidade de compilação (Fase 1.5) e os
       dados por seção. O `.yaml` e os scripts são versionados; o asm gerado não (é dado do jogo).
-- [ ] 2.2 Build (ninja/make no WSL) que monta tudo e linka num ELF com o mesmo layout (linker script
-      com os endereços do original).
-- [ ] 2.3 `check`: SHA-256 do ELF gerado = SHA-256 do `base/EBOOT.elf`. Roda a cada mudança.
+      **Feito em 11/12/2026 (T-50):** `decomp/rm3.yaml`, gerado por `tools/splat_config.py` a partir do
+      `EBOOT_MAP.md` (285 arquivos de asm: um por bloco do jogo, um por objeto nas bibliotecas).
+- [x] 2.2 Build (ninja/make no WSL) que monta tudo e linka num ELF com o mesmo layout (linker script
+      com os endereços do original). **Feito (T-51):** `decomp/configure.py` + `ninja`; binutils 2.45
+      `-march=allegrex` (VFPU como `.word`) e `tools/elf_pack.py` para a forma do ELF do PSP.
+- [x] 2.3 `check`: SHA-256 do ELF gerado = SHA-256 do `base/EBOOT.elf`. Roda a cada mudança.
+      **Feito (T-52):** é o último passo do `ninja`; numa diferença, diz quantos bytes e em que seção.
 - [ ] 2.4 Progresso por função: `objdiff` configurado; relatório de % de funções e % de bytes em C.
 
 **Pronto quando:** o build a partir do asm dá o SHA-256 do ELF limpo (marco **M0**).
+
+**Situação (11/12/2026): M0 alcançado.** `python3 decomp/configure.py && ninja -C decomp` dá um ELF idêntico
+ao `base/EBOOT.elf` (`decomp/README.md`). Falta 2.4 (`objdiff`, T-53), que serve à Fase 3.
 
 ### Fase 3 — Decompilação, função por função
 
@@ -219,8 +226,11 @@ das unidades de compilação** (`EBOOT_MAP.md`).
 3. ~~**Fase 1.5 (T-03)**~~ **feito em 11/12/2026:** `EBOOT_MAP.md` (281 fins exatos, 282 blocos; o
    `.text` inteiro tem dono ou está marcado "a identificar").
 4. Fase 1.1 restante: os 153 `battle_prx` no Ghidra (T-04).
-5. **Fase 2 (T-50 a T-53, mantenedor):** `splat` com um segmento por bloco do `EBOOT_MAP.md` (objeto, nas
-   bibliotecas), build no WSL e conferência do SHA-256 (marco M0).
+5. ~~**Fase 2 (T-50 a T-52)**~~ **feito em 11/12/2026: marco M0.** O build a partir do asm é idêntico ao
+   original (`decomp/README.md`).
+6. **Preparar a Fase 3:** `objdiff` (T-53); tipos compartilhados (T-60); o fluxo "um arquivo de asm vira
+   C" no `splat_config.py`; os pacotes de unidade de compilação, começando pelo marco M1 (bibliotecas
+   abertas e camada de sistema).
 
 T-01, T-02 e T-04 são pacotes abertos a contribuidores (`WORK_PACKAGES.md`): antes de começar um deles, o
 mantenedor também se atribui na issue, como qualquer um (`ORGANIZATION.md` §2.2).

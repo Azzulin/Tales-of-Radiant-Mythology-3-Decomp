@@ -12,6 +12,13 @@ decomp/asm/
 decomp/assets/
 decomp/build/
 decomp/expected/
+# gerados pelo configure.py / splat / ninja (o splat reescreve as macros a cada split)
+decomp/build.ninja
+decomp/symbol_addrs.txt
+decomp/.ninja_*
+decomp/include/macro.inc
+decomp/include/labels.inc
+decomp/include/include_asm.h
 
 # --- Ghidra: o projeto contem o binario do jogo; so os scripts sao nossos ---
 ghidra/*.gpr

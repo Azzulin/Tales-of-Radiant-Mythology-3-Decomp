@@ -38,7 +38,8 @@ ele se perder, refazer o dump no PPSSPP e conferir o SHA-256 acima. Vale uma có
 | Funções (estimativa) | **16.356** prólogos `addiu sp,sp,-N`; 20.649 `jr ra` | ~16 a 20 mil funções |
 | `.rodata` / `.data` / `.bss` | 2,2 MB / 310 KB / 12,7 MB | |
 | Tabela de símbolos | **não há** (`.symtab` ausente); as 24 seções têm nome | nomes têm de ser recuperados |
-| Linguagem / compilador | **C++ com GCC**: `.eh_frame`, `.gcc_except_table`, `.ctors`, `.dtors`, `.jcr`, `__cxxabiv1` | compilador da família psp-gcc (versão a identificar, Fase 1) |
+| Linguagem / compilador | **C++ com GCC**: `.eh_frame`, `.gcc_except_table`, `.ctors`, `.dtors`, `.jcr`, `__cxxabiv1` | compilador da família psp-gcc |
+| Versões declaradas pelo próprio jogo | o código de entrada (`0x08804128`) chama `sceKernelSetCompiledSdkVersion603_605(0x06030010)` e **`sceKernelSetCompilerVersion(0x00030306)`** | **SDK 6.03**; compilador **3.3.6** na leitura natural (`maior<<16 \| menor<<8 \| patch`), não confirmada. Aponta para a família GCC 3.3 da Sony, não para a 4.0.x |
 | `.eh_frame` | **784 FDE**, 783 delas num bloco só (`0x08ACC368`–`0x08AFC908`), logo antes da libc | início e tamanho exatos, mas **da biblioteca C++** (libstdc++/libsupc++, compilada com exceções). O código do jogo não tem FDE: foi compilado **sem exceções** (dado para a identificação das flags) |
 | `.ctors` | **42 construtores estáticos**, 37 no código do jogo (`0x08805464`–`0x08AAF0EC`) | marca de fim de unidade de compilação C++ (o projeto LBP usa isto para dividir o código em arquivos) |
 | RTTI | só as classes-base do `__cxxabiv1` | sem nome de classe de graça |

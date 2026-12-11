@@ -94,8 +94,10 @@ ganha escritor.
       `branch-likely`, CIE do `.eh_frame`) contra psp-gcc 3.3.3 / 4.0.x; compilar candidatos da libc
       e da LibTomCrypt e comparar. Candidatos: Sony 1.3.1 e 1.7.1 (GCC 3.3.3, têm C++) e a família
       4.0.x (o 4.0.4a pronto só tem C: para C++ seria preciso compilar o `cc1plus` pelo kit do LBP).
-      **Descartados:** Metrowerks (`mwccpsp`) e SNC, porque `.jcr`/`crtstuff` são do GCC. Pista já
-      medida: o jogo foi compilado **sem exceções**, a biblioteca C++ com.
+      **Descartados:** Metrowerks (`mwccpsp`) e SNC, porque `.jcr`/`crtstuff` são do GCC. Pistas já
+      medidas: o jogo foi compilado **sem exceções**, a biblioteca C++ com; e o código de entrada
+      declara **SDK 6.03** e compilador **`0x00030306`** (GCC 3.3.6, leitura não confirmada). Por isso a
+      ordem de teste é: Sony 1.7.1 → 1.3.1 (GCC 3.3.3, os mais próximos que existem) → 4.0.x.
 - [ ] 1.5 Mapa das unidades de compilação: ordem das funções no `.text`, construtores estáticos,
       caminhos de fonte (`sys/file/*`, `sys/gui/FontCache.cpp`...), fronteiras de biblioteca.
 

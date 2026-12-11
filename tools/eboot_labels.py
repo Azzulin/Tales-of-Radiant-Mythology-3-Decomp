@@ -12,7 +12,8 @@ Fontes, cada uma marcada na coluna `fonte`:
               provisório; nunca substitui nome verificado (avisa)
   casado_<lib>  função idêntica byte a byte a uma função de biblioteca compilada (Fase 1.4:
               experiments/compiler/results/*.csv). Só entra casamento 1:1 (um nome, um
-              endereço). Numa exportação da sceLibc ainda sem nome, o nome casado só entra se o
+              endereço) e de pelo menos 12 bytes: uma função de 8 B (`jr ra; nop`) é igual a
+              qualquer função vazia do jogo (T-03 achou `__clear_cache` em 0x08804D7C). Numa exportação da sceLibc ainda sem nome, o nome casado só entra se o
               SHA-1 dele bater com o NID (fonte libc_sha1_casado)
 
     py -X utf8 tools/eboot_labels.py [--elf base/EBOOT.elf] [--nids symbols/nids_ppsspp_v1.20.4.csv]
@@ -28,6 +29,7 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+CASAMENTO_MINIMO = 12  # bytes; abaixo disso o casamento só vale se o NID da sceLibc confirmar
 from eboot_survey import ELF_SIZE, LIBC, Elf, bibliotecas, nid  # noqa: E402
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -145,7 +147,7 @@ def main():
         por(va, nome, tipo, 0, fonte)
     # casamentos por código: preenchem endereços sem nome ou com nome provisório
     provisorio = ('alfa_', 'prx_', 'libc_')
-    confirmados = conflitos = 0
+    confirmados = conflitos = pequenos = 0
     tab_nid = {}
     for lib, nfunc, nvar, tab in bibliotecas(elf, '.lib.ent', 'ent'):
         if lib == 'sceLibc':
@@ -162,9 +164,14 @@ def main():
                 else:
                     conflitos += 1  # o nome exportado é outro (alias): fica o provisório
             elif atual.startswith(provisorio) and fonte != 'libc_sha1':
+                if tam < CASAMENTO_MINIMO:
+                    pequenos += 1
+                    continue
                 linhas[va] = [nome, 'func', tam, f'casado_{lib}']
             elif atual != nome:
                 conflitos += 1
+        elif tam < CASAMENTO_MINIMO:
+            pequenos += 1
         else:
             linhas[va] = [nome, 'func', tam, f'casado_{lib}']
     # nomes dados à mão: substituem provisórios, nunca nomes verificados
@@ -210,7 +217,8 @@ def main():
         print(f'  ({fora} FDE fora do .text ignoradas)')
     print(f'  nomes manuais aplicados: {n_manuais}')
     print(f'  casamentos: {confirmados} exportações da sceLibc nomeadas e confirmadas pelo NID; '
-          f'{conflitos} conflitos (mantido o nome anterior)')
+          f'{conflitos} conflitos (mantido o nome anterior); {pequenos} com menos de {CASAMENTO_MINIMO} bytes '
+          f'sem NID que confirme (ignorados)')
     return 0
 
 

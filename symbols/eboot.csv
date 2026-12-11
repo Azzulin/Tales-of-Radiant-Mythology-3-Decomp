@@ -1,5 +1,4 @@
 vaddr,nome,tipo,tamanho,fonte
-0x08804D7C,__clear_cache,func,8,casado_libgcc
 0x08808C1C,alfa_043BBB92,func,0,exp_alfa
 0x08808CBC,alfa_12F8881D,func,0,exp_alfa
 0x08808D5C,alfa_E569F155,func,0,exp_alfa

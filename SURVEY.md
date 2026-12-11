@@ -89,11 +89,15 @@ Ou seja: antes de abrir o Ghidra, já há **~3.700 pontos de entrada com endere�
 
 | Faixa | O que é | Como se sabe |
 |---|---|---|
-| `0x08804040`–`~0x08AB3600` | código do jogo | as 2.921 exportações de `EXP_ALFASYSTEM` caem em `0x08808C1C`–`0x08AB356C`; 37 construtores estáticos |
-| `~0x08AB3600`–`0x08ACC368` | a identificar (candidatos: LibTomCrypt, libs do SDK como `libgu`) | Fase 1.5 |
+| `0x08804040`–`0x08AB3600` | código do jogo | as 2.921 exportações de `EXP_ALFASYSTEM` caem em `0x08808C1C`–`0x08AB356C`; 37 construtores estáticos |
+| `0x08AB381C`–`0x08ABCB2C` | LibTomCrypt | 46 caminhos de fonte de `assert` (um por objeto) e 19 funções casadas (T-03); os 540 bytes entre o jogo e ela (`0x08AB3600`–`0x08AB381C`) ficam sem dono (T-10) |
+| `0x08ABCB2C`–`0x08ACC368` | a identificar: C sem exceções, provavelmente TomsFastMath (T-09) | fica entre a LibTomCrypt e o runtime C++ |
 | `0x08ACC368`–`0x08AFC908` | runtime C++ (libstdc++/libsupc++) | 783 FDE, 300 com tabela de exceção |
 | `0x08AF85F0`–`0x08B1EB48` | libc (newlib), exportada aos módulos como `sceLibc` | 469 exportações |
 | `0x08B1F860`–`0x08B20498` | `.sceStub.text`: 391 stubs (238 da Sony + 153 dos `battle_prx`) | `.lib.stub` |
+
+O mapa fino, arquivo por arquivo, está no [`EBOOT_MAP.md`](EBOOT_MAP.md) (Fase 1.5, T-03): 281 fins de
+arquivo exatos, 282 blocos, e para cada trecho o dono ou "a identificar".
 
 ## 2.5 Primeira análise no Ghidra (11/12/2026)
 

@@ -28,14 +28,14 @@ decrypted dump of its `EBOOT.BIN` (see [Getting started](#getting-started)).
 | Metric (EBOOT `.text`, 3,258,372 bytes) | Functions | Bytes | Progress |
 |---|---:|---:|---|
 | Game code decompiled and matching | 11 | 548 | `░░░░░░░░░░░░░░░░░░░░` 0.02% of game code |
-| Matched byte-for-byte (decompiled + identified libraries) | 765 | 169,556 | `█░░░░░░░░░░░░░░░░░░░` 5.20% |
-| Functions with a verified name | 829 of 17,863 | | `█░░░░░░░░░░░░░░░░░░░` 4.64% |
+| Matched byte-for-byte (decompiled + identified libraries) | 764 | 169,548 | `█░░░░░░░░░░░░░░░░░░░` 5.20% |
+| Functions with a verified name | 828 of 17,863 | | `█░░░░░░░░░░░░░░░░░░░` 4.64% |
 
 **By region**
 
 | Region | Functions | Named | Decompiled | SDK libs matched | 3rd-party matched | Bytes done |
 |---|---:|---:|---:|---:|---:|---:|
-| Game code (`0x08804040`–`0x08AB0000`) | 15,826 | 2 | 11 | 1 | 0 | 0.0% |
+| Game code (`0x08804040`–`0x08AB0000`) | 15,826 | 1 | 11 | 0 | 0 | 0.0% |
 | LibTomCrypt / TomsFastMath (`0x08AB0000`–`0x08ACC368`) | 450 | 19 | 0 | 0 | 19 | 6.2% |
 | C++ runtime (libstdc++/libsupc++) (`0x08ACC368`–`0x08AF85F0`) | 874 | 312 | 0 | 312 | 0 | 39.8% |
 | C library (newlib) + libgcc (`0x08AF85F0`–`0x08B1F844`) | 713 | 496 | 0 | 422 | 0 | 56.0% |
@@ -47,7 +47,7 @@ decrypted dump of its `EBOOT.BIN` (see [Getting started](#getting-started)).
 | Phase | Done | In progress | Open |
 |---|---:|---:|---:|
 | 0. Foundation | 4 | 0 | 1 |
-| 1. Binary map (Ghidra, compiler ID) ◀ current | 0 | 3 | 2 |
+| 1. Binary map (Ghidra, compiler ID) ◀ current | 1 | 3 | 1 |
 | 2. Build skeleton (byte-identical asm build) | 0 | 0 | 4 |
 | 3. Function-by-function decompilation | 0 | 0 | 5 |
 | 4. Port / mods | 0 | 0 | 2 |
@@ -81,6 +81,7 @@ is out of date. History is kept in [`progress/history.csv`](progress/history.csv
 | Language | C++ (game code compiled without exceptions) plus C libraries |
 | Compiler | **Sony psp-gcc, GCC 3.3.3 (Allegrex), package 1.7.1**, flags **`-O3 -G0`** for third-party C. The game declares SDK 6.03 and compiler `0x00030306` (3.3.6); the original compiler also emits Allegrex `ext`/`ins`, which 3.3.3 does not (affects 1.6% of game functions). Flags for the game's own C++: **`-O2 -G0 -fno-exceptions -fno-rtti`** (11 game functions match, P-102, `experiments/cpp_flags/`) |
 | Text engine | `src/sys/gui/FontCache.cpp` on top of Sony's `sceLibFont` (8 imports named) |
+| Code map | [`EBOOT_MAP.md`](EBOOT_MAP.md): every range of `.text` belongs to the game or a library (LibTomCrypt, libstdc++, libsupc++, libm, libgcc, newlib), or is marked unassigned. 281 exact file ends, 282 blocks of whole files (T-03) |
 
 Details, with how each fact was verified: [`SURVEY.md`](SURVEY.md) (survey) and
 [`docs/FINDINGS.md`](docs/FINDINGS.md) (findings log). Plan and phases:

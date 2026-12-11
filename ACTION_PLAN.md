@@ -91,7 +91,7 @@ ganha escritor.
   - LibTomCrypt e TomsFastMath por assinatura (compilar o código aberto e casar);
   - 784 fronteiras do `.eh_frame`: **aplicadas, 299 corrigidas** (o Ghidra corta os landing pads de
     exceção; SURVEY §2.5). Atenção: são da biblioteca C++, não do jogo;
-  - 42 construtores estáticos como marcos de arquivo-fonte;
+  - 42 construtores estáticos como marcos de arquivo-fonte: **usados no mapa da Fase 1.5** (T-03);
   - as 2.921 entradas de `EXP_ALFASYSTEM`: **criadas como `alfa_<NID>`**; falta a tentativa de
     dicionário SHA-1;
   - os rótulos que o projeto de tradução já descobriu (95 tabelas de ponteiro, carregador do
@@ -110,11 +110,21 @@ ganha escritor.
       medidas: o jogo foi compilado **sem exceções**, a biblioteca C++ com; e o código de entrada
       declara **SDK 6.03** e compilador **`0x00030306`** (GCC 3.3.6, leitura não confirmada). Por isso a
       ordem de teste é: Sony 1.7.1 → 1.3.1 (GCC 3.3.3, os mais próximos que existem) → 4.0.x.
-- [ ] 1.5 Mapa das unidades de compilação: ordem das funções no `.text`, construtores estáticos,
+- [x] 1.5 Mapa das unidades de compilação: ordem das funções no `.text`, construtores estáticos,
       caminhos de fonte (`sys/file/*`, `sys/gui/FontCache.cpp`...), fronteiras de biblioteca.
+      **Feito em 11/12/2026 (T-03):** `EBOOT_MAP.md` + `symbols/units.csv`, gerados por
+      `tools/unit_map.py`. Todo o `.text` tem dono: jogo, LibTomCrypt, libstdc++/libsupc++, libm, libgcc,
+      libc, ou "a identificar" (10 trechos entre bibliotecas, o maior de 66 KB, provavelmente
+      TomsFastMath: T-09). 281 fins de arquivo exatos, 282 blocos (38 do jogo). Regras verificadas
+      contra 206 fronteiras de objeto conhecidas: nenhum erro. O grosso do jogo (bloco 3, 1,3 MB)
+      ainda é um bloco só: será cortado durante a nomeação e a decompilação.
 
 **Pronto quando:** 5 a 10 funções pequenas recompilam idênticas com o compilador identificado, e o
 `EBOOT_MAP.md` diz o que cada região do `.text` é.
+
+**Situação (11/12/2026):** os dois critérios estão cumpridos (11 funções, P-102; `EBOOT_MAP.md`, T-03).
+Seguem abertos 1.1 (os `battle_prx`, T-04), 1.2 (dicionários, T-06/T-07) e 1.3 (T-05), que não bloqueiam
+a Fase 2.
 
 ### Fase 2 — Esqueleto do projeto de decomp
 
@@ -199,15 +209,18 @@ Com o código do texto em C (M2), os limites deixam de ser paredes e passam a se
 ## 6. Próximos passos (atualizado 11/12/2026, fim do dia)
 
 Feito: Fase 0 inteira (0.5, a cópia de segurança, é com o mantenedor); 1.1 para o EBOOT; 1.2 para
-importações, libc, exportações, FDE e bibliotecas; **1.4: compilador identificado** (P-101).
+importações, libc, exportações, FDE e bibliotecas; **1.4: compilador identificado** (P-101); **1.5: mapa
+das unidades de compilação** (`EBOOT_MAP.md`).
 
 1. ~~**Flags do C++ do jogo (T-01)**~~ **feito em 11/12/2026:** `-O2 -G0 -fno-exceptions -fno-rtti`,
    11 funções do jogo idênticas (`experiments/cpp_flags/`).
 2. **`ext`/`ins` (1,6%, T-02):** procurar um psp-gcc da Sony mais novo (SDK 6.x, "3.3.6"); se não existir,
    avaliar recriar o padrão no GCC 3.3.3 a partir da recriação do patch 1.7.1 (krystalgamer/psp-gcc-1.7.1).
-3. **Fase 1.5 (T-03):** usar as bibliotecas casadas e os 42 construtores para cortar o `.text` em unidades
-   de compilação (base do `splat` da Fase 2).
+3. ~~**Fase 1.5 (T-03)**~~ **feito em 11/12/2026:** `EBOOT_MAP.md` (281 fins exatos, 282 blocos; o
+   `.text` inteiro tem dono ou está marcado "a identificar").
 4. Fase 1.1 restante: os 153 `battle_prx` no Ghidra (T-04).
+5. **Fase 2 (T-50 a T-53, mantenedor):** `splat` com um segmento por bloco do `EBOOT_MAP.md` (objeto, nas
+   bibliotecas), build no WSL e conferência do SHA-256 (marco M0).
 
 T-01, T-02 e T-04 são pacotes abertos a contribuidores (`WORK_PACKAGES.md`): antes de começar um deles, o
 mantenedor também se atribui na issue, como qualquer um (`ORGANIZATION.md` §2.2).

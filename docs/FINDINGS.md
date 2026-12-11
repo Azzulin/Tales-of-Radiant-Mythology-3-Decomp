@@ -219,3 +219,83 @@ py -X utf8 tools/function_features.py            # contagem por marca, inclusive
 
 As 11 funções entram em `progress/decompiled.csv`: são as primeiras do jogo decompiladas e casadas.
 
+## P-NOVO — Mapa das unidades de compilação: o que o GCC 3.3 deixa no binário para cortar o `.text` em arquivos; 42 fins exatos, 282 blocos  ✅ 11/12/2026
+
+Pacote T-03. Ferramenta `tools/unit_map.py`; resultado em `EBOOT_MAP.md` (gerado entre marcadores) e
+`symbols/units.csv` (um bloco por linha).
+
+**1. O que o compilador e o linker fazem** (psp-gcc 1.7.1 `-O2 -G0 -fno-exceptions -fno-rtti`, arquivo
+de teste com objeto global, `switch`, string e `float`):
+- **`_GLOBAL__I_<x>` é a última função do arquivo.** Antes dela vem
+  `__static_initialization_and_destruction_0` (assinatura: `xori v0,a0,1` / `xori a1,a1,0xffff`). Se o
+  arquivo tem destrutor global, `_GLOBAL__D_<x>` vem depois e vai para o `.dtors`. No EBOOT: 42 entradas
+  no `.ctors`, **em ordem crescente** (é a ordem de link), 37 no código do jogo; 11 no `.dtors`, cada uma
+  exatamente em `_GLOBAL__I_ + 0x20`. O Ghidra não criou 10 dessas funções (só o `.ctors`/`.dtors` aponta
+  para elas).
+- **Funções alinhadas em 4 bytes**, e a seção `.text` de cada objeto também: fronteira de arquivo não
+  deixa preenchimento.
+- **Strings e tabelas de `switch` vão para o `.rodata` (`.rdata`) do próprio arquivo.** Não há seção
+  `.rodata.str*`: o compilador **não mescla strings entre arquivos**. Das 1.143 strings que o código usa,
+  as 106 usadas por mais de uma função nunca estão dos dois lados de um fim de arquivo exato.
+- **Constantes `float` vão para `.rodata.cst4`** (`double` para `.rodata.cst8`), que o linker mescla: o
+  `1.0f` de `0x08B29980` serve 1.195 funções do binário inteiro. Cada constante fica no primeiro arquivo,
+  na ordem de link, que a usa; logo o dono é o **primeiro** usuário.
+- **O `.rodata` sai na mesma ordem de arquivos que o `.text`.**
+- **Tabela de `switch`:** `lui`+`addiu` monta o endereço da tabela, depois `addu` com o índice e `lw`;
+  as entradas apontam para dentro da própria função (393 achadas).
+- **`assert`:** o `lui` do `__FILE__` fica na delay slot do desvio e o `addiu` no caminho de falha,
+  depois do `jr ra`. Quem lê referências tem de seguir o desvio (foi assim que apareceu o usuário de
+  `cStMBModel.cpp`, `0x089FF164`).
+
+**2. Regras de corte** (corte = fronteira entre duas funções vizinhas; detalhes em `EBOOT_MAP.md`):
+exato (`.ctors`/`.dtors`, troca de objeto casado, ou o único corte possível entre dois arquivos
+conhecidos diferentes), cola (mesma string; entre duas funções do mesmo arquivo conhecido), ordem (o
+`.rodata` dos dois lados se cruza), possível.
+
+**3. Verificação:** as 206 fronteiras de objeto conhecidas nas bibliotecas, escondidas das regras:
+
+| Regras | Recusadas (erro) |
+|---|---:|
+| strings, mesmo arquivo, ordem do `.rodata` (usadas) | **0** |
+| + ordem do `.data` | 139 |
+| + ordem do `.bss` | 158 |
+
+`.data`/`.bss` não servem: o dono de um global não é o primeiro usuário (`_impure_ptr` é definido num
+arquivo e usado por todos). **FDE também não marca fim de arquivo:** função com FDE não é do jogo
+(P-102), mas o GCC 3.3 não emite FDE para função que não lança exceção, então há 122 trocas com/sem FDE,
+várias no meio de um objeto casado.
+
+**4. Resultado:**
+
+| Medida | Valor |
+|---|---:|
+| Funções no `.text` (lista do Ghidra + 10 ctor/dtor) | 17.873 |
+| Cortes exatos | 281 (42 por ctor/dtor, 206 por troca de objeto, 33 inferidos) |
+| Cola / ordem / possível | 7.345 / 368 / 9.878 |
+| Blocos (só arquivos inteiros) | 282, 38 com código do jogo |
+| Átomos (dentro de um arquivo) | 10.160 |
+
+- **Regiões:** jogo `0x08804040`–`0x08AB3600`, LibTomCrypt `0x08AB381C`–`0x08ABCB2C`, depois libstdc++,
+  libsupc++, libm, libgcc, libc (newlib) até o fim. Sobram 10 trechos sem dono, todos entre bibliotecas.
+  O maior tem 66 KB, logo depois da LibTomCrypt, quase sem FDE; provavelmente é a TomsFastMath (T-09).
+- **O grosso do jogo é um bloco só:** o bloco 3 (`0x0881097C`–`0x089513DC`, 1,3 MB, 8.370 funções) não tem
+  construtor estático dentro.
+- **Os 8 caminhos de fonte do jogo estão posicionados:**
+  - bloco 37: `sceio`, `umdio`, `FontCache` e `fcmd`;
+  - bloco 35: `sh2`;
+  - bloco 21: `cStMBModel`;
+  - bloco 7: `nsv_cipher_twofish` e `nsv_cipher_rsa`. A string do `nsv_cipher_rsa` não é usada por código; o bloco sai da posição dela no `.rodata`.
+- **O bloco 7 tem ~1 MB de `.rodata`** (`0x08B5A000`–`0x08C5A000`): dado binário, logo antes das strings
+  do player de vídeo.
+
+**5. Correção:** `__clear_cache` em `0x08804D7C` era casamento falso. É uma função vazia de 8 bytes
+(`jr ra; nop`), igual a qualquer função vazia do jogo. `tools/eboot_labels.py` agora exige 12 bytes de um
+casamento que nenhum NID confirma (o `toascii`, 8 bytes, fica: o NID confirma). Nomes 829 → 828, casadas
+765 → 764.
+
+**Reproduzir** (Windows ou WSL, a partir de `rm3-decomp/`, com `base/` montada):
+
+```
+py -3 -X utf8 tools/unit_map.py --validar
+py -3 -X utf8 tools/unit_map.py --aplicar   # regrava symbols/units.csv e a seção do EBOOT_MAP.md
+```

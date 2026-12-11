@@ -1,0 +1,167 @@
+# Plano de ação — decompilação do RM3
+
+**Escrito em 11/12/2026; reordenado no mesmo dia pelas decisões do mantenedor (§2).** Fatos e
+números: `LEVANTAMENTO.md`. Este arquivo diz **o que fazer, em que ordem, e como saber que cada etapa
+terminou**.
+
+---
+
+## 1. A ordem
+
+```
+Fase 0  Fundação            ambiente, repositório, arquivos-base com hash
+Fase 1  Mapa do binário     Ghidra: nomes, fronteiras, compilador identificado
+Fase 2  Esqueleto           splat + build que remonta o EBOOT IDÊNTICO a partir do asm (0% C, 100% igual)
+Fase 3  Decompilação        função por função, cada uma recompilando idêntica; depois os 153 battle_prx
+Fase 4  Port / mod          recompilação estática ou build a partir da decomp (opcional, pode correr junto da 3)
+Fase 5  Tradução            por último: o que os limites impediram + o que faltou traduzir
+```
+
+**Por que a Fase 2 vem antes de decompilar qualquer função:** é o round-trip do binário inteiro.
+Enquanto o build a partir do asm não der o SHA-256 do EBOOT limpo, nenhuma função em C tem como
+provar que está certa. É a mesma regra que segurou o projeto de tradução: formato sem round-trip não
+ganha escritor.
+
+## 2. Decisões
+
+| # | Decisão | Situação |
+|---|---|---|
+| D1 | Ordem: decompilar primeiro, traduzir no fim | **decidido pelo mantenedor, 11/12/2026** |
+| D2 | Repositório próprio, separado do público da tradução | **decidido pelo mantenedor, 11/12/2026**. Criado **privado** (a Bandai Namco derrubou uma recompilação de PSP por DMCA em 03/12/2026); a visibilidade se muda depois, se quiser |
+| D3 | *Matching* (recompila byte a byte) em vez de funcional | adotado como padrão (é o padrão da comunidade e o único que prova); revisável se o compilador não for identificado |
+| D4 | Em que marco a tradução começa (§5) | **a decidir**. Sugestão: no marco M2, porque é o que a tradução precisa |
+| D5 | Port: recompilação estática ou a partir da decomp | a decidir na Fase 4 |
+
+## 3. Princípios
+
+1. **Base limpa sempre:** ISO MD5 `5D63D165…`, EBOOT SHA-256 `59ada394…`. Nunca uma build `enNN`.
+2. **Prova por reconstrução:** uma função só conta como decompilada quando recompila **idêntica**; o
+   projeto só conta como íntegro quando o build inteiro dá o SHA-256 do ELF limpo.
+3. **Original só em `rb`.** Toda escrita em cópia, com flag explícita.
+4. **Toda descoberta vira registro na hora** (`../PROJETO CLAUDE RM 3/RM3/PADROES_DESCOBERTOS.md`,
+   `P-NN`), com o jeito de reproduzir. Toda ferramenta nasce em `ferramentas/`.
+5. **Nenhum dado do jogo no git:** nem ISO, nem EBOOT, nem PRX, nem asm/dados extraídos. Quem clona
+   traz a própria ISO e o próprio dump (*bring your own disc*).
+6. **O projeto de tradução fica congelado na `en35`** e continua sendo o único jeito de gerar uma ISO
+   traduzida até a Fase 5.
+
+---
+
+## 4. As fases
+
+### Fase 0 — Fundação
+
+- [x] 0.1 Repositório próprio e privado, com `.gitignore` que bloqueia dado do jogo.
+- [ ] 0.2 Ambiente portátil em `D:\Decomp\toolchain\` (nada instalado no sistema): JDK 25 ·
+      Ghidra 12.2 · `ghidra-allegrex` v21.6 (compilada para o 12.2).
+- [ ] 0.3 Ambiente Linux no WSL (Ubuntu já existe): Python, `splat64[mips]`, `spimdisasm`,
+      `rabbitizer`, `m2c`, `objdiff`, binutils MIPS (`mipsel-linux-gnu`) e os psp-gcc reconstruídos
+      (4.0.4a e 1.7.1) para a identificação da Fase 1.
+- [ ] 0.4 `ferramentas/base_prepara.py`: confere o hash do dump do PPSSPP, grava `base/EBOOT.elf`
+      (cortado no `elf_size`), extrai da ISO os 153 `battle_prx` e o `browser.prx` para `base/prx/`,
+      e grava um manifesto com o SHA-256 de cada arquivo. É a entrada de todas as outras fases.
+- [ ] 0.5 Cópia de segurança do `EBOOT_dec_LIMPO.bin` e da ISO original fora deste disco.
+
+**Pronto quando:** `base/` reproduz o manifesto e o Ghidra abre o `base/EBOOT.elf` com a extensão.
+
+### Fase 1 — Mapa do binário
+
+**Objetivo:** o máximo de nomes e fronteiras antes de decompilar qualquer função à mão.
+
+- [ ] 1.1 Projeto Ghidra (headless, por script, reproduzível): EBOOT + 153 `battle_prx` +
+      `browser.prx`, cada módulo no endereço em que o jogo o carrega (anotar pelo PPSSPP).
+- [ ] 1.2 **Nomes de graça**, cada fonte num script que diz quantos nomes deu:
+  - `sceLibc`: 469 funções por SHA-1 de nome (170 já resolvidas; ampliar o dicionário);
+  - importações da Sony pelo banco de NIDs;
+  - LibTomCrypt e TomsFastMath por assinatura (compilar o código aberto e casar);
+  - 784 fronteiras do `.eh_frame`; 42 construtores estáticos como marcos de arquivo-fonte;
+  - as 2.921 entradas de `EXP_ALFASYSTEM` (endereço exato) e uma tentativa de dicionário SHA-1;
+  - os rótulos que o projeto de tradução já descobriu (95 tabelas de ponteiro, carregador do
+    `oldata` `0x08A04184`, tabela da sinopse `0x08CF2F08`, abertura do `namco.bdi`, laço de quadro).
+- [ ] 1.3 **Repetição nos `battle_prx`:** quantas funções são iguais entre módulos (hash
+      normalizado). Decide se os 6,9 MB de batalha são 6,9 MB de trabalho ou bem menos.
+- [ ] 1.4 **Identificar o compilador e as flags:** padrões de código (prólogo, *delay slot*,
+      `branch-likely`, CIE do `.eh_frame`) contra psp-gcc 3.3.3 / 4.0.x; compilar candidatos da libc
+      e da LibTomCrypt e comparar.
+- [ ] 1.5 Mapa das unidades de compilação: ordem das funções no `.text`, construtores estáticos,
+      caminhos de fonte (`sys/file/*`, `sys/gui/FontCache.cpp`...), fronteiras de biblioteca.
+
+**Pronto quando:** 5 a 10 funções pequenas recompilam idênticas com o compilador identificado, e o
+`MAPA_EBOOT.md` diz o que cada região do `.text` é.
+
+### Fase 2 — Esqueleto do projeto de decomp
+
+- [ ] 2.1 `splat` configurado para o EBOOT: divide em `.s` por unidade de compilação (Fase 1.5) e os
+      dados por seção. O `.yaml` e os scripts são versionados; o asm gerado não (é dado do jogo).
+- [ ] 2.2 Build (ninja/make no WSL) que monta tudo e linka num ELF com o mesmo layout (linker script
+      com os endereços do original).
+- [ ] 2.3 `check`: SHA-256 do ELF gerado = SHA-256 do `base/EBOOT.elf`. Roda a cada mudança.
+- [ ] 2.4 Progresso por função: `objdiff` configurado; relatório de % de funções e % de bytes em C.
+
+**Pronto quando:** o build a partir do asm dá o SHA-256 do ELF limpo (marco **M0**).
+
+### Fase 3 — Decompilação, função por função
+
+Fluxo de cada função: Ghidra/`m2c` dá o rascunho em C → ajusta até o `objdiff` mostrar 100% → troca o
+asm pelo C → `check` do binário inteiro continua passando.
+
+Ordem (cada grupo vira um marco):
+
+| Marco | O que | Por quê nesta ordem |
+|---|---|---|
+| M1 | bibliotecas de código aberto (libc da newlib, LibTomCrypt, TomsFastMath) e a camada de sistema (`sys/file/*`, memória, threads) | código conhecido ensina o compilador; o resto do jogo chama isto |
+| M2 | **texto e UI**: `FontCache.cpp`, caixa de diálogo, menus, leitores dos formatos de texto (FaceChat, `.txz`, PTRTAB, OLDATA...) e o carregador do `namco.bdi` | é o que a tradução precisa (D4) e o que mais se conhece pelo projeto de tradução |
+| M3 | o resto do EBOOT, puxado pela API `EXP_ALFASYSTEM` (o que a batalha chama) | |
+| M4 | os 153 `battle_prx`, começando pelo código repetido medido em 1.3 | casa uma vez, vale para vários módulos |
+| M5 | 100%: EBOOT e módulos inteiros em C, ainda idênticos | |
+
+Métrica publicada a cada sessão: % de funções e % de bytes casados, por marco.
+
+### Fase 4 — Port e mod (opcional; pode correr em paralelo à Fase 3)
+
+- [ ] 4.1 Avaliar 2 ou 3 frameworks de recompilação estática (psprecomp, psprecore, PSPRecomp,
+      PortableKit) contra o RM3: quanto do `.text` acham; quais das 25 bibliotecas da Sony o runtime
+      de cada um não tem (suspeitas: `sceLibFont`, `sceMpeg`, `sceUtility`, Sas/Atrac3+); como lidam
+      com os 153 módulos carregados em tempo de execução.
+- [ ] 4.2 Decidir (D5): recompilação (mais rápido, não depende da Fase 3 terminar) ou build nativo a
+      partir da decomp (só com a Fase 3 muito avançada). Os nomes e tipos das Fases 1 e 3 servem aos dois.
+
+### Fase 5 — Tradução (por último)
+
+Com o código do texto em C (M2), os limites deixam de ser paredes e passam a ser código que se muda:
+
+| Limite que a tradução enfrentou | Como a decomp resolve |
+|---|---|
+| Caixa 3×42 com o mesmo número de quebras | quebra automática por largura em pixels e paginação |
+| Colunas de menu (abreviações aprovadas uma a uma) | layout que mede o texto de verdade |
+| Sinopse que só desenha caractere de 2 bytes (P-85) | aceitar ASCII |
+| Arenas do EBOOT, segmento de transbordo, guardas de ponteiro | texto em arquivo próprio, carregado pelo jogo |
+| `.txz` sem folga (P-60) | leitor que usa o tamanho do índice |
+| Sem acento | tabela de conversão para UTF-16 do `FontCache` (abre o PT-BR) |
+| Data Install traz japonês (P-84 §5) | instalação a partir dos dados traduzidos |
+
+- [ ] 5.1 Banco de tradução único a partir dos lotes do projeto de tradução (42.213 linhas + 12 lotes do
+      EBOOT): uma linha por texto, `jp`, `en`, `en_integral`, chave por (arquivo ou tabela, índice).
+      Prova: alimentar a receita atual com o banco e obter a `en35` com o mesmo MD5 (`1E45CE39…`).
+- [ ] 5.2 Devolver o inglês inteiro às linhas encurtadas e abreviadas (lista revisada pelo mantenedor).
+- [ ] 5.3 Traduzir o que faltou: o guia, o que ficou fora de escopo e o que a decomp revelar de novo.
+
+---
+
+## 5. Riscos
+
+| Risco | Mitigação |
+|---|---|
+| **Escala**: ~46 mil funções (16–20 mil no EBOOT, ~30 mil nos módulos). Um projeto de tamanho parecido ao EBOOT (LBP) está em 37,5% | marcos M0–M5 medidos; a tradução não precisa esperar o M5 (D4) |
+| Jurídico | repositório privado; nenhum dado do jogo no git |
+| Compilador não identificado | tentar mais versões e flags; em último caso, decomp funcional nos subsistemas que precisam (revisar D3) |
+| Perder o `EBOOT_dec_LIMPO.bin` (só existe neste disco) | Fase 0.5; refazer o dump no PPSSPP e conferir o hash |
+| Módulos carregados em tempo de execução | cada `battle_prx` é um programa Ghidra próprio, no endereço observado no PPSSPP |
+| A tradução parada por muito tempo | a `en35` continua jogável e publicada; nada do projeto de tradução é apagado |
+
+## 6. Próximos passos
+
+1. Fase 0.2: JDK 25 + Ghidra 12.2 + `ghidra-allegrex` em `D:\Decomp\toolchain\`.
+2. Fase 0.4: `base_prepara.py` e o manifesto da base.
+3. Fase 1.1: importar o EBOOT no Ghidra por script e rodar a análise.
+4. Fase 0.3 e 1.4: toolchain no WSL e a identificação do compilador.

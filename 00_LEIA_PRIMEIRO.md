@@ -1,0 +1,58 @@
+# rm3-decomp — decompilação do RM3 (NPJH50353)
+
+Projeto **separado** do projeto de tradução, com **repositório próprio e privado**. Criado em
+11/12/2026. Ordem decidida pelo mantenedor: **primeiro o jogo decompilado, a tradução por último.**
+
+| Pasta | O que é | Gera release? |
+|---|---|---|
+| `../PROJETO CLAUDE RM 3/` | a tradução: formatos, lotes, ferramentas, receita `iso_receita.py` | **sim**, é o caminho de release atual |
+| `rm3-decomp/` (esta) | engenharia reversa do código: Ghidra, decomp *matching*, port; a tradução entra no fim | ainda não |
+
+O nome desta pasta **não tem espaço de propósito**: o toolchain de decomp (splat, make/ninja,
+psp-gcc no WSL) quebra com espaço no caminho.
+
+## Ordem de leitura
+
+1. `LEVANTAMENTO.md`: o que foi medido no EBOOT, nos módulos de batalha e na tradução existente.
+2. `PLANO_DE_ACAO.md`: as fases, as decisões pendentes e o que fazer agora.
+3. Para os formatos de dados e tudo o que já se sabe do jogo:
+   `../PROJETO CLAUDE RM 3/RM3/PADROES_DESCOBERTOS.md` (P-98 = este levantamento).
+
+## Regras
+
+- O binário de referência é **`EBOOT_dec_LIMPO.bin`** (SHA-256 `59ada394…`) e a ISO original
+  (MD5 `5D63D165…`). **Nunca** um `EBOOT_dec_enNN.bin` nem uma ISO `enNN`.
+- **Nenhum dado do jogo entra no git** (ISO, EBOOT, PRX, asm/dados extraídos). O `.gitignore` daqui
+  bloqueia isso; o repositório público da tradução ignora esta pasta inteira.
+- Ferramenta nova nasce em `ferramentas/`. Descoberta nova vai para `PADROES_DESCOBERTOS.md` na hora.
+- Python: `py -X utf8 <script>` (o `python` do PATH é o atalho da Microsoft Store).
+
+## Ambiente (portátil, fora do repositório)
+
+`D:\Decomp\toolchain\`: `jdk-25.0.5.1+2`, `ghidra_12.2_PUBLIC` (com `ghidra-allegrex` v21.6 em
+`Ghidra/Extensions/` e `support/launch.properties` apontando para o JDK 25). Nada instalado no sistema.
+Os zips originais e os hashes conferidos ficam em `toolchain\_downloads\`.
+
+## Do zero
+
+```
+py -X utf8 ferramentas/base_prepara.py --iso <ISO original> --eboot-dump <EBOOT_dec_LIMPO.bin> --aplicar
+py -X utf8 ferramentas/eboot_levantamento.py base/EBOOT.elf
+```
+
+`base/EBOOT.elf` tem SHA-256 `d87163b520360cf1741fdd277f2bb3756f1bd1af4a0ca50f9fd35f1310a2462f`:
+é o alvo do build da Fase 2.
+
+## Estrutura (o que existe e o que o plano vai criar)
+
+```
+rm3-decomp/
+  00_LEIA_PRIMEIRO.md     este arquivo
+  LEVANTAMENTO.md         fatos medidos
+  PLANO_DE_ACAO.md        fases e decisões
+  ferramentas/            scripts nossos (eboot_levantamento.py já existe)
+  base/                   (ignorado) gerada por ferramentas/base_prepara.py: EBOOT.elf limpo,
+                          153 battle_prx, module/*.prx e MANIFESTO.tsv com os SHA-256
+  ghidra/                 projeto Ghidra (ignorado); ghidra/scripts/ é versionado
+  decomp/                 (Fase 2) splat, src/, asm/ (ignorado), build e check de SHA-256
+```

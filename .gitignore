@@ -1,0 +1,28 @@
+# --- Dados do jogo: NUNCA versionar (direitos autorais). Modelo "bring your own disc". ---
+*.iso
+*.cso
+*.pbp
+*.prx
+*.bin
+*.BIN
+*.elf
+base/
+# saida do splat / disassembly: e codigo e dado do jogo, regenera-se da ISO do usuario
+decomp/asm/
+decomp/assets/
+decomp/build/
+decomp/expected/
+
+# --- Ghidra: o projeto contem o binario do jogo; so os scripts sao nossos ---
+ghidra/*.gpr
+ghidra/*.rep/
+ghidra/*.lock
+ghidra/*.lock~
+# logs do analyzeHeadless (caminhos absolutos da maquina)
+ghidra/*.log
+ghidra/*.console.txt
+
+# --- Python / editores ---
+__pycache__/
+*.pyc
+.vscode/

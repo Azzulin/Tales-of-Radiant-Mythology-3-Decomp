@@ -128,3 +128,6 @@ base/  ghidra/RM3.*     local only (game data / Ghidra project), never committed
 *Tales of the World: Radiant Mythology 3* is © Bandai Namco Entertainment. This is a non-commercial
 fan project, not affiliated with Bandai Namco. No game code, data, or assets are distributed here; you
 must own the game. Please support official releases.
+
+The project's own work (tools, scripts, documentation and source code written here) is released
+under the [MIT licence](LICENSE).

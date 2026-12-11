@@ -20,8 +20,9 @@ Portuguese, the maintainer's language. Issues, pull requests, commit messages an
 4. **Write down how you know.** A finding (a format, an address, a compiler behaviour) goes into
    [`docs/DESCOBERTAS.md`](docs/DESCOBERTAS.md) as a new `P-NN` entry, in the same pull request, with
    how it was verified and how to reproduce it.
-5. **The repository is private.** Access is by invitation: ask the maintainer
-   ([@Azzulin](https://github.com/Azzulin)). Don't mirror it elsewhere.
+5. **Licence.** Everything in this repository is released under the [MIT licence](LICENSE); by
+   sending a pull request you agree your contribution is released under it too. The game itself
+   stays © Bandai Namco, which is why rule 1 exists.
 
 ## Setup
 

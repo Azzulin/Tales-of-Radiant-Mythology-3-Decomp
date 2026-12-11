@@ -27,7 +27,7 @@ ganha escritor.
 | # | Decisão | Situação |
 |---|---|---|
 | D1 | Ordem: decompilar primeiro, traduzir no fim | **decidido pelo mantenedor, 11/12/2026** |
-| D2 | Repositório próprio, separado do público da tradução | **decidido pelo mantenedor, 11/12/2026**. Criado **privado** (a Bandai Namco derrubou uma recompilação de PSP por DMCA em 03/12/2026); a visibilidade se muda depois, se quiser |
+| D2 | Repositório próprio, separado do público da tradução | **decidido pelo mantenedor, 11/12/2026**. Criado **privado** (a Bandai Namco derrubou uma recompilação de PSP por DMCA em 03/12/2026). **Aberto ao público pelo mantenedor em 11/12/2026**, para receber contribuidores, ainda sem nenhuma função decompilada; licença MIT |
 | D3 | *Matching* (recompila byte a byte) em vez de funcional | adotado como padrão (é o padrão da comunidade e o único que prova); revisável se o compilador não for identificado |
 | D4 | Em que marco a tradução começa (§5) | **a decidir**. Sugestão: no marco M2, porque é o que a tradução precisa |
 | D5 | Port: recompilação estática ou a partir da decomp | a decidir na Fase 4 |
@@ -51,7 +51,8 @@ ganha escritor.
 
 ### Fase 0 — Fundação
 
-- [x] 0.1 Repositório próprio e privado, com `.gitignore` que bloqueia dado do jogo.
+- [x] 0.1 Repositório próprio (criado privado, público desde 11/12/2026, MIT), com `.gitignore` que
+      bloqueia dado do jogo.
 - [x] 0.2 Ambiente portátil em `D:\Decomp\toolchain\` (nada instalado no sistema): JDK 25 ·
       Ghidra 12.2 · `ghidra-allegrex` v21.6 (compilada para o 12.2). Hashes conferidos.
 - [x] 0.3 Ambiente Linux no WSL (Ubuntu 26.04). Pacotes do `apt` instalados pelo mantenedor em 11/12/2026. **Sem `sudo`:** venv `~/rm3-venv` com
@@ -177,7 +178,7 @@ Com o código do texto em C (M2), os limites deixam de ser paredes e passam a se
 | Risco | Mitigação |
 |---|---|
 | **Escala**: ~46 mil funções (16–20 mil no EBOOT, ~30 mil nos módulos). Um projeto de tamanho parecido ao EBOOT (LBP) está em 37,5% | marcos M0–M5 medidos; a tradução não precisa esperar o M5 (D4) |
-| Jurídico | repositório privado; nenhum dado do jogo no git |
+| Jurídico (repositório público desde 11/12/2026; a Bandai Namco já derrubou uma recomp de PSP por DMCA) | nenhum dado do jogo no git, nem no histórico (regra 1 do `CONTRIBUTING.md`); cada um traz o próprio disco; projeto sem fins comerciais |
 | Compilador não identificado | tentar mais versões e flags; em último caso, decomp funcional nos subsistemas que precisam (revisar D3) |
 | Perder o `EBOOT_dec_LIMPO.bin` (só existe neste disco) | Fase 0.5; refazer o dump no PPSSPP e conferir o hash |
 | Módulos carregados em tempo de execução | cada `battle_prx` é um programa Ghidra próprio, no endereço observado no PPSSPP |

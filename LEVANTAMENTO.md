@@ -192,7 +192,7 @@ tradução do que faltou. Até lá, nada do projeto de tradução é apagado nem
 
 ⚠️ **Risco jurídico, medido:** o Recompendium registra que a recompilação de **Ace Combat X**, outro
 jogo da **Bandai Namco**, foi derrubada por **DMCA em 03/12/2026**. A tradução publicada hoje só
-distribui patch, ferramentas e texto. Código decompilado é outra categoria: por isso este repositório é privado (plano, §2 D2).
+distribui patch, ferramentas e texto. Código decompilado é outra categoria: por isso este repositório nasceu privado; foi aberto em 11/12/2026, ainda sem código decompilado (plano, §2 D2).
 
 ## 6. A máquina
 

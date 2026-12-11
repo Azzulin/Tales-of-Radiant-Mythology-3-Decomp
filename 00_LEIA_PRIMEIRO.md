@@ -1,7 +1,8 @@
 # rm3-decomp — decompilação do RM3 (NPJH50353)
 
-Projeto **separado** do projeto de tradução, com **repositório próprio e privado**. Criado em
-11/12/2026. Ordem decidida pelo mantenedor: **primeiro o jogo decompilado, a tradução por último.**
+Projeto **separado** do projeto de tradução, com **repositório próprio e público** (criado privado em
+11/12/2026 e aberto no mesmo dia, licença MIT). Ordem decidida pelo mantenedor: **primeiro o jogo
+decompilado, a tradução por último.**
 
 | Pasta | O que é | Gera release? |
 |---|---|---|

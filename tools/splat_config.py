@@ -10,7 +10,8 @@ Só biblioteca padrão. Lê `symbols/units.csv` (os blocos do EBOOT_MAP.md), `sy
 
 Divisão:
   - `.text`: um arquivo por bloco do mapa (de fim de arquivo exato a fim de arquivo exato: nunca corta um
-    arquivo-fonte ao meio). Bloco do jogo: `game/blkNN_<endereço>` (NN = número do EBOOT_MAP.md).
+    arquivo-fonte ao meio). Cada arquivo C/C++ listado em `progress/decompiled.csv` (em `decomp/src/`) é
+    recortado de dentro do seu bloco; o asm que sobra depois dele continua como `<bloco>_<endereço>`. Bloco do jogo: `game/blkNN_<endereço>` (NN = número do EBOOT_MAP.md).
     Bloco de biblioteca com um objeto só: `lib/<biblioteca>/<objeto>`; com vários ou nenhum:
     `lib/<região>/blk_<endereço>`.
   - `.init`, `.fini`, `.sceStub.text`: asm na seção de mesmo nome.
@@ -79,6 +80,56 @@ def blocos_de_texto(layout_base):
     return [(o, f'{n}_{i:08X}' if n in repetidos else n) for o, n, i in out]
 
 
+def unidades_de_fonte():
+    """Arquivos C/C++ do build, de `progress/decompiled.csv`: [(início, fim, tipo, nome)].
+
+    Só entram linhas cujo arquivo está em `decomp/src/`. As funções de um arquivo têm de ser
+    vizinhas (cada uma começa onde a anterior termina): o arquivo vira um trecho contínuo do `.text`.
+    """
+    por_arquivo = {}
+    for r in ler_csv(os.path.join(RAIZ, 'progress', 'decompiled.csv')):
+        arq = r['arquivo'].replace('\\', '/')
+        if arq.startswith('decomp/src/'):
+            por_arquivo.setdefault(arq, []).append((int(r['vaddr'], 16), int(r['bytes'])))
+    out = []
+    for arq, fs in por_arquivo.items():
+        fs.sort()
+        for (a, n), (b, _m) in zip(fs, fs[1:]):
+            if a + n != b:
+                sys.exit(f'{arq}: as funções 0x{a:08X} (+{n}) e 0x{b:08X} não são vizinhas')
+        rel, ext = os.path.splitext(arq[len('decomp/src/'):])
+        if ext not in ('.c', '.cpp'):
+            sys.exit(f'{arq}: extensão desconhecida')
+        out.append((fs[0][0], fs[-1][0] + fs[-1][1], ext[1:], rel))
+    out.sort()
+    for (a, b, _t, n1), (c, _d, _u, n2) in zip(out, out[1:]):
+        if c < b:
+            sys.exit(f'{n1} e {n2} se sobrepõem')
+    return out
+
+
+def subsegmentos_de_texto(base):
+    """Os blocos do mapa, com cada arquivo de fonte recortado de dentro do seu bloco:
+    [(offset no arquivo, tipo, nome)]. O asm que sobra depois de um recorte continua com o nome do
+    bloco e o endereço onde recomeça."""
+    blocos = blocos_de_texto(base)  # [(offset, nome)]
+    va = lambda o: o - 0x1000 + base  # noqa: E731
+    marcas = {o: ('asm', nome) for o, nome in blocos}
+    inicios = [o for o, _n in blocos]
+    for ini, fim, tipo, nome in unidades_de_fonte():
+        o_ini, o_fim = ini - base + 0x1000, fim - base + 0x1000
+        k = max(i for i, o in enumerate(inicios) if o <= o_ini)
+        prox = inicios[k + 1] if k + 1 < len(inicios) else None
+        if prox is not None and o_fim > prox:
+            sys.exit(f'{nome}: atravessa o fim de arquivo exato em 0x{va(prox):08X} (EBOOT_MAP.md)')
+        bloco = blocos[k][1]
+        marcas[o_ini] = (tipo, nome)
+        if o_fim != prox and o_fim not in marcas:
+            prefixo = re.sub(r'_[0-9A-F]{8}$', '', bloco)
+            marcas[o_fim] = ('asm', f'{prefixo}_{fim:08X}')
+    return [(o, t, n) for o, (t, n) in sorted(marcas.items())]
+
+
 def gerar_yaml(spec):
     sec = {s['nome']: s for s in spec['secoes']}
     base = sec['.init']['addr']
@@ -126,8 +177,8 @@ def gerar_yaml(spec):
          f'    bss_size: 0x{bss["tam"]:X}',
          '    subsegments:',
          f'      - {{ start: 0x{off(".init"):X}, type: asm, name: init, linker_section: .init }}']
-    for o, nome in blocos_de_texto(base):
-        L.append(f'      - [0x{o:X}, asm, {nome}]')
+    for o, tipo, nome in subsegmentos_de_texto(base):
+        L.append(f'      - [0x{o:X}, {tipo}, {nome}]')
     L.append(f'      - {{ start: 0x{off(".fini"):X}, type: asm, name: fini, linker_section: .fini }}')
     L.append(f'      - {{ start: 0x{off(".sceStub.text"):X}, type: asm, name: sce_stub, '
              f'linker_section: .sceStub.text }}')
@@ -145,6 +196,60 @@ def gerar_yaml(spec):
     return '\n'.join(L)
 
 
+def gerar_yaml_esperado(spec):
+    """decomp/rm3_expected.yaml (fora do git): só os trechos que viraram C/C++, em asm, para o objdiff ter o
+    objeto original de cada um (T-53). O resto do `.text` e os dados ficam em binário, então o splat é
+    rápido. Devolve None se ainda não há nenhum arquivo de fonte."""
+    unidades = unidades_de_fonte()
+    if not unidades:
+        return None
+    sec = {s['nome']: s for s in spec['secoes']}
+    base = sec['.init']['addr']
+    off = lambda va: va - base + 0x1000  # noqa: E731
+    fim_txt = off(sec['.fini']['addr'])  # o .text termina onde o .fini começa
+    L = ['# Gerado por tools/splat_config.py --aplicar (fora do git). Só serve ao objdiff: o asm original',
+         '# de cada arquivo C/C++ do build, montado à parte como objeto de referência.',
+         'name: RM3 EBOOT, objetos esperados',
+         f'sha1: {spec["sha1"]}',
+         'options:',
+         '  basename: eboot_expected',
+         '  target_path: ../base/EBOOT.elf',
+         '  base_path: .',
+         '  platform: psp',
+         '  compiler: GCC',
+         '  asm_path: build/expected/asm',
+         '  asset_path: build/expected/assets',
+         '  src_path: src',
+         '  build_path: build/expected',
+         '  ld_script_path: build/expected/eboot.ld',
+         '  symbol_addrs_path: symbol_addrs.txt',
+         '  undefined_funcs_auto_path: build/expected/undefined_funcs_auto.txt',
+         '  undefined_syms_auto_path: build/expected/undefined_syms_auto.txt',
+         '  add_set_gp_64: False',
+         '  gp_value: 0',
+         f'  global_vram_start: 0x{base:08X}',
+         f'  global_vram_end: 0x{sec[".bss"]["addr"] + sec[".bss"]["tam"]:08X}',
+         'segments:',
+         '  - name: header',
+         '    type: bin',
+         '    start: 0x0',
+         '  - name: main',
+         '    type: code',
+         '    start: 0x1000',
+         f'    vram: 0x{base:08X}',
+         '    subsegments:']
+    pos = 0x1000
+    for ini, fim, _tipo, nome in unidades:
+        if off(ini) > pos:
+            L.append(f'      - [0x{pos:X}, textbin, rest_{pos:06X}]')
+        L.append(f'      - [0x{off(ini):X}, asm, {nome}]')
+        pos = off(fim)
+    if pos < fim_txt:
+        L.append(f'      - [0x{pos:X}, textbin, rest_{pos:06X}]')
+    L += ['  - name: rest', '    type: bin', f'    start: 0x{fim_txt:X}', f'  - [0x{spec["tamanho"]:X}]', '']
+    return '\n'.join(L)
+
+
 def gerar_simbolos(elf_caminho):
     """symbol_addrs.txt: funções (início, tamanho até a próxima, nome verificado se houver),
     rótulos de dado do eboot.csv e as tabelas de switch achadas pelo unit_map."""
@@ -159,8 +264,12 @@ def gerar_simbolos(elf_caminho):
     m = unit_map.Mapa(elf)
     # os `_GLOBAL__I_`/`_D_` que o Ghidra não criou (só o .ctors/.dtors aponta para eles)
     funcs = sorted(funcs + [(va, f'FUN_{va:08x}') for va in m.ctor_sem_funcao])
+    # tamanho exato das funções decompiladas (o C/C++ já provou onde cada uma termina)
+    exatos = {int(r['vaddr'], 16): int(r['bytes'])
+              for r in ler_csv(os.path.join(RAIZ, 'progress', 'decompiled.csv'))}
     L = ['// Gerado por tools/splat_config.py --aplicar a partir de symbols/. Não editar à mão.',
-         '// Funções: início e tamanho até a próxima (lista do Ghidra); nome só quando verificado.']
+         '// Funções: início e tamanho até a próxima (lista do Ghidra), ou o tamanho exato das que já',
+         '// estão em C/C++ (progress/decompiled.csv); nome só quando verificado.']
     usados = set()
     inicios = [va for va, _n in funcs]
     for k, (va, nome_g) in enumerate(funcs):
@@ -170,7 +279,9 @@ def gerar_simbolos(elf_caminho):
             nome = f'func_{va:08X}'
         usados.add(nome)
         tam = ''
-        if prox is not None and (lo_t <= va < hi_t) == (lo_t <= prox <= hi_t):
+        if va in exatos:
+            tam = f' size:0x{exatos[va]:X}'
+        elif prox is not None and (lo_t <= va < hi_t) == (lo_t <= prox <= hi_t):
             tam = f' size:0x{prox - va:X}'
         L.append(f'{nome} = 0x{va:08X}; // type:func{tam}')
     L.append('// Rótulos de dado verificados (symbols/eboot.csv).')
@@ -208,6 +319,13 @@ def main():
             f.write(yaml)
         with open(os.path.join(DECOMP, 'symbol_addrs.txt'), 'w', encoding='utf-8', newline='\n') as f:
             f.write(simbolos)
+        esperado = gerar_yaml_esperado(spec)
+        caminho = os.path.join(DECOMP, 'rm3_expected.yaml')
+        if esperado:
+            with open(caminho, 'w', encoding='utf-8', newline='\n') as f:
+                f.write(esperado)
+        elif os.path.exists(caminho):
+            os.remove(caminho)
         print('gravados decomp/rm3.yaml e decomp/symbol_addrs.txt')
 
 

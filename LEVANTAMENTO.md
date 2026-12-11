@@ -105,7 +105,7 @@ Ghidra 12.2 + `ghidra-allegrex` v21.6, análise automática padrão (78 s), depo
 | Funções | 17.057 | **18.257** (17.865 no `.text`) |
 | `.text` coberto por corpo de função | 85,6% | **89,8%** |
 | `.text` decodificado como instrução | 98,6% | 98,6% |
-| Funções com nome oficial (Sony, libc) | 0 | **404** (todas as 238 importações da Sony + 170 da libc) |
+| Funções com nome oficial (Sony, libc) | 0 | **404** (todas as 238 importações da Sony + 170 da libc); **1.067** depois do casamento de bibliotecas (§2.6) |
 | Funções com nome provisório (`alfa_*`, `prx_*`, `libc_*`) | 0 | 3.378 |
 
 **O Ghidra erra a fronteira de toda função com tratamento de exceção.** Das 784 funções com FDE, 299
@@ -114,6 +114,17 @@ com o `.eh_frame`: **as 299 são exatamente funções com LSDA** (300 têm LSDA;
 divergiu). O pedaço que falta são os *landing pads*, alcançáveis só pela tabela de exceção. O
 script corrige o corpo pela FDE. Fora da biblioteca C++ isso não deve acontecer, porque o jogo foi
 compilado sem exceções.
+
+## 2.6 O compilador (Fase 1.4, P-101)
+
+| Pergunta | Resposta medida |
+|---|---|
+| Família | **psp-gcc da Sony, GCC 3.3.3** (Allegrex 2.2.x). O 4.0.4a não casa nada |
+| Versão mais próxima disponível | **1.7.1** (casa mais funções de libc/libstdc++/libgcc que o 1.3.1) |
+| Flags (código C de terceiros) | **`-O3 -G0`**: 19 funções reais da LibTomCrypt 1.17 idênticas, até 3.292 B |
+| O que o compilador do jogo tem a mais | usa `ext`/`ins` do Allegrex onde o 3.3.3 não usa. Afeta **1,6%** das funções do jogo |
+| Flags do código do jogo (C++) | **a medir**: não há fonte conhecido; sai da primeira função do jogo decompilada e casada |
+| Nomes de graça por casamento | 754 endereços 1:1 (libc 401+191 confirmados pelo NID, libstdc++ 269, libgcc 34, libsupc++ 27, LibTomCrypt 19, libm 4) |
 
 ## 3. Os módulos carregados em tempo de execução
 

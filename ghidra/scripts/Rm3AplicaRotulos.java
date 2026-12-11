@@ -63,7 +63,10 @@ public class Rm3AplicaRotulos extends GhidraScript {
 					f = getFunctionAt(a);
 					criadas++;
 				}
-				if (fonte.equals("eh_frame") && tam > 0) {
+				// tamanho exato: FDE do .eh_frame, ou função casada byte a byte com uma biblioteca
+				boolean exato = fonte.equals("eh_frame") || fonte.startsWith("casado_") ||
+					fonte.equals("libc_sha1_casado");
+				if (exato && tam > 0) {
 					long corpo = f.getBody().getNumAddresses();
 					Address fim = a.add(tam - 1);
 					if (corpo == tam && f.getBody().getMaxAddress().equals(fim)) {
@@ -111,7 +114,7 @@ public class Rm3AplicaRotulos extends GhidraScript {
 		}
 		println(String.format("funcoes criadas: %d; nomeadas: %d; rotulos de dado: %d; falhas: %d",
 			criadas, nomeadas, rotulos, falhas));
-		println(String.format("fronteira FDE x Ghidra: %d iguais, %d diferentes " +
+		println(String.format("fronteira exata (FDE/casamento) x Ghidra: %d iguais, %d diferentes " +
 			"(%d corpos corrigidos, %d funcoes falsas removidas)",
 			fdeIguais, fdeDiferentes, corrigidas, removidas));
 		for (String e : exemplosDiferentes) {

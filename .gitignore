@@ -22,6 +22,9 @@ ghidra/*.lock~
 ghidra/*.log
 ghidra/*.console.txt
 
+# --- Codigo de terceiros baixado para o experimento do compilador (regenera com o script) ---
+experimentos/compilador/terceiros/
+
 # --- Python / editores ---
 __pycache__/
 *.pyc

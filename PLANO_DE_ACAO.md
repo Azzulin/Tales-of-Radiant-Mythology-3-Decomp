@@ -90,7 +90,9 @@ ganha escritor.
     `oldata` `0x08A04184`, tabela da sinopse `0x08CF2F08`, abertura do `namco.bdi`, laço de quadro).
 - [ ] 1.3 **Repetição nos `battle_prx`:** quantas funções são iguais entre módulos (hash
       normalizado). Decide se os 6,9 MB de batalha são 6,9 MB de trabalho ou bem menos.
-- [ ] 1.4 **Identificar o compilador e as flags:** padrões de código (prólogo, *delay slot*,
+- [~] 1.4 **Identificar o compilador e as flags:** **compilador identificado** (psp-gcc 1.7.1 da Sony,
+      GCC 3.3.3, `-O3 -G0` no C de terceiros; P-101). Falta: flags do C++ do jogo e o `ext`/`ins` (1,6%).
+      Detalhe original: padrões de código (prólogo, *delay slot*,
       `branch-likely`, CIE do `.eh_frame`) contra psp-gcc 3.3.3 / 4.0.x; compilar candidatos da libc
       e da LibTomCrypt e comparar. Candidatos: Sony 1.3.1 e 1.7.1 (GCC 3.3.3, têm C++) e a família
       4.0.x (o 4.0.4a pronto só tem C: para C++ seria preciso compilar o `cc1plus` pelo kit do LBP).
@@ -174,16 +176,15 @@ Com o código do texto em C (M2), os limites deixam de ser paredes e passam a se
 | Módulos carregados em tempo de execução | cada `battle_prx` é um programa Ghidra próprio, no endereço observado no PPSSPP |
 | A tradução parada por muito tempo | a `en35` continua jogável e publicada; nada do projeto de tradução é apagado |
 
-## 6. Próximos passos (atualizado 11/12/2026)
+## 6. Próximos passos (atualizado 11/12/2026, fim do dia)
 
-Feito: 0.1, 0.2, 0.4; 1.1 para o EBOOT; 1.2 para importações, libc, exportações e FDE.
+Feito: Fase 0 inteira (0.5, a cópia de segurança, é com o mantenedor); 1.1 para o EBOOT; 1.2 para
+importações, libc, exportações, FDE e bibliotecas; **1.4: compilador identificado** (P-101).
 
-1. **Mantenedor:** instalar no WSL o que precisa de `sudo` (0.3):
-   `sudo apt install build-essential binutils-mipsel-linux-gnu make ninja-build`.
-2. Fase 0.3 (sem `sudo`): venv com `splat64[mips]`, `spimdisasm`, `rabbitizer`, `m2c`; `objdiff`;
-   psp-gcc 4.0.4a e 1.7.1.
-3. Fase 1.4: identificar o compilador, começando pela libc (newlib) e pela libstdc++, que agora têm
-   endereço e nome: compilar a mesma função com cada candidato e comparar byte a byte.
-4. Fase 1.2 restante: ampliar o dicionário da libc; dicionário SHA-1 para `EXP_ALFASYSTEM`;
-   LibTomCrypt por assinatura; rótulos do projeto de tradução.
-5. Fase 1.1 restante: importar os 153 `battle_prx` no Ghidra.
+1. **Flags do C++ do jogo:** escolher 5 a 10 funções pequenas do jogo (folhas, sem `ext`/`ins`),
+   decompilar com `m2c`/Ghidra para C++, e compilar com `psp-g++` 1.7.1 em `-O2`/`-O3`/`-Os` até casar.
+2. **`ext`/`ins` (1,6%):** procurar um psp-gcc da Sony mais novo (SDK 6.x, "3.3.6"); se não existir,
+   avaliar recriar o padrão no GCC 3.3.3 a partir da recriação do patch 1.7.1 (krystalgamer/psp-gcc-1.7.1).
+3. **Fase 1.5:** usar as bibliotecas casadas e os 42 construtores para cortar o `.text` em unidades
+   de compilação (base do `splat` da Fase 2).
+4. Fase 1.1 restante: os 153 `battle_prx` no Ghidra.

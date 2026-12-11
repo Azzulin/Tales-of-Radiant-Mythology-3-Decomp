@@ -155,7 +155,7 @@ asm pelo C → `check` do binário inteiro continua passando.
 `decomp/src/unknown/`, compiladas pela cadeia da Sony (psp-gcc 1.7.1 + o montador 2.14 dela), e o EBOOT
 continua idêntico. O `objdiff` dá 100% nas 12. Antes de abrir os pacotes de decompilação:
 - [~] T-60 tipos compartilhados (`decomp/include/unknown.h` começado);
-- [x] T-61 dados por arquivo no build (P-NOVO): `.rodata`, `.data` e `.bss` de cada arquivo C/C++ no
+- [x] T-61 dados por arquivo no build (P-106): `.rodata`, `.data` e `.bss` de cada arquivo C/C++ no
       lugar original, achados sozinhos. Com isso entraram 15 objetos da LibTomCrypt (fonte original):
       **29 funções, 7.312 bytes em C/C++**, build idêntico;
 - [ ] T-62 constantes `float` (mescladas pelo linker entre arquivos), construtores estáticos e arquivos

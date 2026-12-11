@@ -417,7 +417,7 @@ python3 decomp/configure.py && ninja -C decomp
 ~/rm3-toolchain/bin/objdiff-cli report generate -p decomp -o /tmp/report.json
 ```
 
-## P-NOVO — Dados por arquivo no build: arquivos C/C++ com strings, tabela de `switch` e global; 15 objetos da LibTomCrypt entram com o fonte original  ✅ 11/12/2026
+## P-106 — Dados por arquivo no build: arquivos C/C++ com strings, tabela de `switch` e global; 15 objetos da LibTomCrypt entram com o fonte original  ✅ 11/12/2026
 
 Pacote T-61. O build segue idêntico com **27 arquivos C/C++ e 29 funções (7.312 bytes)**: 14 funções do
 jogo em 12 arquivos e 15 objetos inteiros da LibTomCrypt 1.17, com o fonte da biblioteca sem nenhuma

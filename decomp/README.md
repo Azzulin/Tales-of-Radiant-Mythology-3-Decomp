@@ -134,7 +134,7 @@ How the C/C++ side is built (P-105 in `docs/FINDINGS.md`):
   to modern binutils, so the link uses `--no-warn-mismatch`. The ELF header is written by `elf_pack`
   anyway.
 
-How data is placed (P-NOVO in `docs/FINDINGS.md`, package T-61):
+How data is placed (P-106 in `docs/FINDINGS.md`, package T-61):
 - **Alignment of data pieces.** A data piece of the assembly can start at an address that is not a
   multiple of 8, and two tools would then pad it:
   - `tools/splat_psp.py` runs `splat` with `spimdisasm`'s `SYMBOL_ALIGNMENT_REQUIRES_ALIGNED_SECTION`,

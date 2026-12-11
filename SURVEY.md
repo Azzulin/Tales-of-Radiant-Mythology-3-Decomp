@@ -127,7 +127,7 @@ compilado sem exceções.
 | Versão mais próxima disponível | **1.7.1** (casa mais funções de libc/libstdc++/libgcc que o 1.3.1) |
 | Flags (código C de terceiros) | **`-O3 -G0`**: 19 funções reais da LibTomCrypt 1.17 idênticas, até 3.292 B |
 | O que o compilador do jogo tem a mais | usa `ext`/`ins` do Allegrex onde o 3.3.3 não usa. Afeta **1,6%** das funções do jogo |
-| Flags do código do jogo (C++) | **`-O2 -G0 -fno-exceptions -fno-rtti`** (medido em 11/12/2026, T-01: 11 funções do jogo idênticas; P-102) e **`-ffunction-sections`** (T-63: as cópias inline fora de linha ficam entre as funções do arquivo; P-NOVO) |
+| Flags do código do jogo (C++) | **`-O2 -G0 -fno-exceptions -fno-rtti`** (medido em 11/12/2026, T-01: 11 funções do jogo idênticas; P-102) e **`-ffunction-sections`** (T-63: as cópias inline fora de linha ficam entre as funções do arquivo; P-108) |
 | Nomes de graça por casamento | 754 endereços 1:1 (libc 401+191 confirmados pelo NID, libstdc++ 269, libgcc 34, libsupc++ 27, LibTomCrypt 19, libm 4) |
 
 ## 3. Os módulos carregados em tempo de execução

@@ -104,7 +104,7 @@ None of this blocks phase 3. It only means those bytes cannot move yet.
 
 1. Write the function in `src/unknown/<address>.cpp`, or in the file named after the source path the
    binary leaks, if one does. Game code is C++. It is compiled with `-O2 -G0 -fno-exceptions -fno-rtti
-   -ffunction-sections` (P-102, P-NOVO); third-party C under `src/lib/` uses `-O3 -G0` (P-101).
+   -ffunction-sections` (P-102, P-108); third-party C under `src/lib/` uses `-O3 -G0` (P-101).
 2. **Types:** use and extend `include/unknown.h`. Never define a struct inside the `.cpp`
    ([CONVENTIONS.md](../CONVENTIONS.md)).
 3. **Names.**
@@ -164,7 +164,7 @@ How data is placed (P-106 in `docs/FINDINGS.md`, package T-61):
   global destructor, also `_GLOBAL__D_` and `.dtors`. The generator checks that each entry points to a
   function of the file and exists in the original table. The table itself stays in the assembly.
 
-**COMDAT copies and data-only files** (P-NOVO, package T-63):
+**COMDAT copies and data-only files** (P-108, package T-63):
 - **`-ffunction-sections`.** The game's C++ was built with it: each function is its own `.text.<name>`
   section, and the linker script takes a C/C++ object's `(.text .text.*)` in the object's order. Without
   it, out-of-line inline functions could not sit between a file's static initializer and its

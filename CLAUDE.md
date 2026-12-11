@@ -27,7 +27,7 @@ continue the work on a new machine. Humans can follow it too.
   - The EBOOT builds from assembly, byte-identical to the original (milestone M0).
 - **Phase 3 has started:** C/C++ goes into that same build, and it must stay identical.
 - **Compiler:** Sony psp-gcc 1.7.1 (GCC 3.3.3).
-  - The game's C++ is built with `-O2 -G0 -fno-exceptions -fno-rtti` (P-102).
+  - The game's C++ is built with `-O2 -G0 -fno-exceptions -fno-rtti -ffunction-sections` (P-102, P-108).
   - Third-party C is built with `-O3 -G0` (P-101).
 - **Translation:** there is a fan translation project in a sibling folder. It is frozen and enters
   only at the very end, as text (D4, D12).
@@ -45,7 +45,7 @@ continue the work on a new machine. Humans can follow it too.
 3. **The build stays identical.** Every change must keep `ninja -C decomp` ending in
    `OK: build/EBOOT.elf é idêntico ao original`. Code enters the build only when it matches.
 4. **Findings go to `docs/FINDINGS.md`.** In a PR the entry is titled `P-NOVO`; the number is given on
-   `main` after the merge. **The next number is P-108.** Record a discovery in the same PR that makes it.
+   `main` after the merge. **The next number is P-109.** Record a discovery in the same PR that makes it.
 5. **New tools go in `tools/`.** They are stdlib Python or bash, with Portuguese comments. A tool that
    writes files does a dry run unless given `--aplicar`.
 6. **Don't hand-edit generated files.** Regenerate them with their tool:
@@ -162,63 +162,59 @@ Needed:
 - **Ghidra headless** can't open the project while the GUI has it open (lock file).
 - **The tool safety check** blocks `rm -rf` on project folders inside chained commands. Delete
   generated folders in a separate, simple command, or ask the user.
-- **GCC 3.3 lessons** (`docs/FINDINGS.md` P-102 to P-107):
+- **COMDAT copies** (P-108): `ld` places a section the linker script names even without `SHF_ALLOC`, and
+  objdiff pairs `.text.*` but not `.gnu.linkonce.t.*`. That is why `tools/elf_comdat.py` renames both
+  the kept and the dropped copies.
+- **GCC 3.3 lessons** (`docs/FINDINGS.md` P-102 to P-108):
   - constructors match as an initializer list in declaration order;
   - every constructor is emitted twice (C2, then C1);
   - a vtable's `_ZTV` symbol is 8 bytes before the first slot;
   - one non-constant member makes a whole aggregate initialize at startup (in `.bss`);
-  - with `float`, the scheduler moves the last store into the delay slot.
+  - with `float`, the scheduler moves the last store into the delay slot;
+  - an implicit constructor is not inlined into the static initializer: write `Class() {}`;
+  - write the virtual destructor (`virtual ~Class() {}`) to get D1 before D0, as in the original.
 
 ## 8. Where things stand: update this section at the end of every session
 
-**As of 11/12/2026**
+**As of 11/12/2026 (end of day)**
 
 - **Phase:** 3. M0 reached.
-- **In the build:** 34 functions in C/C++ in 31 files:
-  - 19 game functions in `decomp/src/unknown/`;
-  - 15 whole LibTomCrypt objects in `decomp/src/lib/libtomcrypt/`, the library's own source.
-- **objdiff:** 34/34. Findings go up to P-107.
-- **Done:** T-01, T-03, T-50, T-51, T-52, T-53, T-61, T-62.
+- **In the build:** 42 functions in C/C++ in 33 files:
+  - 27 game functions in 17 files in `decomp/src/unknown/`, including out-of-line inline functions
+    (COMDAT copies, `08A98A2C.cpp`);
+  - 15 whole LibTomCrypt objects in `decomp/src/lib/libtomcrypt/`, the library's own source, plus one
+    data-only file (`misc/crypt/crypt_cipher_descriptor.c`).
+- **objdiff:** 42/42. Findings go up to P-108.
+- **Done:** T-01, T-03, T-50, T-51, T-52, T-53, T-61, T-62, T-63.
+- **Not supported yet:** `COMMON` symbols (a C global without an initializer, such as LibTomCrypt's
+  `ltc_mp`). Configure stops with a message.
 
 **Next, in order:**
-1. **T-63** (#43, maintainer): C++ COMDAT sections (`.gnu.linkonce.*`: out-of-line inline functions,
-   templates, vtables) and data-only files.
-   - The original linker kept only the first copy of each COMDAT section, the same "first file wins"
-     as the `float` constants.
-   - Likely approach, mirroring `tools/elf_cst_abs.py`: keep a copy only where the original has that
-     function inside the file's range; otherwise drop it, and point references at the original's copy
-     (from the original `jal`).
-   - Test material is in block 36 of `EBOOT_MAP.md`: out-of-line destructors of a derived class whose
-     global object is built by the static initializer.
-2. **T-60** (#38): shared types. Where a type goes as it gets a real name, and how two partial views
+1. **T-60** (#38): shared types. Where a type goes as it gets a real name, and how two partial views
    merge (`decomp/include/unknown.h`).
-3. **Open the decompilation packages.**
+2. **Open the decompilation packages.**
    - One package per block of `EBOOT_MAP.md`; a block always holds whole files. Small blocks first.
    - Write them like the existing issues (scope, done-when, claim rules), add them to
      `WORK_PACKAGES.md` and the board, and announce them in Discussions only if the maintainer agrees.
    - Block 3 (1.3 MB) needs splitting into ranges first.
-4. **Open packages that anyone can take:**
+3. **Open packages that anyone can take:**
    - T-08: bring each further LibTomCrypt object that matches entirely into the build
-     (`decomp/src/lib/libtomcrypt/README.md`);
+     (`decomp/src/lib/libtomcrypt/README.md`). Data-only objects can enter now with an anchor row;
    - T-02 (`ext`/`ins`), T-04 (the 153 `battle_prx`), T-06/T-07 (name dictionaries), T-40 to T-43
      (tooling);
    - T-11 (labels from the translation project) is maintainer-only.
 
-**Open clue:** the global at `0x08D83028`, at the end of block 32, is not a plain aggregate initializer
-(P-107).
+**Open clues:**
+- the global at `0x08D83028`, at the end of block 32, is not a plain aggregate initializer (P-107);
+- `jtbl_08D33868` in `symbol_addrs.txt` is really the vtable of `Unk08D33868` (slots at `0x08D33868`).
+  `tools/unit_map.py` took it for a `switch` table because Ghidra had merged the COMDAT copies into
+  `func_08A98A2C`. It is harmless: `splat` only warns.
 
 **Waiting for the maintainer, by hand in the GitHub UI:**
 - pin Discussion #29;
 - set the board view to Board layout;
-- check the board workflows.
+- check the board workflows;
+- move T-63 (#43) to Done on the board. The `gh` token on the Downloads machine has no `project` scope:
+  run `gh auth refresh -h github.com -s project` there.
 
 **Locally:** `experiments/cpp_flags/try/` can be deleted.
-
-## 9. Outside this repository
-
-The translation project lives in the parent folder, in its own public repo
-(`Azzulin/Tales-of-Radiant-Mythology-3-English-Translation`).
-- **Its `.md` documentation is local by the maintainer's decision.** It is not in git, so on a new
-  machine copy the `PROJETO CLAUDE RM 3/` folder by hand if it is needed.
-- **The decomp needs only two things from it,** both for `prepare_base.py`: the ISO and
-  `RM3/eboot/EBOOT_dec_LIMPO.bin`.

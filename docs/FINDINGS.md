@@ -543,7 +543,7 @@ python3 decomp/configure.py && ninja -C decomp
 ~/rm3-toolchain/bin/objdiff-cli report generate -p decomp -o /tmp/report.json
 ```
 
-## P-NOVO — Seções COMDAT e arquivos só de dados no build: o jogo foi compilado com `-ffunction-sections`; 42 funções em C/C++, EBOOT idêntico  ✅ 11/12/2026
+## P-108 — Seções COMDAT e arquivos só de dados no build: o jogo foi compilado com `-ffunction-sections`; 42 funções em C/C++, EBOOT idêntico  ✅ 11/12/2026
 
 Pacote T-63. Entram as 8 funções do fim do bloco 36 (`0x08A98A2C`–`0x08A98B30`) e o primeiro arquivo só de
 dados (`crypt_cipher_descriptor.c` da LibTomCrypt). O build segue idêntico com **33 arquivos e 42 funções em

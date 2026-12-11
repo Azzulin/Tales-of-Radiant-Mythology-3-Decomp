@@ -39,8 +39,8 @@ ele se perder, refazer o dump no PPSSPP e conferir o SHA-256 acima. Vale uma có
 | `.rodata` / `.data` / `.bss` | 2,2 MB / 310 KB / 12,7 MB | |
 | Tabela de símbolos | **não há** (`.symtab` ausente); as 24 seções têm nome | nomes têm de ser recuperados |
 | Linguagem / compilador | **C++ com GCC**: `.eh_frame`, `.gcc_except_table`, `.ctors`, `.dtors`, `.jcr`, `__cxxabiv1` | compilador da família psp-gcc (versão a identificar, Fase 1) |
-| `.eh_frame` | **784 FDE** | 784 funções com início e tamanho exatos, de graça |
-| `.ctors` | **42 construtores estáticos** | marca de unidade de compilação C++ (o projeto LBP usa isto para dividir o código em arquivos) |
+| `.eh_frame` | **784 FDE**, 783 delas num bloco só (`0x08ACC368`–`0x08AFC908`), logo antes da libc | início e tamanho exatos, mas **da biblioteca C++** (libstdc++/libsupc++, compilada com exceções). O código do jogo não tem FDE: foi compilado **sem exceções** (dado para a identificação das flags) |
+| `.ctors` | **42 construtores estáticos**, 37 no código do jogo (`0x08805464`–`0x08AAF0EC`) | marca de fim de unidade de compilação C++ (o projeto LBP usa isto para dividir o código em arquivos) |
 | RTTI | só as classes-base do `__cxxabiv1` | sem nome de classe de graça |
 
 ### 2.1 Caminhos de código-fonte que ficaram no binário
@@ -83,6 +83,36 @@ Duas consequências: o limite de largura está no código de layout do jogo, nã
 | `sceLibc` | 469 | 18 | **170 já nomeadas** por SHA-1 de nomes da libc (o NID de uma exportação é o SHA-1 do nome). Dicionário maior → mais nomes |
 
 Ou seja: antes de abrir o Ghidra, já há **~3.700 pontos de entrada com endereço exato**, e 170 com nome.
+
+### 2.4 Mapa grosso do `.text` (pelas exportações e pelas FDE)
+
+| Faixa | O que é | Como se sabe |
+|---|---|---|
+| `0x08804040`–`~0x08AB3600` | código do jogo | as 2.921 exportações de `EXP_ALFASYSTEM` caem em `0x08808C1C`–`0x08AB356C`; 37 construtores estáticos |
+| `~0x08AB3600`–`0x08ACC368` | a identificar (candidatos: LibTomCrypt, libs do SDK como `libgu`) | Fase 1.5 |
+| `0x08ACC368`–`0x08AFC908` | runtime C++ (libstdc++/libsupc++) | 783 FDE, 300 com tabela de exceção |
+| `0x08AF85F0`–`0x08B1EB48` | libc (newlib), exportada aos módulos como `sceLibc` | 469 exportações |
+| `0x08B1F860`–`0x08B20498` | `.sceStub.text`: 391 stubs (238 da Sony + 153 dos `battle_prx`) | `.lib.stub` |
+
+## 2.5 Primeira análise no Ghidra (11/12/2026)
+
+Ghidra 12.2 + `ghidra-allegrex` v21.6, análise automática padrão (78 s), depois
+`ghidra/scripts/Rm3AplicaRotulos.java` com `simbolos/eboot.csv`:
+
+| Medida | Só o Ghidra | Com os rótulos |
+|---|---:|---:|
+| Funções | 17.057 | **18.257** (17.865 no `.text`) |
+| `.text` coberto por corpo de função | 85,6% | **89,8%** |
+| `.text` decodificado como instrução | 98,6% | 98,6% |
+| Funções com nome oficial (Sony, libc) | 0 | **404** (todas as 238 importações da Sony + 170 da libc) |
+| Funções com nome provisório (`alfa_*`, `prx_*`, `libc_*`) | 0 | 3.378 |
+
+**O Ghidra erra a fronteira de toda função com tratamento de exceção.** Das 784 funções com FDE, 299
+tinham no Ghidra um corpo menor que o da FDE (ex.: `0x08ACC438`, FDE 244 B, Ghidra 148 B). Cruzando
+com o `.eh_frame`: **as 299 são exatamente funções com LSDA** (300 têm LSDA; nenhuma sem LSDA
+divergiu). O pedaço que falta são os *landing pads*, alcançáveis só pela tabela de exceção. O
+script corrige o corpo pela FDE. Fora da biblioteca C++ isso não deve acontecer, porque o jogo foi
+compilado sem exceções.
 
 ## 3. Os módulos carregados em tempo de execução
 

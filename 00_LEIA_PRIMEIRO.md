@@ -38,7 +38,17 @@ Os zips originais e os hashes conferidos ficam em `toolchain\_downloads\`.
 ```
 py -X utf8 ferramentas/base_prepara.py --iso <ISO original> --eboot-dump <EBOOT_dec_LIMPO.bin> --aplicar
 py -X utf8 ferramentas/eboot_levantamento.py base/EBOOT.elf
+py -X utf8 ferramentas/nids_ppsspp.py          # só se for trocar a versão do PPSSPP; o CSV já vem no repo
+py -X utf8 ferramentas/rotulos_eboot.py        # gera simbolos/eboot.csv
+
+set G=D:\Decomp\toolchain\ghidra_12.2_PUBLIC\support\analyzeHeadless.bat
+%G% ghidra RM3 -import base\EBOOT.elf
+%G% ghidra RM3 -process EBOOT.elf -noanalysis -scriptPath ghidra\scripts ^
+    -postScript Rm3AplicaRotulos.java simbolos\eboot.csv -postScript Rm3Relatorio.java
 ```
+
+Para abrir na interface: `D:\Decomp\toolchain\ghidra_12.2_PUBLIC\ghidraRun.bat` → abrir o projeto
+`ghidra\RM3.gpr`.
 
 `base/EBOOT.elf` tem SHA-256 `d87163b520360cf1741fdd277f2bb3756f1bd1af4a0ca50f9fd35f1310a2462f`:
 é o alvo do build da Fase 2.
@@ -50,7 +60,8 @@ rm3-decomp/
   00_LEIA_PRIMEIRO.md     este arquivo
   LEVANTAMENTO.md         fatos medidos
   PLANO_DE_ACAO.md        fases e decisões
-  ferramentas/            scripts nossos (eboot_levantamento.py já existe)
+  ferramentas/            scripts nossos: base_prepara, eboot_levantamento, nids_ppsspp, rotulos_eboot
+  simbolos/               versionado: nids_ppsspp_v1.20.4.csv e eboot.csv (endereço, nome, origem)
   base/                   (ignorado) gerada por ferramentas/base_prepara.py: EBOOT.elf limpo,
                           153 battle_prx, module/*.prx e MANIFESTO.tsv com os SHA-256
   ghidra/                 projeto Ghidra (ignorado); ghidra/scripts/ é versionado

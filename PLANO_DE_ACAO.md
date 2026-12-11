@@ -52,12 +52,13 @@ ganha escritor.
 ### Fase 0 — Fundação
 
 - [x] 0.1 Repositório próprio e privado, com `.gitignore` que bloqueia dado do jogo.
-- [ ] 0.2 Ambiente portátil em `D:\Decomp\toolchain\` (nada instalado no sistema): JDK 25 ·
-      Ghidra 12.2 · `ghidra-allegrex` v21.6 (compilada para o 12.2).
-- [ ] 0.3 Ambiente Linux no WSL (Ubuntu já existe): Python, `splat64[mips]`, `spimdisasm`,
+- [x] 0.2 Ambiente portátil em `D:\Decomp\toolchain\` (nada instalado no sistema): JDK 25 ·
+      Ghidra 12.2 · `ghidra-allegrex` v21.6 (compilada para o 12.2). Hashes conferidos.
+- [ ] 0.3 Ambiente Linux no WSL (Ubuntu 26.04 já existe, com Python 3.14; **falta o mantenedor
+      rodar o `apt`**, porque o `sudo` pede senha): Python, `splat64[mips]`, `spimdisasm`,
       `rabbitizer`, `m2c`, `objdiff`, binutils MIPS (`mipsel-linux-gnu`) e os psp-gcc reconstruídos
       (4.0.4a e 1.7.1) para a identificação da Fase 1.
-- [ ] 0.4 `ferramentas/base_prepara.py`: confere o hash do dump do PPSSPP, grava `base/EBOOT.elf`
+- [x] 0.4 `ferramentas/base_prepara.py`: confere o hash do dump do PPSSPP, grava `base/EBOOT.elf`
       (cortado no `elf_size`), extrai da ISO os 153 `battle_prx` e o `browser.prx` para `base/prx/`,
       e grava um manifesto com o SHA-256 de cada arquivo. É a entrada de todas as outras fases.
 - [ ] 0.5 Cópia de segurança do `EBOOT_dec_LIMPO.bin` e da ISO original fora deste disco.
@@ -70,12 +71,17 @@ ganha escritor.
 
 - [ ] 1.1 Projeto Ghidra (headless, por script, reproduzível): EBOOT + 153 `battle_prx` +
       `browser.prx`, cada módulo no endereço em que o jogo o carrega (anotar pelo PPSSPP).
-- [ ] 1.2 **Nomes de graça**, cada fonte num script que diz quantos nomes deu:
-  - `sceLibc`: 469 funções por SHA-1 de nome (170 já resolvidas; ampliar o dicionário);
-  - importações da Sony pelo banco de NIDs;
+      **EBOOT feito** (`ghidra/RM3.gpr`, 17.057 funções na análise automática); módulos pendentes.
+- [ ] 1.2 **Nomes de graça**, cada fonte num script que diz quantos nomes deu
+      (`ferramentas/rotulos_eboot.py` → `simbolos/eboot.csv` → `Rm3AplicaRotulos.java`):
+  - `sceLibc`: 469 funções por SHA-1 de nome (**170 resolvidas**; ampliar o dicionário);
+  - importações da Sony pelo banco de NIDs: **feito, 238/238** (`ferramentas/nids_ppsspp.py`);
   - LibTomCrypt e TomsFastMath por assinatura (compilar o código aberto e casar);
-  - 784 fronteiras do `.eh_frame`; 42 construtores estáticos como marcos de arquivo-fonte;
-  - as 2.921 entradas de `EXP_ALFASYSTEM` (endereço exato) e uma tentativa de dicionário SHA-1;
+  - 784 fronteiras do `.eh_frame`: **aplicadas, 299 corrigidas** (o Ghidra corta os landing pads de
+    exceção; LEVANTAMENTO §2.5). Atenção: são da biblioteca C++, não do jogo;
+  - 42 construtores estáticos como marcos de arquivo-fonte;
+  - as 2.921 entradas de `EXP_ALFASYSTEM`: **criadas como `alfa_<NID>`**; falta a tentativa de
+    dicionário SHA-1;
   - os rótulos que o projeto de tradução já descobriu (95 tabelas de ponteiro, carregador do
     `oldata` `0x08A04184`, tabela da sinopse `0x08CF2F08`, abertura do `namco.bdi`, laço de quadro).
 - [ ] 1.3 **Repetição nos `battle_prx`:** quantas funções são iguais entre módulos (hash
@@ -159,9 +165,16 @@ Com o código do texto em C (M2), os limites deixam de ser paredes e passam a se
 | Módulos carregados em tempo de execução | cada `battle_prx` é um programa Ghidra próprio, no endereço observado no PPSSPP |
 | A tradução parada por muito tempo | a `en35` continua jogável e publicada; nada do projeto de tradução é apagado |
 
-## 6. Próximos passos
+## 6. Próximos passos (atualizado 11/12/2026)
 
-1. Fase 0.2: JDK 25 + Ghidra 12.2 + `ghidra-allegrex` em `D:\Decomp\toolchain\`.
-2. Fase 0.4: `base_prepara.py` e o manifesto da base.
-3. Fase 1.1: importar o EBOOT no Ghidra por script e rodar a análise.
-4. Fase 0.3 e 1.4: toolchain no WSL e a identificação do compilador.
+Feito: 0.1, 0.2, 0.4; 1.1 para o EBOOT; 1.2 para importações, libc, exportações e FDE.
+
+1. **Mantenedor:** instalar no WSL o que precisa de `sudo` (0.3):
+   `sudo apt install build-essential binutils-mipsel-linux-gnu make ninja-build`.
+2. Fase 0.3 (sem `sudo`): venv com `splat64[mips]`, `spimdisasm`, `rabbitizer`, `m2c`; `objdiff`;
+   psp-gcc 4.0.4a e 1.7.1.
+3. Fase 1.4: identificar o compilador, começando pela libc (newlib) e pela libstdc++, que agora têm
+   endereço e nome: compilar a mesma função com cada candidato e comparar byte a byte.
+4. Fase 1.2 restante: ampliar o dicionário da libc; dicionário SHA-1 para `EXP_ALFASYSTEM`;
+   LibTomCrypt por assinatura; rótulos do projeto de tradução.
+5. Fase 1.1 restante: importar os 153 `battle_prx` no Ghidra.

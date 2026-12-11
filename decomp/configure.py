@@ -101,8 +101,9 @@ def rodar(cmd):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument('--python', default=os.path.expanduser('~/rm3-venv/bin/python')
-                    if os.path.exists(os.path.expanduser('~/rm3-venv/bin/python')) else sys.executable,
+    venv = os.environ.get('RM3_VENV', os.path.expanduser('~/rm3-venv'))
+    ap.add_argument('--python', default=os.path.join(venv, 'bin', 'python')
+                    if os.path.exists(os.path.join(venv, 'bin', 'python')) else sys.executable,
                     help='python com o splat64 instalado')
     ap.add_argument('--binutils', default='mipsel-linux-gnu-', help='prefixo do as/ld/objcopy')
     ap.add_argument('--sem-split', action='store_true', help='não roda o splat (usa o asm que já existe)')

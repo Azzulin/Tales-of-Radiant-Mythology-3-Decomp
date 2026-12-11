@@ -41,6 +41,10 @@ psp-gcc no WSL) quebra com espaço no caminho.
 
 ## Ambiente do mantenedor (portátil, fora do repositório)
 
+**Máquina nova:** siga o `CLAUDE.md` §4 (vale para pessoas e agentes). Em resumo: `bash tools/setup_wsl.sh`
+no WSL (venv com versões fixas, compiladores da Sony e objdiff conferidos por SHA-256, teste do build) e,
+se quiser o Ghidra, `powershell -ExecutionPolicy Bypass -File tools\setup_windows.ps1 -Destino <pasta>`.
+
 Quem contribui segue o `CONTRIBUTING.md`; os caminhos abaixo são os da máquina do mantenedor.
 
 `D:\Decomp\toolchain\`: `jdk-25.0.5.1+2`, `ghidra_12.2_PUBLIC` (com `ghidra-allegrex` v21.6 em
@@ -77,6 +81,7 @@ Para abrir na interface: `D:\Decomp\toolchain\ghidra_12.2_PUBLIC\ghidraRun.bat` 
 ```
 rm3-decomp/
   00_READ_FIRST.md       este arquivo
+  CLAUDE.md, AGENTS.md   (inglês) instruções para agentes: máquina nova, regras, fluxo no GitHub, onde parou
   SURVEY.md              fatos medidos
   ACTION_PLAN.md         fases e decisões
   ORGANIZATION.md        gestão: pacotes de trabalho, reservas, papéis, fonte única de cada assunto
@@ -88,7 +93,7 @@ rm3-decomp/
   tools/                 scripts nossos: prepare_base, eboot_survey, nids_ppsspp, eboot_labels,
                          compare_function, match_object, manual_names, progress, function_features,
                          unit_map, splat_config, splat_psp, asm_fixes, elf_pack, elf_obj,
-                         psp_cc.sh, elf_fix_symtab, elf_cst_abs
+                         psp_cc.sh, elf_fix_symtab, elf_cst_abs, setup_wsl.sh, setup_windows.ps1
   symbols/               versionado: nids_ppsspp_v1.20.4.csv, eboot.csv (endereço, nome, origem),
                          ghidra_functions.csv (lista do Ghidra), manual_names.csv (nomes dados à mão),
                          units.csv (os blocos do EBOOT_MAP.md)

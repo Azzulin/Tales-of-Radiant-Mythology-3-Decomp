@@ -104,8 +104,10 @@ Full instructions: [CONTRIBUTING.md](CONTRIBUTING.md). In short:
    | ISO | MD5 `5D63D1652B851E005D27FE42DB7D6241` |
    | PPSSPP EBOOT dump | SHA-256 `59ada394a8e25894a1d44c1a62236c715e9f5ee4bea02513fc4f9e58ea94fb2a` |
    | `base/EBOOT.elf` (generated) | SHA-256 `d87163b520360cf1741fdd277f2bb3756f1bd1af4a0ca50f9fd35f1310a2462f` |
-3. Set up Ghidra 12.2 + [ghidra-allegrex](https://github.com/kotcrab/ghidra-allegrex) and the Linux
-   toolchain (Sony psp-gcc 1.3.1/1.7.1 from decomp.me, splat, binutils for `mipsel` 2.41+, ninja).
+3. Set up the Linux toolchain with `bash tools/setup_wsl.sh` (WSL or Linux): Sony psp-gcc 1.3.1/1.7.1,
+   splat, objdiff, pinned and checked. For reverse engineering, Ghidra 12.2 +
+   [ghidra-allegrex](https://github.com/kotcrab/ghidra-allegrex): `tools\setup_windows.ps1` on Windows.
+   AI agents: start with [`CLAUDE.md`](CLAUDE.md).
 4. Build the EBOOT from assembly and check it against the original:
    ```
    python3 decomp/configure.py && ninja -C decomp

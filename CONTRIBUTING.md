@@ -72,6 +72,14 @@ the GUI with `ghidraRun`.
 
 ### 3. Linux toolchain (for compiling and matching)
 
+One command does all of this section, with pinned versions and SHA-256 checks, and tests the result:
+
+```
+bash tools/setup_wsl.sh
+```
+
+What it does, if you prefer to do it by hand:
+
 ```
 sudo apt update
 sudo apt install -y build-essential ninja-build binutils-mipsel-linux-gnu libc6-i386 lib32stdc++6

@@ -1,0 +1,12 @@
+# Python packages for the decomp build (tools/setup_wsl.sh installs them into ~/rm3-venv).
+# Pinned to the versions the byte-identical build was verified with (11/12/2026).
+splat64[mips]==0.50.1
+spimdisasm==1.43.0
+rabbitizer==1.16.2
+crunch64==0.6.2
+PyYAML==6.0.3
+tqdm==4.67.1
+intervaltree==3.1.0
+colorama==0.4.6
+# m2c (decompiler that gives a first C draft of a function)
+m2c @ git+https://github.com/matt-kempster/m2c.git@c632946b8cfbe8fce442b522dba92dfa72f1f317

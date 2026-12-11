@@ -158,8 +158,10 @@ continua idêntico. O `objdiff` dá 100% nas 12. Antes de abrir os pacotes de de
 - [x] T-61 dados por arquivo no build (P-106): `.rodata`, `.data` e `.bss` de cada arquivo C/C++ no
       lugar original, achados sozinhos. Com isso entraram 15 objetos da LibTomCrypt (fonte original):
       **29 funções, 7.312 bytes em C/C++**, build idêntico;
-- [ ] T-62 constantes `float` (mescladas pelo linker entre arquivos), construtores estáticos e arquivos
-      só de dados. Quase toda função do jogo usa `float`.
+- [x] T-62 constantes `float` (mescladas pelo linker entre arquivos) e construtores estáticos (P-NOVO):
+      **34 funções em C/C++**, build idêntico;
+- [ ] T-63 seções COMDAT do C++ (`.gnu.linkonce`: inline fora de linha, templates, vtables) e arquivos
+      só de dados.
 
 Ordem (cada grupo vira um marco):
 
@@ -243,9 +245,10 @@ das unidades de compilação** (`EBOOT_MAP.md`).
 6. ~~**Preparar a Fase 3: `objdiff` (T-53) e o fluxo "asm vira C/C++"**~~ **feito em 11/12/2026:** 12
    funções em C++ dentro do build idêntico, `objdiff` a 100%.
 7. ~~**T-61, dados por arquivo**~~ **feito em 11/12/2026** (29 funções em C/C++, 15 objetos da LibTomCrypt).
-8. **T-62:** constantes `float` e construtores estáticos (o que falta para o código do jogo); **T-60**,
-   tipos compartilhados. Depois deles, os pacotes de decompilação: um por bloco do `EBOOT_MAP.md`
-   (arquivos inteiros), começando pelos blocos pequenos. As bibliotecas (M1) já podem entrar: T-08.
+8. ~~**T-62**~~ **feito em 11/12/2026** (`float` e construtores estáticos; 34 funções em C/C++).
+9. **T-63:** seções COMDAT do C++ e arquivos só de dados; **T-60**, tipos compartilhados. Depois deles, os
+   pacotes de decompilação: um por bloco do `EBOOT_MAP.md` (arquivos inteiros), começando pelos blocos
+   pequenos. As bibliotecas (M1) já podem entrar: T-08.
 
 T-01, T-02 e T-04 são pacotes abertos a contribuidores (`WORK_PACKAGES.md`): antes de começar um deles, o
 mantenedor também se atribui na issue, como qualquer um (`ORGANIZATION.md` §2.2).

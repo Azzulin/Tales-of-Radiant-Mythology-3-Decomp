@@ -478,3 +478,67 @@ original mesclou entre arquivos), construtores estáticos (`.ctors`/`.dtors`) e 
 python3 decomp/configure.py && ninja -C decomp
 ~/rm3-toolchain/bin/objdiff-cli report generate -p decomp -o /tmp/report.json
 ```
+
+## P-NOVO — Constantes `float` e construtores estáticos no build: 34 funções em C/C++, EBOOT idêntico; o GCC 3.3 não separa inicializador de agregado  ✅ 11/12/2026
+
+Pacote T-62. Entram 5 funções do jogo, e o build segue idêntico com **31 arquivos e 34 funções em C/C++**
+(19 do jogo, 15 da LibTomCrypt); o objdiff dá 34/34 a 100%.
+
+**1. Constantes `float`: ficam onde o original as tem.**
+- **O problema.** O GCC 3.3 põe cada constante em `.rodata.cst4` (`double` em `.cst8`), e o linker original
+  mesclou as iguais entre arquivos (P-103).
+- **A solução.** `tools/elf_cst_abs.py` roda depois de compilar (`psp_cc.sh --inicio`). Para cada par
+  `%hi`/`%lo` que aponta para as constantes do próprio objeto:
+  - lê o par original no mesmo lugar;
+  - confere a instrução (fora o imediato) e o valor;
+  - troca o alvo da relocação por um `D_<endereço>` externo, acrescentado à tabela de símbolos, com
+    adendo zero.
+
+  A cópia do objeto deixa de ser alocada e o linker a descarta.
+- **Testes:**
+  - `return 6.0f` (`0x08A67FA4`, constante em `0x08B2B150`, num arquivo bem anterior);
+  - `o->m_10C = v; o->m_108 = 1.0f` (`0x0887CE58`);
+  - um vetor com `0.03f` (`0x08947278`).
+- **Erro de valor:** trocar `6.0f` por `7.0f` para o build com "vale 0000e040 no C e 0000c040 no
+  original".
+- **Por que não tirar a relocação:** remover a relocação e gravar o imediato dá os mesmos bytes, mas o
+  objdiff não aceita `R_MIPS_NONE` e precisa de relocação dos dois lados.
+
+**2. Construtor estático.**
+- **O teste.** O fim do bloco 3 (`0x0895136C` + `_GLOBAL__I_` em `0x089513BC`) é
+  `int g_08D9A3D0 = D_08D46CF0 + D_08D46CF4 + D_08D46D08 * 2 + 10;`. O bloco 4 termina com a mesma
+  expressão sobre outros três globais: deve vir de um cabeçalho.
+- **Como entra.** A entrada do objeto no `.ctors` tem de apontar para uma função do arquivo que esteja na
+  tabela original. A tabela continua no asm, e a cópia do objeto é descartada.
+
+**3. Mudanças no build:**
+- **Lugar dos dados pelas relocações.** Cada seção de dados do objeto é posta pelo valor final que o
+  original tem em cada relocação do código, menos o deslocamento dentro da seção. O critério anterior,
+  "menor endereço usado", falhava quando o menor endereço era dado de outro arquivo.
+- **Nomes sem declaração manual.**
+  - O asm chama as funções globais do arquivo pelo nome que o objeto define, inclusive o nome C++ de um
+    construtor.
+  - As funções locais (`_GLOBAL__I_`, `static`) e os dados que o arquivo define ganham o nome do `splat`
+    com o endereço do original.
+  - O `decomp/undefined_syms.txt` manual deixou de existir.
+- **Tabela de símbolos reordenada.** O montador 2.14 põe funções locais (como `_GLOBAL__I_`) depois dos
+  globais. `tools/elf_fix_symtab.py` reordena os símbolos e remapeia as relocações.
+
+**4. Lições para decompilar:**
+- **O GCC 3.3 não separa o inicializador de um agregado.** Basta um membro não constante para o objeto
+  *inteiro* ser inicializado na partida e ir para o `.bss`.
+- **Pista em aberto:** o global de `0x08D83028`, no fim do bloco 32, tem as partes estáticas no `.data` e
+  só os dois nomes gravados na partida. Então o fonte original não é um inicializador simples; talvez uma
+  atribuição feita pelo construtor inline de outro objeto.
+- **Correção à lição do T-01** ("a ordem do fonte é a ordem das gravações"): com `float`, o escalonador
+  usa a última gravação para encher o delay slot. `x, y, z` no fonte sai como `x, z, y`.
+- **COMDAT.** O bloco 36 tem destrutores `inline` emitidos fora de linha dentro do código do arquivo:
+  seções COMDAT (`.gnu.linkonce`), que o linker deduplicou entre arquivos. É o pacote T-63, junto com
+  arquivos só de dados.
+
+**Reproduzir** (WSL, a partir de `rm3-decomp/`):
+
+```
+python3 decomp/configure.py && ninja -C decomp
+~/rm3-toolchain/bin/objdiff-cli report generate -p decomp -o /tmp/report.json
+```

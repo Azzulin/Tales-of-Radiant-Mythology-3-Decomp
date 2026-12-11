@@ -111,11 +111,12 @@ request. All are **open, 1 owner**. Naming rules: [`CONVENTIONS.md`](CONVENTIONS
   |---|---|---|
   | [T-60](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/38) | Shared types: one definition per type in `decomp/include/` | maintainer |
   | [T-61](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/39) | Per-file data in the build: each C/C++ file gets its own `.rodata`, `.data` and `.bss` at the original addresses | **done** |
-  | [T-62](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/41) | `float` constants (merged across files by the original linker), static constructors, data-only files | maintainer |
+  | [T-62](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/41) | `float` constants (merged across files by the original linker), static constructors | **done** |
+  | [T-63](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/43) | C++ COMDAT sections (`.gnu.linkonce`: out-of-line inline functions, templates, vtables) and data-only files | maintainer |
 
   **Libraries can enter the build now:** a LibTomCrypt object whose every function matches goes in as
   its original source (`decomp/src/lib/libtomcrypt/`); 15 are in. That is package T-08.
 
-  After T-62, game packages become **compilation units**: one block of `EBOOT_MAP.md` (whole files only),
+  After T-63, game packages become **compilation units**: one block of `EBOOT_MAP.md` (whole files only),
   never a single function. Small blocks and milestone M1 (open libraries, system layer) come first.
   Same claim rules.

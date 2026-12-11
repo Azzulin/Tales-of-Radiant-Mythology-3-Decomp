@@ -51,21 +51,39 @@ def regra_de(fonte):
     raise SystemExit(f'{fonte}: sem regra de compilação')
 
 
-def precompilar():
-    """Compila os arquivos C/C++ do progress/decompiled.csv antes do splat_config, que lê os objetos para
-    achar os dados de cada um no original (T-61). O ninja recompila depois, do mesmo jeito."""
-    import concurrent.futures
+def inicios_dos_fontes():
+    """{fonte em src/...: endereço da primeira função dele} (progress/decompiled.csv)."""
     import csv
-    fontes = set()
+    out = {}
     with open(os.path.join(RAIZ, 'progress', 'decompiled.csv'), encoding='utf-8') as f:
         for r in csv.DictReader(f):
             arq = r['arquivo'].replace('\\', '/')
             if arq.startswith('decomp/src/'):
-                fontes.add(arq[len('decomp/'):])
+                fonte = arq[len('decomp/'):]
+                va = int(r['vaddr'], 16)
+                out[fonte] = min(out.get(fonte, va), va)
+    return out
+
+
+def opcoes_cc(fonte, inicios):
+    """Opções do psp_cc.sh para um fonte: caminho lógico (__FILE__) e endereço no EBOOT (constantes)."""
+    _flags, logico = regra_de(fonte)
+    op = ['--nome', logico] if logico else []
+    if fonte in inicios:
+        op += ['--inicio', f'0x{inicios[fonte]:08X}']
+    return op
+
+
+def precompilar():
+    """Compila os arquivos C/C++ do progress/decompiled.csv antes do splat_config, que lê os objetos para
+    achar os dados de cada um no original (T-61). O ninja recompila depois, do mesmo jeito."""
+    import concurrent.futures
+    inicios = inicios_dos_fontes()
+    fontes = set(inicios)
 
     def um(fonte):
-        flags, logico = regra_de(fonte)
-        cmd = ['bash', os.path.join(RAIZ, 'tools', 'psp_cc.sh')] + (['--nome', logico] if logico else [])
+        flags, _logico = regra_de(fonte)
+        cmd = ['bash', os.path.join(RAIZ, 'tools', 'psp_cc.sh')] + opcoes_cc(fonte, inicios)
         cmd += [f'build/{fonte}.o', fonte] + flags.split()
         return fonte, subprocess.run(cmd, cwd=AQUI, capture_output=True, text=True)
 
@@ -113,7 +131,7 @@ def main():
          'rule bin', '  command = $objcopy -I binary -O elf32-tradlittlemips -B mips $in $out',
          '  description = bin $in', '',
          'rule cc', '  command = bash ../tools/psp_cc.sh $nome $out $in $cflags', '  description = cc $in', '',
-         'rule ld', '  command = $ld -EL --no-warn-rwx-segments --no-warn-mismatch -T build/eboot.ld -T undefined_syms.txt '
+         'rule ld', '  command = $ld -EL --no-warn-rwx-segments --no-warn-mismatch -T build/eboot.ld '
          '-T build/undefined_syms_src.txt -T build/undefined_syms_auto.txt '
          '-T build/undefined_funcs_auto.txt -Map build/eboot.map -o $out', '  description = ld $out', '',
          'rule ldr', '  command = $ld -EL -r --no-warn-mismatch -o $out $in', '  description = ld -r $out', '',
@@ -127,16 +145,18 @@ def main():
                         for p, _d, ns in os.walk(os.path.join(AQUI, 'include')) for n in ns if n.endswith('.h')
                         and n != 'include_asm.h')
     fontes_c = 0
+    inicios = inicios_dos_fontes()
     for o in objetos:
         fonte = o[len('build/'):-len('.o')]
         if not fonte.endswith(('.s', '.c', '.cpp')) and fonte.startswith('src/'):
             fonte = next((fonte + e for e in ('.cpp', '.c') if os.path.exists(os.path.join(AQUI, fonte + e))), fonte)
         if fonte.endswith(('.c', '.cpp')):
-            flags, logico = regra_de(fonte)
-            dep = ' | ' + ' '.join(cabecalhos + ['../tools/psp_cc.sh', '../tools/elf_fix_symtab.py'])
+            flags, _logico = regra_de(fonte)
+            dep = ' | ' + ' '.join(cabecalhos + ['../tools/psp_cc.sh', '../tools/elf_fix_symtab.py',
+                                                 '../tools/elf_cst_abs.py'])
             L.append(f'build {o}: cc {fonte}{dep}')
             L.append(f'  cflags = {flags}')
-            L.append(f'  nome = --nome {logico}' if logico else '  nome =')
+            L.append(f'  nome = {" ".join(opcoes_cc(fonte, inicios))}')
             fontes_c += 1
         elif fonte.endswith('.s'):
             incbins = re.findall(r'\.incbin "([^"]+)"', open(os.path.join(AQUI, fonte), encoding='utf-8').read())
@@ -145,8 +165,9 @@ def main():
         else:
             L.append(f'build {o}: bin {fonte}')
     # objdiff (T-53): para cada arquivo C/C++, o objeto compilado (base) contra o asm original (target)
-    apelidos = dict(re.findall(r'^\s*(func_[0-9A-F]{8})\s*=\s*([A-Za-z_][\w.$]*)\s*;',
-                               open(os.path.join(AQUI, 'undefined_syms.txt'), encoding='utf-8').read(), re.M))
+    # funções locais (static, _GLOBAL__I_): o asm de referência as chama pelo nome do splat
+    caminho_map = os.path.join(AQUI, 'build', 'objdiff_mapeamentos.json')
+    mapeamentos = json.load(open(caminho_map, encoding='utf-8')) if os.path.exists(caminho_map) else {}
     unidades, esperados = [], []
     for o in objetos:
         fonte = o[len('build/'):-len('.o')]
@@ -170,7 +191,7 @@ def main():
         simbolos = set(re.findall(r'glabel (\S+)', open(os.path.join(AQUI, asm), encoding='utf-8').read()))
         unidades.append({'name': nome, 'target_path': alvo, 'base_path': o,
                          'metadata': {'source_path': f'decomp/{fonte}', 'progress_categories': [nome.split('/')[0]]},
-                         'symbol_mappings': {t: b for t, b in apelidos.items() if t in simbolos}})
+                         'symbol_mappings': {t: b for t, b in mapeamentos.get(nome, {}).items() if t in simbolos}})
     with open(os.path.join(AQUI, 'objdiff.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump({'$schema': 'https://raw.githubusercontent.com/encounter/objdiff/main/config.schema.json',
                    'custom_make': 'ninja', 'build_target': True, 'build_base': True,
@@ -183,7 +204,7 @@ def main():
                    'units': unidades}, f, indent=2)
         f.write('\n')
     L += ['', f'build build/expected.ok: phony {" ".join(esperados)}' if esperados else '',
-          f'build build/eboot_linked.elf: ld | {" ".join(objetos)} build/eboot.ld undefined_syms.txt',
+          f'build build/eboot_linked.elf: ld | {" ".join(objetos)} build/eboot.ld build/undefined_syms_src.txt',
           'build build/EBOOT.elf: pack build/eboot_linked.elf | eboot_layout.json ../tools/elf_pack.py',
           'build build/check.ok: check build/EBOOT.elf', '',
           'build build.ninja: configure | configure.py ../tools/splat_config.py ../symbols/units.csv '

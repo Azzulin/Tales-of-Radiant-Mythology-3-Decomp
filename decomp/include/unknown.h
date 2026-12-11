@@ -76,7 +76,22 @@ struct Unk08845D28 {
     void* slot[16];
 };
 
+/* func_0887CE58: two floats at +0x108 and +0x10C. */
+struct Unk0887CE58 {
+    char pad000[0x108];
+    float m_108;
+    float m_10C;
+};
+
+/* func_08947278: a vector of three floats. */
+struct Vec3f {
+    float x, y, z;
+};
+
 extern "C" {
+extern int D_08D46CF0;   /* three globals of other files that 0x0895136C adds up */
+extern int D_08D46CF4;
+extern int D_08D46D08;
 int func_0881B344(void* a, void* b, void (*cb)());
 void func_0881B484();
 Unk0883B1F8* func_08837DA4(void* key);

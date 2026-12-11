@@ -1,9 +1,0 @@
-/* Aliases from splat's name to the name C++ gives a function, for the assembly that still calls it by
- * splat's name: a C++ member has a mangled name, and extern "C" can't change that. Linker script syntax.
- *
- * The other direction is automatic: a name that C/C++ uses without defining it (a function still in
- * assembly, a vtable `_ZTV...`, a global) gets its address from the original binary at the same spot,
- * written by tools/splat_config.py to build/undefined_syms_src.txt and to symbol_addrs.txt. */
-
-func_0882C2C4 = _ZN11Unk08B2E8D0C2Ei;   /* Unk08B2E8D0 constructor, base-object copy (C2) */
-func_0882C2EC = _ZN11Unk08B2E8D0C1Ei;   /* Unk08B2E8D0 constructor, complete-object copy (C1) */

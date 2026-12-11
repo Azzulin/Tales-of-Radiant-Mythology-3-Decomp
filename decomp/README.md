@@ -7,19 +7,21 @@ From here on, every change (a function rewritten in C, a new name, a finer split
 check passing. The problems met on the way and the facts about the ELF format are recorded as P-104
 in [`docs/FINDINGS.md`](../docs/FINDINGS.md).
 
-**Phase 3 has started.** The build already contains **29 functions written in C/C++, in 27 files**,
+**Phase 3 has started.** The build already contains **34 functions written in C/C++, in 31 files**,
 compiled by Sony's toolchain, and the binary is still identical:
-- 14 game functions in 12 C++ files under `src/unknown/`;
+- 19 game functions in 16 C++ files under `src/unknown/`, including `float` code and a static
+  constructor;
 - 15 whole LibTomCrypt objects under `src/lib/libtomcrypt/`, the library's own source, unchanged.
 
-Files can own data (`.rodata`, `.data`, `.bss`). `objdiff` compares each C/C++ file against the
-original, function by function.
+Files can own data (`.rodata`, `.data`, `.bss`), use `float` constants and have static constructors.
+`objdiff` compares each C/C++ file against the original, function by function.
 
 Packages: [T-50](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/33) (`splat`
 configuration), [T-51](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/34)
 (build), [T-52](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/35) (check),
 [T-53](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/36) (`objdiff`),
-[T-61](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/39) (data per file).
+[T-61](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/39) (data per file),
+[T-62](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/41) (floats, static constructors).
 
 ## Requirements (Linux or WSL)
 
@@ -56,9 +58,8 @@ to point elsewhere. `build.ninja` reruns the configuration by itself when the ma
 | `configure.py` | yes | runs the generator and `splat`, then writes `build.ninja` |
 | `src/` | yes | decompiled C/C++. A file whose real name is unknown is `src/unknown/<start address>.cpp`. `src/lib/libtomcrypt/` holds LibTomCrypt 1.17 sources, unchanged (public domain) |
 | `include/` | yes | shared headers. `unknown.h` holds partial views of types not identified yet, and the functions still in assembly. `libtomcrypt/` holds the library's own headers, unchanged; `libc/` holds minimal C headers |
-| `undefined_syms.txt` | yes | aliases from `splat`'s name to a C++ mangled name (a constructor), for assembly that still calls it |
 | `symbol_addrs.txt` | no, generated | function starts and sizes, verified names, `switch` tables (from `symbols/` and `tools/unit_map.py`), plus the real names that C/C++ files use |
-| `build/undefined_syms_src.txt` | no, generated | the address of every name a C/C++ file uses without defining it, read from the original binary at the same spot |
+| `build/undefined_syms_src.txt` | no, generated | addresses read from the original binary: every name a C/C++ file uses without defining it, and the `splat` names of what the files define (local functions such as `_GLOBAL__I_`, data) |
 | `rm3_expected.yaml`, `objdiff.json` | no, generated | the reference objects for `objdiff`, and its project file |
 | `asm/`, `assets/`, `build/`, `include/*.inc`, `build.ninja` | no | `splat` output and build products: they are game data |
 
@@ -105,8 +106,9 @@ None of this blocks phase 3. It only means those bytes cannot move yet.
    ([CONVENTIONS.md](../CONVENTIONS.md)).
 3. **Names.**
    - A function you define keeps `splat`'s name (`func_XXXXXXXX`), with `extern "C"`, until it is named.
-     A C++ member has a mangled name; add an alias line to `undefined_syms.txt` for the assembly that
-     still calls it.
+     A C++ member keeps its mangled name. Either way the assembly calls it by the name your object
+     defines, and local functions and data get their addresses written by the generator. Nothing to
+     declare.
    - Calls and data you *use* can have any name, real or `func_XXXXXXXX`. The address comes from the
      original binary at the same spot (`build/undefined_syms_src.txt`). Two different addresses for one
      name stop the build.
@@ -145,10 +147,20 @@ How data is placed (P-106 in `docs/FINDINGS.md`, package T-61):
 - **Third-party sources.** They are compiled under the path their own build used, because `__FILE__`
   ends up in `.rodata`: LibTomCrypt sees `src/misc/zeromem.c` (`psp_cc.sh --nome`).
 
-**Not yet supported** (package [T-62](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/41)):
-- `float` and `double` constants (`.rodata.cst4`/`.cst8`). The original linker merged equal constants
-  across files.
-- Static constructors (`.ctors`/`.dtors`).
+**`float` constants and static constructors** (P-NOVO, package T-62):
+- **`float` and `double` constants** (`.rodata.cst4`/`.cst8`) stay where the original has them, in the
+  assembly `.rodata`. The original linker merged equal constants across files, so a file's
+  constant may live in a much earlier file. After compiling, `tools/elf_cst_abs.py` reads the
+  original `%hi`/`%lo` pair at each use. It checks that the instructions and the value are the same,
+  then points the relocation at an external `D_<address>`. The file's own copy goes unused and is
+  dropped. A wrong constant stops the build with both values.
+- **Static constructors.** A file with a global object gets `_GLOBAL__I_` and a `.ctors` entry; with a
+  global destructor, also `_GLOBAL__D_` and `.dtors`. The generator checks that each entry points to a
+  function of the file and exists in the original table. The table itself stays in the assembly.
+
+**Not yet supported** (package [T-63](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/43)):
+- C++ COMDAT sections (`.gnu.linkonce.*`). They hold out-of-line inline functions, template instances
+  and some vtables; the original linker kept only the first copy.
 - Files with data but no functions.
 
 Configure stops with a clear message when a file needs one of these.

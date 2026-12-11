@@ -88,7 +88,7 @@ rm3-decomp/
   tools/                 scripts nossos: prepare_base, eboot_survey, nids_ppsspp, eboot_labels,
                          compare_function, match_object, manual_names, progress, function_features,
                          unit_map, splat_config, splat_psp, asm_fixes, elf_pack, elf_obj,
-                         psp_cc.sh, elf_fix_symtab
+                         psp_cc.sh, elf_fix_symtab, elf_cst_abs
   symbols/               versionado: nids_ppsspp_v1.20.4.csv, eboot.csv (endereço, nome, origem),
                          ghidra_functions.csv (lista do Ghidra), manual_names.csv (nomes dados à mão),
                          units.csv (os blocos do EBOOT_MAP.md)
@@ -103,7 +103,7 @@ rm3-decomp/
                          eboot_layout.json (forma do ELF), README.md; asm/, assets/, build/ ignorados.
                          python3 decomp/configure.py && ninja -C decomp = EBOOT idêntico ao original;
                          src/ (C/C++: unknown/ do jogo, lib/libtomcrypt/ fonte original), include/
-                         (unknown.h, libtomcrypt/, libc/), undefined_syms.txt (Fase 3)
+                         (unknown.h, libtomcrypt/, libc/) (Fase 3)
 ```
 
 ## Nomes antigos (até 11/12/2026)

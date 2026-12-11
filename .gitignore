@@ -15,6 +15,8 @@ decomp/expected/
 # gerados pelo configure.py / splat / ninja (o splat reescreve as macros a cada split)
 decomp/build.ninja
 decomp/symbol_addrs.txt
+decomp/rm3_expected.yaml
+decomp/objdiff.json
 decomp/.ninja_*
 decomp/include/macro.inc
 decomp/include/labels.inc

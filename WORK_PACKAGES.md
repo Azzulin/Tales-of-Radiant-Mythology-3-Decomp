@@ -102,8 +102,16 @@ request. All are **open, 1 owner**. Naming rules: [`CONVENTIONS.md`](CONVENTIONS
   | [T-50](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/33) | `splat` configuration (plan 2.1) | **done** |
   | [T-51](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/34) | Build from asm (plan 2.2) | **done** |
   | [T-52](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/35) | SHA-256 check, milestone M0 (plan 2.3) | **done** |
-  | [T-53](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/36) | `objdiff` and per-function progress (plan 2.4) | maintainer |
-- **Phase 3:** packages become **compilation units** (one whole `.cpp` file or `splat` segment, never a
-  single function), created from `EBOOT_MAP.md` once milestone M0 is reached. Same claim rules.
-  Before that, T-60 sets up **shared types** (headers in `include/` or a Ghidra type archive exported
-  by script), so two people don't define the same struct differently.
+  | [T-53](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/36) | `objdiff` and per-function progress (plan 2.4) | **done** |
+- **Phase 3 has started.** The build already compiles C++: 12 game functions in `decomp/src/unknown/`,
+  still byte-identical, with `objdiff` at 100% ([`decomp/README.md`](decomp/README.md)). Two
+  maintainer packages come before decompilation opens to everyone:
+
+  | ID | Package | Type |
+  |---|---|---|
+  | [T-60](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/38) | Shared types: one definition per type in `decomp/include/` | maintainer |
+  | [T-61](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/39) | Per-file data in the build: each C/C++ file gets its own `.rodata`, `.data` and `.bss` at the original addresses | maintainer |
+
+  After T-61, packages become **compilation units**: one block of `EBOOT_MAP.md` (whole files only),
+  never a single function. Small blocks and milestone M1 (open libraries, system layer) come first.
+  Same claim rules.

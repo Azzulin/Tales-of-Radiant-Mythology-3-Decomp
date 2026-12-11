@@ -36,3 +36,8 @@ cópia de campos (sensível ao escalonamento), chamada virtual e chamadas simple
 - `*out = value % 10; out++; value /= 10;` casa; juntar `%` e `/=` numa expressão só, não.
 
 A pasta `try/` (variantes geradas durante a busca) é local e não vai para o git.
+
+**Desde 11/12/2026 as 11 funções estão no build de verdade**, em `decomp/src/unknown/<endereço>.cpp`
+(com a segunda cópia do construtor, `0x0882C2EC`), e o `progress/decompiled.csv` aponta para lá. Este
+experimento fica como o registro de como as flags foram achadas: `run.sh` continua rodando com os
+fontes de `src/`.

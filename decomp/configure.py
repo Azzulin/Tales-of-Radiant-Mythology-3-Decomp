@@ -22,6 +22,7 @@ O que sai (tudo fora do git: é dado do jogo):
   build/EBOOT.elf        o ELF no formato do PSP (tools/elf_pack.py)
 """
 import argparse
+import json
 import os
 import re
 import shlex
@@ -31,6 +32,11 @@ import sys
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 ASFLAGS = '-march=allegrex -mabi=32 -EL -G0 -no-pad-sections -I include'
+# flags do psp-gcc 1.7.1 por origem do fonte (o primeiro prefixo que casar vale)
+CFLAGS = [
+    ('src/lib/', {'.c': '-O3 -G0', '.cpp': '-O3 -G0'}),                    # bibliotecas de terceiros (P-101)
+    ('src/', {'.c': '-O2 -G0', '.cpp': '-O2 -G0 -fno-exceptions -fno-rtti'}),  # código do jogo (P-102)
+]
 
 
 def rodar(cmd):
@@ -49,10 +55,15 @@ def main():
 
     if not os.path.exists(os.path.join(RAIZ, 'base', 'EBOOT.elf')):
         sys.exit('falta base/EBOOT.elf: rode tools/prepare_base.py (veja 00_READ_FIRST.md)')
+    # prepara os links do montador da Sony (o psp_cc.sh usa; uma vez só, nunca em paralelo)
+    rodar(['bash', '-c', f'source {shlex.quote(os.path.join(RAIZ, "experiments", "compiler", "compilers.sh"))}'])
     if not a.sem_split:
         rodar([a.python, os.path.join(RAIZ, 'tools', 'splat_config.py'), '--aplicar'])
         rodar([a.python, '-m', 'splat', 'split', 'rm3.yaml'])
         rodar([a.python, os.path.join(RAIZ, 'tools', 'vfpu_words.py'), 'asm'])
+        if os.path.exists(os.path.join(AQUI, 'rm3_expected.yaml')):  # objetos de referência do objdiff (T-53)
+            rodar([a.python, '-m', 'splat', 'split', 'rm3_expected.yaml'])
+            rodar([a.python, os.path.join(RAIZ, 'tools', 'vfpu_words.py'), 'build/expected/asm'])
 
     ld = open(os.path.join(AQUI, 'build', 'eboot.ld'), encoding='utf-8').read()
     objetos = list(dict.fromkeys(re.findall(r'(build/\S+?\.o)\(', ld)))
@@ -63,7 +74,9 @@ def main():
          'rule as', '  command = $as $asflags -o $out $in', '  description = as $in', '',
          'rule bin', '  command = $objcopy -I binary -O elf32-tradlittlemips -B mips $in $out',
          '  description = bin $in', '',
-         'rule ld', '  command = $ld -EL --no-warn-rwx-segments -T build/eboot.ld -T build/undefined_syms_auto.txt '
+         'rule cc', '  command = bash ../tools/psp_cc.sh $out $in $cflags', '  description = cc $in', '',
+         'rule ld', '  command = $ld -EL --no-warn-rwx-segments --no-warn-mismatch -T build/eboot.ld -T undefined_syms.txt '
+         '-T build/undefined_syms_auto.txt '
          '-T build/undefined_funcs_auto.txt -Map build/eboot.map -o $out', '  description = ld $out', '',
          'rule pack', '  command = $python ../tools/elf_pack.py empacotar $in eboot_layout.json $out',
          '  description = elf_pack $out', '',
@@ -71,23 +84,62 @@ def main():
          '--original ../base/EBOOT.elf && touch $out', '  description = check $in', '',
          'rule configure', f'  command = {py} configure.py --python {py} --binutils {b}',
          '  generator = 1', '  description = configure', '']
+    cabecalhos = sorted(os.path.relpath(os.path.join(p, n), AQUI).replace(os.sep, '/')
+                        for p, _d, ns in os.walk(os.path.join(AQUI, 'include')) for n in ns if n.endswith('.h')
+                        and n != 'include_asm.h')
+    fontes_c = 0
     for o in objetos:
         fonte = o[len('build/'):-len('.o')]
-        if fonte.endswith('.s'):
+        if not fonte.endswith(('.s', '.c', '.cpp')) and fonte.startswith('src/'):
+            fonte = next((fonte + e for e in ('.cpp', '.c') if os.path.exists(os.path.join(AQUI, fonte + e))), fonte)
+        if fonte.endswith(('.c', '.cpp')):
+            ext = os.path.splitext(fonte)[1]
+            flags = next(f[ext] for pre, f in CFLAGS if fonte.startswith(pre))
+            dep = ' | ' + ' '.join(cabecalhos + ['../tools/psp_cc.sh', '../tools/elf_fix_symtab.py'])
+            L.append(f'build {o}: cc {fonte}{dep}')
+            L.append(f'  cflags = {flags}')
+            fontes_c += 1
+        elif fonte.endswith('.s'):
             incbins = re.findall(r'\.incbin "([^"]+)"', open(os.path.join(AQUI, fonte), encoding='utf-8').read())
             dep = (' | ' + ' '.join(incbins)) if incbins else ''
             L.append(f'build {o}: as {fonte}{dep}')
         else:
             L.append(f'build {o}: bin {fonte}')
-    L += ['', f'build build/eboot_linked.elf: ld | {" ".join(objetos)} build/eboot.ld',
+    # objdiff (T-53): para cada arquivo C/C++, o objeto compilado (base) contra o asm original (target)
+    apelidos = dict(re.findall(r'^\s*(func_[0-9A-F]{8})\s*=\s*([A-Za-z_][\w.$]*)\s*;',
+                               open(os.path.join(AQUI, 'undefined_syms.txt'), encoding='utf-8').read(), re.M))
+    unidades, esperados = [], []
+    for o in objetos:
+        fonte = o[len('build/'):-len('.o')]
+        if not fonte.startswith('src/') or not fonte.endswith(('.c', '.cpp')):
+            continue
+        nome = os.path.splitext(fonte[len('src/'):])[0]
+        asm = f'build/expected/asm/{nome}.s'
+        if not os.path.exists(os.path.join(AQUI, asm)):
+            continue
+        alvo = f'build/expected/obj/{nome}.o'
+        L.append(f'build {alvo}: as {asm}')
+        esperados.append(alvo)
+        simbolos = set(re.findall(r'glabel (\S+)', open(os.path.join(AQUI, asm), encoding='utf-8').read()))
+        unidades.append({'name': nome, 'target_path': alvo, 'base_path': o,
+                         'metadata': {'source_path': f'decomp/{fonte}', 'progress_categories': [nome.split('/')[0]]},
+                         'symbol_mappings': {t: b for t, b in apelidos.items() if t in simbolos}})
+    with open(os.path.join(AQUI, 'objdiff.json'), 'w', encoding='utf-8', newline='\n') as f:
+        json.dump({'$schema': 'https://raw.githubusercontent.com/encounter/objdiff/main/config.schema.json',
+                   'custom_make': 'ninja', 'build_target': True, 'build_base': True,
+                   'watch_patterns': ['*.c', '*.cpp', '*.h'], 'units': unidades}, f, indent=2)
+        f.write('\n')
+    L += ['', f'build build/expected.ok: phony {" ".join(esperados)}' if esperados else '',
+          f'build build/eboot_linked.elf: ld | {" ".join(objetos)} build/eboot.ld undefined_syms.txt',
           'build build/EBOOT.elf: pack build/eboot_linked.elf | eboot_layout.json ../tools/elf_pack.py',
           'build build/check.ok: check build/EBOOT.elf', '',
           'build build.ninja: configure | configure.py ../tools/splat_config.py ../symbols/units.csv '
-          '../symbols/eboot.csv ../symbols/ghidra_functions.csv eboot_layout.json', '',
-          'default build/check.ok', '']
+          '../symbols/eboot.csv ../symbols/ghidra_functions.csv ../progress/decompiled.csv eboot_layout.json', '',
+          'default build/check.ok' + (' build/expected.ok' if esperados else ''), '']
     with open(os.path.join(AQUI, 'build.ninja'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(L))
-    print(f'build.ninja: {len(objetos)} objetos. Agora: ninja -C {os.path.relpath(AQUI)}')
+    print(f'build.ninja: {len(objetos)} objetos ({fontes_c} de C/C++); objdiff.json: {len(unidades)} unidades. '
+          f'Agora: ninja -C {os.path.relpath(AQUI)}')
 
 
 if __name__ == '__main__':

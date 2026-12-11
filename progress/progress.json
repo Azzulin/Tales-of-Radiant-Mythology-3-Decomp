@@ -2,10 +2,10 @@
   "eboot": {
     "functions": 17863,
     "named": 828,
-    "decompiled_functions": 11,
-    "decompiled_bytes": 548,
-    "matched_functions": 764,
-    "matched_bytes": 169548,
+    "decompiled_functions": 12,
+    "decompiled_bytes": 588,
+    "matched_functions": 765,
+    "matched_bytes": 169588,
     "text_bytes": 3258372,
     "game_decompiled_pct": 0.02,
     "matched_pct": 5.2,
@@ -20,8 +20,8 @@
       "bytes": 2801600,
       "named": 1,
       "decompiled": [
-        11,
-        548
+        12,
+        588
       ],
       "sdk_matched": [
         0,
@@ -118,16 +118,16 @@
     {
       "phase": 2,
       "title": "Build skeleton (byte-identical asm build)",
-      "done": 3,
+      "done": 4,
       "partial": 0,
-      "open": 1
+      "open": 0
     },
     {
       "phase": 3,
       "title": "Function-by-function decompilation",
       "done": 0,
-      "partial": 0,
-      "open": 5
+      "partial": 1,
+      "open": 6
     },
     {
       "phase": 4,
@@ -144,5 +144,5 @@
       "open": 3
     }
   ],
-  "current_phase": 2
+  "current_phase": 3
 }

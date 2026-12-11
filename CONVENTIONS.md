@@ -64,8 +64,15 @@ first decompiled files already follow them.
 - **Source files:** mirror the paths the binary leaks (`src/sys/gui/FontCache.cpp`,
   `src/tow/crypt/nsv_cipher_rsa.cpp`). A file whose real name is unknown is named after its start
   address (`src/unknown/08A04184.cpp`) until the name is found.
-- **Non-matching code:** it stays inside `#ifdef NON_MATCHING` with the original assembly as the
-  default, and the pull request carries the `non-matching` label.
+- **Only matching code enters the build.** A function is in the build when its row is in
+  `progress/decompiled.csv`; `tools/splat_config.py` then cuts its file out of the assembly. The
+  functions of one file must be neighbours, so a file ends just before a function that doesn't match
+  yet. Work in progress can stay in the same `.cpp` inside `#ifdef NON_MATCHING`, which the build never
+  defines. Such a pull request carries the `non-matching` label. Details: `decomp/README.md`.
+- **Linkage:** functions keep `splat`'s name (`func_XXXXXXXX`) with `extern "C"` until they are named.
+  A C++ member has a mangled name, so add an alias line to `decomp/undefined_syms.txt`
+  (`func_XXXXXXXX = <mangled name>;`). A vtable gets its `_ZTV…` symbol there too, 8 bytes before
+  the first slot.
 
 ## Findings (`docs/FINDINGS.md`)
 

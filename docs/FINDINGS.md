@@ -355,3 +355,64 @@ Pacotes T-50 (configuração do `splat`), T-51 (build) e T-52 (conferência). Co
 python3 decomp/configure.py
 ninja -C decomp        # última linha: OK: build/EBOOT.elf é idêntico ao original
 ```
+
+## P-NOVO — Primeiro C++ dentro do build: 12 funções do jogo compiladas pela cadeia da Sony, EBOOT ainda idêntico; objdiff a 100%  ✅ 11/12/2026
+
+Pacote T-53 e início da Fase 3. As 11 funções do T-01 (P-102), mais a segunda cópia do construtor,
+saem de `experiments/` e entram no build como `decomp/src/unknown/<endereço>.cpp`. Passo a passo em
+`decomp/README.md`.
+
+**1. Como um arquivo C/C++ entra no build:**
+- **Recorte:** `progress/decompiled.csv` lista as funções decompiladas e o arquivo de cada uma. O
+  `tools/splat_config.py` recorta cada arquivo de dentro do seu bloco de asm (um subsegmento `cpp`) e o
+  asm que sobra continua como `<bloco>_<endereço>`. Não há `INCLUDE_ASM`: as funções ainda em asm ficam
+  nos arquivos de asm.
+- **Nomes:** C/C++ usa os nomes do `splat` (`func_XXXXXXXX`, `extern "C"`). Um membro de classe C++ tem
+  nome "mangled"; para ele, `decomp/undefined_syms.txt` liga o nome do `splat` ao nome C++.
+- **objdiff:** o `configure.py` gera uma segunda configuração do `splat` (`rm3_expected.yaml`) com só os
+  trechos em C/C++ como asm, e o resto em binário. Os objetos montados dela são o *target* do
+  `objdiff.json`. O relatório dá **12 funções, 588 bytes, 100%**.
+
+**2. O que foi preciso** (cada item é um erro que apareceu):
+- **O montador importa.** O código do psp-gcc 1.7.1 montado pelo binutils 2.45 muda 6 das 11 funções:
+  - `move` vira `or` em vez de `addu`;
+  - `break 7` vira `0x0007000D` em vez de `0x000001CD`.
+
+  O código compilado tem de passar pelo montador da Sony (binutils 2.14), como no original. O asm do
+  `splat` continua no 2.45: são dois montadores no mesmo build.
+- **O montador da Sony não serve para o asm do `splat`.** Ele aceita `seb`, `ext` e a VFPU só com
+  registradores numéricos (`seb $2,$4`) e não entende o `macro.inc` moderno. Por isso não há
+  `INCLUDE_ASM`.
+- **Binários de 32 bits no WSL.** O compilador da Sony falha com `EOVERFLOW` ("Value too large for
+  defined data type") ao abrir arquivo em `/mnt/*`, ao ler da entrada padrão, e com a saída padrão
+  apontando para o Windows. O `tools/psp_cc.sh` copia o fonte e o `include/` para uma pasta temporária
+  no disco do Linux.
+- **Tabela de símbolos.** O montador 2.14 grava o símbolo `FILE` (local) depois do `sh_info` que marca o
+  fim dos locais. O `ld` moderno recusa ("local symbol at index 8 (>= sh_info of 8)").
+  `tools/elf_fix_symtab.py` acerta o `sh_info` sem mudar índice nenhum.
+- **Flag de máquina.** O `e_flags` da Sony para o Allegrex é `0x00A20000`, o mesmo do cabeçalho do
+  EBOOT original. Para o binutils moderno, esse valor é outro processador ("mips:gs464"). O link usa
+  `--no-warn-mismatch`; as flags do ELF final vêm do `elf_pack`.
+- **Construtor em duas cópias.** O GCC 3.3 emite todo construtor duas vezes, com o mesmo código: C2
+  (objeto-base) e depois C1 (objeto completo). Elas estão em `0x0882C2C4` e `0x0882C2EC`; um arquivo
+  C++ com o construtor substitui as duas.
+- **Símbolo da vtable.** O construtor grava `_ZTV + 8`: o primeiro slot fica 8 bytes depois do início
+  da vtable, por causa do *offset-to-top* e do `typeinfo`, que é 0 com `-fno-rtti`. A vtable cujos
+  slots começam em `0x08B2E8D0` tem `_ZTV` em `0x08B2E8C8`; com o endereço errado, o `check` acusou 2
+  bytes no construtor.
+- **Função nova.** Nos 8 bytes depois de `0x0883DD94` há uma função que o Ghidra não tinha
+  (`0x0883DDF0`: `jr ra` / `addiu v0, zero, 0x83`). O tamanho exato das funções decompiladas agora vai
+  para o `symbol_addrs.txt`.
+
+**3. Ainda não suportado:** arquivo C/C++ com dados próprios (`.rodata`, `.data`, `.bss`). Os dados são um
+bloco de asm por seção, então um arquivo compilado não pode acrescentar dados (pacote T-61).
+
+**4. A conferência pega o C++:** trocar `< 40` por `< 41` em `0881E2D4.cpp` faz o `check` falhar com 1
+byte em `0x0881E2F0`.
+
+**Reproduzir** (WSL, a partir de `rm3-decomp/`):
+
+```
+python3 decomp/configure.py && ninja -C decomp
+~/rm3-toolchain/bin/objdiff-cli report generate -p decomp -o /tmp/report.json
+```

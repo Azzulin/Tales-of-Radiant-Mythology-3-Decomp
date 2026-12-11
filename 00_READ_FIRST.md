@@ -47,7 +47,8 @@ Quem contribui segue o `CONTRIBUTING.md`; os caminhos abaixo são os da máquina
 `Ghidra/Extensions/` e `support/launch.properties` apontando para o JDK 25). Nada instalado no sistema.
 Os zips originais e os hashes conferidos ficam em `toolchain\_downloads\`.
 
-No **WSL (Ubuntu)**: `~/rm3-venv` (splat, spimdisasm, rabbitizer, m2c) e `~/rm3-toolchain/`
+No **WSL (Ubuntu)**: `binutils-mipsel-linux-gnu` 2.45 e `ninja` (o build da Fase 2), `~/rm3-venv` (splat,
+spimdisasm, rabbitizer, m2c) e `~/rm3-toolchain/`
 (`bin/objdiff-cli`, `psp-gcc-1.3.1`, `psp-gcc-1.7.1`, `psp-gcc-4.0.4a`, downloads e hashes em
 `_downloads/`). Pacotes que precisam de `sudo`: ver ACTION_PLAN 0.3.
 
@@ -86,7 +87,7 @@ rm3-decomp/
   README.md, CONTRIBUTING.md para quem chega de fora (inglês); .github/ = CI, modelos de issue e PR
   tools/                 scripts nossos: prepare_base, eboot_survey, nids_ppsspp, eboot_labels,
                          compare_function, match_object, manual_names, progress, function_features,
-                         unit_map
+                         unit_map, splat_config, vfpu_words, elf_pack
   symbols/               versionado: nids_ppsspp_v1.20.4.csv, eboot.csv (endereço, nome, origem),
                          ghidra_functions.csv (lista do Ghidra), manual_names.csv (nomes dados à mão),
                          units.csv (os blocos do EBOOT_MAP.md)
@@ -97,7 +98,9 @@ rm3-decomp/
   base/                  (ignorado) gerada por tools/prepare_base.py: EBOOT.elf limpo,
                          153 battle_prx, module/*.prx e MANIFEST.tsv com os SHA-256
   ghidra/                projeto Ghidra (ignorado); ghidra/scripts/ é versionado
-  decomp/                (Fase 2) splat, src/, asm/ (ignorado), build e check de SHA-256
+  decomp/                (Fase 2, marco M0) configure.py, rm3.yaml (gerado por tools/splat_config.py),
+                         eboot_layout.json (forma do ELF), README.md; asm/, assets/, build/ ignorados.
+                         python3 decomp/configure.py && ninja -C decomp = EBOOT idêntico ao original
 ```
 
 ## Nomes antigos (até 11/12/2026)

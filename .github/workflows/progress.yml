@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Tools compile
-        run: python3 -m py_compile tools/*.py experiments/compiler/*.py
+        run: python3 -m py_compile tools/*.py experiments/compiler/*.py decomp/*.py
       - name: Manual names file is valid
         run: python3 tools/manual_names.py --verificar
       - name: Progress section, badges and JSON are up to date

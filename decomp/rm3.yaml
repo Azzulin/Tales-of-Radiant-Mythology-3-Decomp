@@ -94,7 +94,8 @@ segments:
       - [0x22B6A8, asm, game/blk26_08A2E6A8]
       - [0x232610, asm, game/blk27_08A35610]
       - [0x253850, asm, game/blk28_08A56850]
-      - [0x253F70, asm, game/blk29_08A56F70]
+      - [0x253F70, cpp, unknown/08A56F70]
+      - [0x2543A8, asm, game/blk29_08A573A8]
       - [0x254420, asm, game/blk30_08A57420]
       - [0x2564B8, asm, game/blk31_08A594B8]
       - [0x257634, asm, game/blk32_08A5A634]
@@ -387,6 +388,8 @@ segments:
       - [0x537DA0, .rodata, lib/libtomcrypt/pk/asn1/der/octet/der_length_octet_string]
       - [0x537DE0, rodata, rodata_08D3ADE0]
       - [0x53E800, data, data]
+      - [0x57FE28, .data, unknown/08A56F70]
+      - [0x57FE58, data, data_08D82E58]
       - { start: 0x58A464, type: databin, name: eh_frame, linker_section: .eh_frame }
       - { start: 0x59491C, type: databin, name: gcc_except_table, linker_section: .gcc_except_table }
       - { start: 0x596F98, type: data, name: ctors, linker_section: .ctors }

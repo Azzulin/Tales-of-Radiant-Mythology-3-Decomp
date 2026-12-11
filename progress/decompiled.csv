@@ -15,6 +15,11 @@ vaddr,bytes,arquivo
 0x08947278,24,decomp/src/unknown/08947278.cpp
 0x0895136C,80,decomp/src/unknown/0895136C.cpp
 0x089513BC,32,decomp/src/unknown/0895136C.cpp
+0x08A56F70,396,decomp/src/unknown/08A56F70.cpp
+0x08A570FC,396,decomp/src/unknown/08A56F70.cpp
+0x08A57288,80,decomp/src/unknown/08A56F70.cpp
+0x08A572D8,104,decomp/src/unknown/08A56F70.cpp
+0x08A57340,104,decomp/src/unknown/08A56F70.cpp
 0x08A67FA4,12,decomp/src/unknown/08A67FA4.cpp
 0x08A98A2C,76,decomp/src/unknown/08A98A2C.cpp
 0x08A98A78,16,decomp/src/unknown/08A98A2C.cpp

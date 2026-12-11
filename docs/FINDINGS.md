@@ -641,3 +641,55 @@ python3 decomp/configure.py && ninja -C decomp
 ~/rm3-toolchain/bin/objdiff-cli report generate -p decomp -o /tmp/report.json
 python3 tools/elf_comdat.py --help
 ```
+
+## P-NOVO — O compilador original separa o inicializador de um agregado com campos não constantes; o psp-gcc 1.7.1 não. E um `operator new` de classe declarado `throw()`  ✅ 11/12/2026
+
+Pacote T-129 (bloco 29). Entram 5 das 7 funções do bloco (952 de 1.200 B) e a tabela de dados dele.
+
+**1. A tabela de `0x08D82E28`.**
+- **O que é.** Três registros de 16 B, `{rótulo, função, arg, texto}`. É o menu que `func_08A57288` mostra
+  (`func_08A558F4`). Os rótulos e os textos vêm de 4 ponteiros para strings de outro arquivo
+  (`D_08D65838`, `…3C`, `…40`, `…44`), cada um um global separado (cada carga tem seu `%hi/%lo`).
+- **O que o original faz.** O resto da tabela é estático no `.data`: as funções `0x08A56F70`,
+  `0x08A570FC` e `0x08A55778`, e os zeros. O inicializador estático (`0x08A573A8`) grava só os 4 campos
+  que vêm do outro arquivo.
+- **O que o psp-gcc 1.7.1 faz** com o inicializador natural
+  (`{ D_08D65838, func_08A56F70, 0, D_08D65840 }, …`): manda a tabela inteira para o `.bss` e grava os 12
+  campos na partida. É a lição do P-107.
+- **A hipótese do objeto vazio foi descartada.** Uma tabela estática mais um objeto vazio, cujo construtor
+  `inline` grava os 4 campos, gera o inicializador **instrução por instrução**, com os mesmos
+  registradores. Mas esse objeto ocupa 1 B de `.bss` (4 com alinhamento), e o original não tem esse
+  espaço. Na região do `.bss` dos arquivos vizinhos, toda palavra tem dono: `0x08D9C75C` é do bloco 30
+  (que grava nele no construtor), `0x08D9C760` e `0x08D9C768` do bloco 31, `0x08D9C764` do bloco 32.
+- **Conclusão.** O fonte é o inicializador natural, e o compilador original o separa em parte estática
+  e parte dinâmica. É o que o GCC faz a partir da `split_nonconstant_init` (GCC 3.4/4.0). O jogo declara
+  o compilador 3.3.6 (`0x00030306`), mais novo que o 3.3.3 do psp-gcc 1.7.1. Isso se soma ao `ext`/`ins`
+  do T-02: os dois apontam para o mesmo compilador que falta.
+- **Fecha a pista do P-107.** O global de `0x08D83028` (bloco 32) tem o mesmo padrão: as funções estáticas
+  no `.data`, só os nomes gravados na partida.
+- **No build.** A tabela entra só com a parte estática, que é o que o `.data` original tem. O inicializador
+  e o `_GLOBAL__I_` (`0x08A573A8`–`0x08A57420`) ficam em asm. O fonte provável está em
+  `#ifdef NON_MATCHING` em `decomp/src/unknown/08A56F70.cpp`.
+
+**2. `operator new` de classe declarado `throw()`.**
+- **O que o original faz.** `new Unk08D05260(…)` aloca com `0x08AAF780` e testa o ponteiro nulo **logo
+  depois**, antes de avaliar os argumentos do construtor.
+- **O que o psp-gcc 1.7.1 faz** com o `operator new` comum: avalia os argumentos, chama o construtor sem
+  testar e só depois testa.
+- **A explicação.** O GCC só testa antes quando o `operator new` não pode lançar exceção. Declarar
+  `static void* operator new(unsigned int) throw();` na classe dá o código do original, e o nome mangled
+  sai em `0x08AAF780`. É um alocador da classe, não o global: o `operator delete` global é `0x08804858`, e
+  os destrutores D0 dessas classes chamam `0x08AAF7DC`.
+
+**3. Lições para decompilar:**
+- **Ponteiro da base.** `Base* p = new Derivada(…)` converte o ponteiro com um teste de nulo a mais e muda
+  a ordem dos blocos. Com `Derivada* p` sai como no original.
+- **Inversão de `if`.** O GCC 3.3 põe o ramo `then` em linha. Se o original tem em linha o que o C pôs
+  fora, inverta a condição.
+
+**Reproduzir** (WSL, a partir de `rm3-decomp/`):
+
+```
+python3 decomp/configure.py && ninja -C decomp
+~/rm3-toolchain/bin/objdiff-cli report generate -p decomp -o /tmp/report.json
+```

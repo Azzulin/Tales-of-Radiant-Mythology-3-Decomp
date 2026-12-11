@@ -27,15 +27,15 @@ decrypted dump of its `EBOOT.BIN` (see [Getting started](#getting-started)).
 
 | Metric (EBOOT `.text`, 3,258,372 bytes) | Functions | Bytes | Progress |
 |---|---:|---:|---|
-| Game code decompiled and matching | 42 | 7,740 | `░░░░░░░░░░░░░░░░░░░░` 0.04% of game code |
-| Matched byte-for-byte (decompiled + identified libraries) | 780 | 170,040 | `█░░░░░░░░░░░░░░░░░░░` 5.22% |
-| Functions with a verified name | 828 of 17,866 | | `█░░░░░░░░░░░░░░░░░░░` 4.63% |
+| Game code decompiled and matching | 47 | 8,820 | `░░░░░░░░░░░░░░░░░░░░` 0.08% of game code |
+| Matched byte-for-byte (decompiled + identified libraries) | 785 | 171,120 | `█░░░░░░░░░░░░░░░░░░░` 5.25% |
+| Functions with a verified name | 828 of 17,868 | | `█░░░░░░░░░░░░░░░░░░░` 4.63% |
 
 **By region**
 
 | Region | Functions | Named | Decompiled | SDK libs matched | 3rd-party matched | Bytes done |
 |---|---:|---:|---:|---:|---:|---:|
-| Game code (`0x08804040`–`0x08AB0000`) | 15,829 | 1 | 27 | 0 | 0 | 0.0% |
+| Game code (`0x08804040`–`0x08AB0000`) | 15,831 | 1 | 32 | 0 | 0 | 0.1% |
 | LibTomCrypt / TomsFastMath (`0x08AB0000`–`0x08ACC368`) | 450 | 19 | 15 | 0 | 4 | 6.2% |
 | C++ runtime (libstdc++/libsupc++) (`0x08ACC368`–`0x08AF85F0`) | 874 | 312 | 0 | 312 | 0 | 39.8% |
 | C library (newlib) + libgcc (`0x08AF85F0`–`0x08B1F844`) | 713 | 496 | 0 | 422 | 0 | 56.0% |

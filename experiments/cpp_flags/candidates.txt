@@ -1,0 +1,12 @@
+# file                 symbol          address     bytes
+src/bit_test.cpp       f_088386B0      0x088386B0  40
+src/free_slot.cpp      f_08845D28      0x08845D28  44
+src/percent.cpp        f_0883B1F8      0x0883B1F8  52
+src/digits.cpp         f_0883DD94      0x0883DD94  92
+src/ctor_vtable.cpp    _ZN4TaskC1Ei    0x0882C2C4  40
+src/copy_fields.cpp    f_088065DC      0x088065DC  84
+src/virtual_call.cpp   f_0880B5FC      0x0880B5FC  40
+src/pass_callback.cpp  f_0881B514      0x0881B514  32
+src/percent_checks.cpp f_0881E2D4      0x0881E2D4  40
+src/percent_checks.cpp f_0881F1CC      0x0881F1CC  40
+src/percent_checks.cpp f_0881FE64      0x0881FE64  44

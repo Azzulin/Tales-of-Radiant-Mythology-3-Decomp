@@ -75,24 +75,25 @@ Para abrir na interface: `D:\Decomp\toolchain\ghidra_12.2_PUBLIC\ghidraRun.bat` 
 
 ```
 rm3-decomp/
-  00_READ_FIRST.md     este arquivo
-  SURVEY.md         fatos medidos
-  ACTION_PLAN.md        fases e decisões
-  ORGANIZATION.md          gestão: pacotes de trabalho, reservas, papéis, fonte única de cada assunto
-  WORK_PACKAGES.md             (inglês) o catálogo de pacotes T-NN e como reservar
-  CONVENTIONS.md          (inglês) nomes, tipos, P-NOVO, branches e PRs
-  README.md, CONTRIBUTING.md   para quem chega de fora (inglês); .github/ = CI, modelos de issue e PR
-  tools/            scripts nossos: prepare_base, eboot_survey, nids_ppsspp, eboot_labels,
-                          compare_function, match_object, manual_names, progresso
+  00_READ_FIRST.md       este arquivo
+  SURVEY.md              fatos medidos
+  ACTION_PLAN.md         fases e decisões
+  ORGANIZATION.md        gestão: pacotes de trabalho, reservas, papéis, fonte única de cada assunto
+  WORK_PACKAGES.md       (inglês) o catálogo de pacotes T-NN e como reservar
+  CONVENTIONS.md         (inglês) nomes, tipos, P-NOVO, branches e PRs
+  README.md, CONTRIBUTING.md para quem chega de fora (inglês); .github/ = CI, modelos de issue e PR
+  tools/                 scripts nossos: prepare_base, eboot_survey, nids_ppsspp, eboot_labels,
+                         compare_function, match_object, manual_names, progress, function_features
   symbols/               versionado: nids_ppsspp_v1.20.4.csv, eboot.csv (endereço, nome, origem),
-                          ghidra_functions.csv (lista do Ghidra), manual_names.csv (nomes dados à mão)
+                         ghidra_functions.csv (lista do Ghidra), manual_names.csv (nomes dados à mão)
   experiments/compiler/  identificação do compilador (P-101); ver o README de lá
+  experiments/cpp_flags/ flags do C++ do jogo (T-01): as primeiras funções do jogo idênticas
   progress/              gerado por tools/progress.py: JSON, badges, histórico
-  docs/FINDINGS.md     log de descobertas (P-98 em diante)
-  base/                   (ignorado) gerada por tools/prepare_base.py: EBOOT.elf limpo,
-                          153 battle_prx, module/*.prx e MANIFEST.tsv com os SHA-256
-  ghidra/                 projeto Ghidra (ignorado); ghidra/scripts/ é versionado
-  decomp/                 (Fase 2) splat, src/, asm/ (ignorado), build e check de SHA-256
+  docs/FINDINGS.md       log de descobertas (P-98 em diante)
+  base/                  (ignorado) gerada por tools/prepare_base.py: EBOOT.elf limpo,
+                         153 battle_prx, module/*.prx e MANIFEST.tsv com os SHA-256
+  ghidra/                projeto Ghidra (ignorado); ghidra/scripts/ é versionado
+  decomp/                (Fase 2) splat, src/, asm/ (ignorado), build e check de SHA-256
 ```
 
 ## Nomes antigos (até 11/12/2026)

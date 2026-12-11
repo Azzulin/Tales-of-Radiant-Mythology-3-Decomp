@@ -24,6 +24,8 @@ ghidra/*.console.txt
 
 # --- Codigo de terceiros baixado para o experimento do compilador (regenera com o script) ---
 experiments/compiler/third_party/
+# variantes geradas durante uma busca de casamento (ex.: experiments/cpp_flags/try/)
+experiments/*/try/
 
 # --- Python / editores ---
 __pycache__/

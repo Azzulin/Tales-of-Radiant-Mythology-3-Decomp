@@ -99,7 +99,9 @@ ganha escritor.
 - [ ] 1.3 **Repetição nos `battle_prx`:** quantas funções são iguais entre módulos (hash
       normalizado). Decide se os 6,9 MB de batalha são 6,9 MB de trabalho ou bem menos.
 - [~] 1.4 **Identificar o compilador e as flags:** **compilador identificado** (psp-gcc 1.7.1 da Sony,
-      GCC 3.3.3, `-O3 -G0` no C de terceiros; P-101). Falta: flags do C++ do jogo e o `ext`/`ins` (1,6%).
+      GCC 3.3.3, `-O3 -G0` no C de terceiros; P-101) e **flags do C++ do jogo medidas: `-O2 -G0
+      -fno-exceptions -fno-rtti`** (T-01, 11 funções do jogo idênticas; `docs/FINDINGS.md`). Falta: o
+      `ext`/`ins` (1,6%, T-02).
       Detalhe original: padrões de código (prólogo, *delay slot*,
       `branch-likely`, CIE do `.eh_frame`) contra psp-gcc 3.3.3 / 4.0.x; compilar candidatos da libc
       e da LibTomCrypt e comparar. Candidatos: Sony 1.3.1 e 1.7.1 (GCC 3.3.3, têm C++) e a família
@@ -199,8 +201,8 @@ Com o código do texto em C (M2), os limites deixam de ser paredes e passam a se
 Feito: Fase 0 inteira (0.5, a cópia de segurança, é com o mantenedor); 1.1 para o EBOOT; 1.2 para
 importações, libc, exportações, FDE e bibliotecas; **1.4: compilador identificado** (P-101).
 
-1. **Flags do C++ do jogo (T-01):** escolher 5 a 10 funções pequenas do jogo (folhas, sem `ext`/`ins`),
-   decompilar com `m2c`/Ghidra para C++, e compilar com `psp-g++` 1.7.1 em `-O2`/`-O3`/`-Os` até casar.
+1. ~~**Flags do C++ do jogo (T-01)**~~ **feito em 11/12/2026:** `-O2 -G0 -fno-exceptions -fno-rtti`,
+   11 funções do jogo idênticas (`experiments/cpp_flags/`).
 2. **`ext`/`ins` (1,6%, T-02):** procurar um psp-gcc da Sony mais novo (SDK 6.x, "3.3.6"); se não existir,
    avaliar recriar o padrão no GCC 3.3.3 a partir da recriação do patch 1.7.1 (krystalgamer/psp-gcc-1.7.1).
 3. **Fase 1.5 (T-03):** usar as bibliotecas casadas e os 42 construtores para cortar o `.text` em unidades

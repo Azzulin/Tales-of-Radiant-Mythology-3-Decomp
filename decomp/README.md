@@ -60,7 +60,7 @@ to point elsewhere. `build.ninja` reruns the configuration by itself when the ma
 | `eboot_layout.json` | yes | the shape of the ELF file: section table, entry point, flags, expected SHA-256. It is taken from the original by `tools/elf_pack.py extrair`, and holds no game bytes |
 | `configure.py` | yes | runs the generator and `splat`, then writes `build.ninja` |
 | `src/` | yes | decompiled C/C++. A file whose real name is unknown is `src/unknown/<start address>.cpp`. `src/lib/libtomcrypt/` holds LibTomCrypt 1.17 sources, unchanged (public domain) |
-| `include/` | yes | shared headers. `unknown.h` holds partial views of types not identified yet, and the functions still in assembly. `libtomcrypt/` holds the library's own headers, unchanged; `libc/` holds minimal C headers |
+| `include/` | yes | shared headers. `unknown/` holds one partial view per type not identified yet (`UnkXXXXXXXX.h`) and the functions still in assembly (`functions.h`); `unknown.h` includes them all. `rm3_types.h` has the layout checks, `common/` the generic types. `libtomcrypt/` holds the library's own headers, unchanged; `libc/` holds minimal C headers |
 | `symbol_addrs.txt` | no, generated | function starts and sizes, verified names, `switch` tables (from `symbols/` and `tools/unit_map.py`), plus the real names that C/C++ files use |
 | `build/undefined_syms_src.txt` | no, generated | addresses read from the original binary: every name a C/C++ file uses without defining it, and the `splat` names of what the files define (local functions such as `_GLOBAL__I_`, data) |
 | `rm3_expected.yaml`, `objdiff.json` | no, generated | the reference objects for `objdiff`, and its project file |
@@ -105,8 +105,12 @@ None of this blocks phase 3. It only means those bytes cannot move yet.
 1. Write the function in `src/unknown/<address>.cpp`, or in the file named after the source path the
    binary leaks, if one does. Game code is C++. It is compiled with `-O2 -G0 -fno-exceptions -fno-rtti
    -ffunction-sections` (P-102, P-108); third-party C under `src/lib/` uses `-O3 -G0` (P-101).
-2. **Types:** use and extend `include/unknown.h`. Never define a struct inside the `.cpp`
-   ([CONVENTIONS.md](../CONVENTIONS.md)).
+2. **Types:** `#include "unknown.h"` gives every type known so far. A new type is a new header,
+   `include/unknown/UnkXXXXXXXX.h` (named after its vtable, or the first function that shows it), listed
+   in `include/unknown.h`, with an `RM3_OFFSET` line per known field. A function still in assembly
+   that you call goes in `include/unknown/functions.h`. Never define a type inside the `.cpp`. Where
+   named types go, and how to merge two views of one type: [CONVENTIONS.md](../CONVENTIONS.md), "Types".
+   `py -3 -X utf8 tools/check_types.py` checks the rules (CI runs it).
 3. **Names.**
    - A function you define keeps `splat`'s name (`func_XXXXXXXX`), with `extern "C"`, until it is named.
      A C++ member keeps its mangled name. Either way the assembly calls it by the name your object

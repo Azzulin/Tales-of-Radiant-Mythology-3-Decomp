@@ -59,7 +59,8 @@ These rules apply once the byte-identical build exists (milestone M0). They are 
 first decompiled files already follow them.
 
 - **Types:** `PascalCase`, original class names when known. One definition per type, in a shared
-  header under `include/`; never redefine a struct locally in a `.cpp` (package T-60 sets this up).
+  header under `include/`; never define a type in a `.cpp`. Where each type goes and how two views of
+  one type merge: "Types" below.
 - **Globals:** `g_` + `camelCase` (`g_fontCache`); file-local statics: `s_` + `camelCase`.
 - **Source files:** mirror the paths the binary leaks (`src/sys/gui/FontCache.cpp`,
   `src/tow/crypt/nsv_cipher_rsa.cpp`). A file whose real name is unknown is named after its start
@@ -74,6 +75,50 @@ first decompiled files already follow them.
   assembly the name your object defines, and reads every other address from the original binary.
 - **Third-party code** (`src/lib/`) is the library's own source, unchanged, with its own headers in
   `include/<library>/`. A library file enters the build only when every function in it matches.
+
+## Types (package T-60)
+
+A type starts as a **partial view**: only the fields that decompiled code touches, at their offsets,
+with padding (`char padXXX[...]`) in between. Every header is under `decomp/include/`, and
+`tools/check_types.py` (run by CI) checks the rules marked ✔.
+
+**Where a type goes:**
+
+| What is known | Header | Example |
+|---|---|---|
+| Nothing but its shape | `include/unknown/UnkXXXXXXXX.h`, one per type, file name = type name ✔ | `unknown/Unk08D33868.h` |
+| Its real name, and the binary leaks its source path | the same path under `include/`, with `.h` | `include/sys/gui/FontCache.h` |
+| Its real name, but no path | `include/<area>/<Class>.h`, with the area of the list above, in lower case | `include/text/GlyphCache.h` |
+| A small generic type many areas pass around (a vector) | `include/common/` | `common/vec.h` (`Vec3f`, `Vec4i`) |
+
+- **The name of an unknown view.** If the type has a vtable, the name is the address where its slots
+  start (`Unk08D33868`): the vtable is the type's identity. The `_ZTV` symbol is 8 bytes earlier. Without
+  a vtable, the name is the first function that shows the type (`Unk0883B1F8`). A helper type that only
+  one view shows takes that view's name plus a word (`Unk0880B5FCHandler`). Say in the comment which
+  functions and addresses show the type, and the vtable as "vtable slots start at 0x…" ✔.
+- **`include/unknown.h`** includes every view, sorted ✔, so a `.cpp` needs one `#include`.
+- **Functions still in assembly** that C/C++ calls, and globals of files not decompiled yet, are declared
+  in `include/unknown/functions.h`, with `extern "C"` and splat's name, sorted by address. A member
+  function goes in its class's header instead.
+- **Fields.** Name a field after what the code shows it is (`m_owner`, `m_value`). Until then, use its
+  offset (`m_45C`). Members always start with `m_`; plain vectors keep `x`, `y`, `z`.
+- **Offsets are checked.** After each type, write one `RM3_OFFSET(Type, field, 0x…)` per field whose
+  offset is known (`include/rm3_types.h`), and `RM3_SIZE(Type, 0x…)` when the size is known. A wrong
+  layout then stops the compile instead of silently changing code elsewhere. The check emits no bytes.
+
+**Two views of one type.** They are the same type when they share a vtable ✔ or a constructor, or when
+code passes a pointer of one where the other is expected at the same offsets. Merge them in one pull
+request:
+1. **The surviving name.** The real name wins if it is known. Otherwise the view named after the vtable
+   wins. Otherwise the one with the lower address wins.
+2. **Fields merge by offset.** If both views name the same offset, they must agree on size and type. If
+   they don't, one view is wrong: find out which before merging. Keep every `RM3_OFFSET` line of both.
+3. **Remove the other header,** and rename its uses in `src/` and in `include/unknown.h`.
+4. **The build must stay identical.** A C++ member's mangled name changes with its class name, but the
+   generator takes names from the objects, so there is nothing to edit by hand. Record the evidence in
+   the comment of the surviving type.
+
+When a view gets its real name, move it to its real header (table above) the same way.
 
 ## Findings (`docs/FINDINGS.md`)
 

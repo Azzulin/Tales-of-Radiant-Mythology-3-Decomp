@@ -132,7 +132,7 @@ Needed:
 2. **Work.** Keep `ninja -C decomp` at `OK`, and record findings as `P-NOVO`.
 3. **Finish:**
    - Run `py -3 -X utf8 tools/progress.py --registrar` and the CI checks (`py -3 -X utf8 -m py_compile
-     tools/*.py decomp/*.py`, `tools/manual_names.py --verificar`, `tools/progress.py --verificar`).
+     tools/*.py decomp/*.py`, `tools/manual_names.py --verificar`, `tools/check_types.py`, `tools/progress.py --verificar`).
    - Commit, ending the message with the attribution trailer your environment asks for (so far
      `Co-Authored-By: Claude … <noreply@anthropic.com>`).
    - Open a PR with `Closes #N`, using the body sections of `.github/PULL_REQUEST_TEMPLATE.md`

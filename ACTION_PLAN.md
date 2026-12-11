@@ -155,7 +155,9 @@ asm pelo C → `check` do binário inteiro continua passando.
 **Situação (11/12/2026): começou (P-105).** O build já leva C++: as 12 funções do T-01 estão em
 `decomp/src/unknown/`, compiladas pela cadeia da Sony (psp-gcc 1.7.1 + o montador 2.14 dela), e o EBOOT
 continua idêntico. O `objdiff` dá 100% nas 12. Antes de abrir os pacotes de decompilação:
-- [~] T-60 tipos compartilhados (`decomp/include/unknown.h` começado);
+- [x] T-60 tipos compartilhados: um cabeçalho por tipo (`decomp/include/unknown/UnkXXXXXXXX.h`), offsets
+      conferidos pelo compilador (`RM3_OFFSET`), regra de fusão de duas visões (CONVENTIONS.md "Types") e
+      `tools/check_types.py` no CI;
 - [x] T-61 dados por arquivo no build (P-106): `.rodata`, `.data` e `.bss` de cada arquivo C/C++ no
       lugar original, achados sozinhos. Com isso entraram 15 objetos da LibTomCrypt (fonte original):
       **29 funções, 7.312 bytes em C/C++**, build idêntico;
@@ -250,9 +252,10 @@ das unidades de compilação** (`EBOOT_MAP.md`).
 8. ~~**T-62**~~ **feito em 11/12/2026** (`float` e construtores estáticos; 34 funções em C/C++).
 9. ~~**T-63**~~ **feito em 11/12/2026** (cópias COMDAT, `-ffunction-sections`, arquivo só de dados; 42
    funções em C/C++).
-10. **T-60**, tipos compartilhados. Depois dele, os
-   pacotes de decompilação: um por bloco do `EBOOT_MAP.md` (arquivos inteiros), começando pelos blocos
-   pequenos. As bibliotecas (M1) já podem entrar: T-08.
+10. ~~**T-60**~~ **feito em 11/12/2026** (tipos compartilhados: um cabeçalho por tipo, `RM3_OFFSET`,
+   fusão de visões, `tools/check_types.py`).
+11. **Abrir os pacotes de decompilação:** um por bloco do `EBOOT_MAP.md` (arquivos inteiros), começando
+   pelos blocos pequenos. As bibliotecas (M1) já podem entrar: T-08.
 
 T-01, T-02 e T-04 são pacotes abertos a contribuidores (`WORK_PACKAGES.md`): antes de começar um deles, o
 mantenedor também se atribui na issue, como qualquer um (`ORGANIZATION.md` §2.2).

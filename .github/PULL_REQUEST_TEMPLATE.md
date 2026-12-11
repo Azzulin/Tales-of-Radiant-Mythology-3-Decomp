@@ -18,6 +18,7 @@
 - [ ] No game data (ISO, EBOOT, PRX, extracted files, splat output, Ghidra project files)
 - [ ] Names follow `CONVENTIONS.md`
 - [ ] `python3 tools/manual_names.py --verificar` passes
+- [ ] `python3 tools/check_types.py` passes (new types follow `CONVENTIONS.md`, "Types")
 - [ ] `python3 tools/progress.py --verificar` passes (if numbers moved: ran `--registrar` and committed the result)
 - [ ] New findings recorded in `docs/FINDINGS.md` as `P-NOVO` entries, with how they were verified
 - [ ] Decompiled functions are byte-identical, or the PR says clearly that they are not (label `non-matching`)

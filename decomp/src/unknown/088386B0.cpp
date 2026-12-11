@@ -3,5 +3,5 @@
 
 extern "C" int func_088386B0(Unk088386B0* o, int n)
 {
-    return (o->bits[n >> 5] & (1 << (n & 31))) == 0;
+    return (o->m_bits[n >> 5] & (1 << (n & 31))) == 0;
 }

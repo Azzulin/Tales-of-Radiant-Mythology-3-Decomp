@@ -109,7 +109,7 @@ request. All are **open, 1 owner**. Naming rules: [`CONVENTIONS.md`](CONVENTIONS
 
   | ID | Package | Type |
   |---|---|---|
-  | [T-60](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/38) | Shared types: one definition per type in `decomp/include/` | maintainer |
+  | [T-60](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/38) | Shared types: one definition per type in `decomp/include/` | **done** |
   | [T-61](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/39) | Per-file data in the build: each C/C++ file gets its own `.rodata`, `.data` and `.bss` at the original addresses | **done** |
   | [T-62](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/41) | `float` constants (merged across files by the original linker), static constructors | **done** |
   | [T-63](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/43) | C++ COMDAT sections (`.gnu.linkonce`: out-of-line inline functions, templates, vtables) and data-only files | **done** |

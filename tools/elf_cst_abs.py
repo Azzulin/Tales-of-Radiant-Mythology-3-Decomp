@@ -56,7 +56,7 @@ def corrigir(caminho, inicio, elf):
     off_sec = {s['i']: struct.unpack_from('<I', d, shoff + s['i'] * shentsize + 16)[0] for s in obj.secoes}
     novo_sim = {}   # (seção de código, índice da relocação) -> nome do símbolo externo
     trocas = 0
-    # cada seção de código (com -ffunction-sections, uma por função; P-NOVO), no lugar dela no EBOOT
+    # cada seção de código (com -ffunction-sections, uma por função; P-108), no lugar dela no EBOOT
     for texto, desloc in obj.codigo():
         trocas += corrigir_secao(d, obj, texto, off_sec[texto['i']], cst, inicio + desloc, orig, delta,
                                  caminho, novo_sim)

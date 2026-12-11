@@ -15,7 +15,7 @@ SHF_ALLOC, SHF_EXECINSTR = 2, 4
 
 
 def eh_codigo(nome):
-    """Seção de código de um objeto C/C++: `.text`, `.text.<função>` (`-ffunction-sections`, P-NOVO) ou
+    """Seção de código de um objeto C/C++: `.text`, `.text.<função>` (`-ffunction-sections`, P-108) ou
     uma cópia COMDAT `.gnu.linkonce.t.<função>`."""
     return nome == '.text' or nome.startswith(('.text.', '.gnu.linkonce.t.'))
 

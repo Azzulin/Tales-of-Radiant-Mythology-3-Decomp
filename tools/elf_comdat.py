@@ -3,7 +3,7 @@
 
 Um arquivo C++ emite numa seção `.gnu.linkonce.<x>.<nome>` cada função inline que não foi expandida, cada
 instância de template e cada vtable de classe sem função-chave. Vários arquivos emitem a mesma, e o linker
-original manteve só a primeira, na ordem de link (P-NOVO). Compilado sozinho, o objeto traz todas. Este
+original manteve só a primeira, na ordem de link (P-108). Compilado sozinho, o objeto traz todas. Este
 script olha o original e:
 
   - código (`.gnu.linkonce.t.*`): o arquivo ocupa [--inicio, --fim) no EBOOT, e as seções de código

@@ -38,7 +38,7 @@ CFLAGS = [
     # LibTomCrypt 1.17 (P-101): compilada da raiz da árvore dela, com os cabeçalhos originais
     ('src/lib/libtomcrypt/', {'.c': '-O3 -G0 -I include/libtomcrypt -I include/libc'}, 'src/'),
     ('src/lib/', {'.c': '-O3 -G0', '.cpp': '-O3 -G0'}, None),                    # outras de terceiros
-    # o jogo (P-102); -ffunction-sections: as cópias COMDAT ficam entre as funções do arquivo (P-NOVO)
+    # o jogo (P-102); -ffunction-sections: as cópias COMDAT ficam entre as funções do arquivo (P-108)
     ('src/', {'.c': '-O2 -G0', '.cpp': '-O2 -G0 -fno-exceptions -fno-rtti -ffunction-sections'}, None),
 ]
 # seções de código de um objeto C/C++ no linker script: todas, na ordem em que estão no objeto. O splat só

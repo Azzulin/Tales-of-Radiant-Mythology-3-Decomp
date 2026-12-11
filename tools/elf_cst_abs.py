@@ -54,11 +54,33 @@ def corrigir(caminho, inicio, elf):
     shoff, = struct.unpack_from('<I', d, 0x20)
     shentsize, = struct.unpack_from('<H', d, 0x2E)
     off_sec = {s['i']: struct.unpack_from('<I', d, shoff + s['i'] * shentsize + 16)[0] for s in obj.secoes}
-    texto = obj.secao('.text')
-    rel_txt = next(s for s in obj.secoes if s['tipo'] == elf_obj.SHT_REL and s['info'] == texto['i'])
-    off_rel = off_sec[rel_txt['i']]
-    base_txt = off_sec[texto['i']]
+    novo_sim = {}   # (seção de código, índice da relocação) -> nome do símbolo externo
+    trocas = 0
+    # cada seção de código (com -ffunction-sections, uma por função; P-NOVO), no lugar dela no EBOOT
+    for texto, desloc in obj.codigo():
+        trocas += corrigir_secao(d, obj, texto, off_sec[texto['i']], cst, inicio + desloc, orig, delta,
+                                 caminho, novo_sim)
+    # alguma relocação de seção alocada ainda aponta para as constantes? (dados, ou um par que não fechou)
+    for s in obj.secoes:
+        if not s['flags'] & SHF_ALLOC:
+            continue  # uma cópia COMDAT descartada (tools/elf_comdat.py) não vai para o EBOOT
+        for k, (o, tipo, si) in enumerate(obj.relocs.get(s['i'], [])):
+            if obj.simbolos[si]['secao'] in cst and (s['i'], k) not in novo_sim:
+                sys.exit(f'{caminho}: {s["nome"]}+0x{o:X} usa uma constante de um jeito não suportado (tipo {tipo})')
+    if novo_sim:
+        rel_de = {s['info']: off_sec[s['i']] for s in obj.secoes if s['tipo'] == elf_obj.SHT_REL}
+        acrescentar_simbolos(d, obj, {rel_de[si] + 8 * k + 4: n for (si, k), n in novo_sim.items()},
+                             shoff, shentsize)
+    for i in cst:  # a seção fica sem uso: deixa de ser alocada
+        h = shoff + i * shentsize
+        flags, = struct.unpack_from('<I', d, h + 8)
+        struct.pack_into('<I', d, h + 8, flags & ~SHF_ALLOC)
+    open(caminho, 'wb').write(d)
+    return trocas
 
+
+def corrigir_secao(d, obj, texto, base_txt, cst, inicio, orig, delta, caminho, novo_sim):
+    """Troca as relocações de constante de uma seção de código, que fica em `inicio` no EBOOT."""
     def instr(o):
         return struct.unpack_from('<I', d, base_txt + o)[0]
 
@@ -69,7 +91,6 @@ def corrigir(caminho, inicio, elf):
     pend = {}       # símbolo -> HI16 que esperam o próximo LO16: [(índice da relocação, offset)]
     ultimo = {}     # símbolo -> último HI16 usado (um LO16 pode reaproveitá-lo)
     hi_comp = {}    # offset do HI16 -> imediato compilado (antes da troca)
-    novo_sim = {}   # índice da relocação -> nome do símbolo externo
     for k, (o, tipo, si) in enumerate(obj.relocs.get(texto['i'], [])):
         sim = obj.simbolos[si]
         if sim['secao'] not in cst or tipo not in (R_MIPS_HI16, R_MIPS_LO16):
@@ -80,13 +101,13 @@ def corrigir(caminho, inicio, elf):
             continue
         his = pend.pop(si, None) or ([ultimo[si]] if si in ultimo else None)
         if not his:
-            sys.exit(f'{caminho}: LO16 em +0x{o:X} sem HI16 antes')
+            sys.exit(f'{caminho}: LO16 em {texto["nome"]}+0x{o:X} sem HI16 antes')
         ultimo[si] = his[-1]
         lo_c, lo_o = instr(o), instr_orig(o)
         for oo, c, g in [(o, lo_c, lo_o)] + [(oh, instr(oh), instr_orig(oh)) for _k, oh in his]:
             if c & 0xFFFF0000 != g & 0xFFFF0000:
-                sys.exit(f'{caminho}: a instrução em +0x{oo:X} (0x{inicio + oo:08X}) não é a do original '
-                         f'(compilado {c:08X}, original {g:08X})')
+                sys.exit(f'{caminho}: a instrução em {texto["nome"]}+0x{oo:X} (0x{inicio + oo:08X}) não é a do '
+                         f'original (compilado {c:08X}, original {g:08X})')
         o_hi = his[-1][1]
         hi_o = instr_orig(o_hi)
         sec = obj.secoes[sim['secao']]
@@ -95,35 +116,23 @@ def corrigir(caminho, inicio, elf):
         valor = sec['dados'][pos:pos + 4]
         valor_orig = orig[final - delta:final - delta + 4]
         if valor != valor_orig:
-            sys.exit(f'{caminho}: a constante em +0x{o:X} vale {valor.hex()} no C e {valor_orig.hex()} '
-                     f'no original (0x{final:08X})')
+            sys.exit(f'{caminho}: a constante em {texto["nome"]}+0x{o:X} vale {valor.hex()} no C e '
+                     f'{valor_orig.hex()} no original (0x{final:08X})')
         # adendo zero (no REL ele fica no imediato) e relocação para D_<endereço>
         for kh, oh in his:
             struct.pack_into('<I', d, base_txt + oh, instr(oh) & 0xFFFF0000)
-            novo_sim[kh] = f'D_{final:08X}'
+            novo_sim[(texto['i'], kh)] = f'D_{final:08X}'
         struct.pack_into('<I', d, base_txt + o, lo_c & 0xFFFF0000)
-        novo_sim[k] = f'D_{final:08X}'
+        novo_sim[(texto['i'], k)] = f'D_{final:08X}'
         trocas += 1
     if any(pend.values()):
-        sys.exit(f'{caminho}: HI16 de constante sem LO16 depois')
-    # alguma relocação ainda aponta para as constantes? (dados, ou um par que não fechou)
-    for s in obj.secoes:
-        for k, (o, tipo, si) in enumerate(obj.relocs.get(s['i'], [])):
-            if obj.simbolos[si]['secao'] in cst and not (s['i'] == texto['i'] and k in novo_sim):
-                sys.exit(f'{caminho}: {s["nome"]}+0x{o:X} usa uma constante de um jeito não suportado (tipo {tipo})')
-    if novo_sim:
-        acrescentar_simbolos(d, obj, novo_sim, off_rel, shoff, shentsize)
-    for i in cst:  # a seção fica sem uso: deixa de ser alocada
-        h = shoff + i * shentsize
-        flags, = struct.unpack_from('<I', d, h + 8)
-        struct.pack_into('<I', d, h + 8, flags & ~SHF_ALLOC)
-    open(caminho, 'wb').write(d)
+        sys.exit(f'{caminho}: HI16 de constante sem LO16 depois, em {texto["nome"]}')
     return trocas
 
 
-def acrescentar_simbolos(d, obj, novo_sim, off_rel, shoff, shentsize):
+def acrescentar_simbolos(d, obj, novo_sim, shoff, shentsize):
     """Acrescenta os símbolos externos (globais, indefinidos) no fim da tabela de símbolos e aponta as
-    relocações para eles. `.symtab` e `.strtab` são regravadas no fim do arquivo (crescem)."""
+    relocações para eles (`novo_sim`: offset do r_info no arquivo -> nome). `.symtab` e `.strtab` são regravadas no fim do arquivo (crescem)."""
     tab = next(s for s in obj.secoes if s['tipo'] == SHT_SYMTAB)
     strs = obj.secoes[tab['link']]
     symtab, strtab = bytearray(tab['dados']), bytearray(strs['dados'])
@@ -133,8 +142,7 @@ def acrescentar_simbolos(d, obj, novo_sim, off_rel, shoff, shentsize):
             indice[nome] = len(symtab) // 16
             symtab += struct.pack('<IIIBBH', len(strtab), 0, 0, (1 << 4) | 0, 0, 0)  # GLOBAL NOTYPE UND
             strtab += nome.encode() + b'\0'
-    for k, nome in novo_sim.items():
-        p = off_rel + 8 * k + 4
+    for p, nome in novo_sim.items():
         r_info, = struct.unpack_from('<I', d, p)
         struct.pack_into('<I', d, p, (indice[nome] << 8) | (r_info & 0xFF))
     for sec, dados in ((tab, symtab), (strs, strtab)):

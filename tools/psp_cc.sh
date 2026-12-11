@@ -2,10 +2,12 @@
 # Compila um .c/.cpp do build com o psp-gcc 1.7.1 da Sony e o montador dele (Fase 3).
 #
 # Uso (a partir de decomp/, como o ninja chama):
-#     bash ../tools/psp_cc.sh [--nome <caminho lógico>] [--inicio <endereço>] <saída.o> <fonte> [flags...]
+#     bash ../tools/psp_cc.sh [--nome <caminho lógico>] [--inicio <endereço> --fim <endereço>] <saída.o> <fonte> [flags...]
 #
-# --inicio: endereço do arquivo no EBOOT. Com ele, as constantes float/double do objeto passam a ser as
-# do original, no lugar onde o original as tem (tools/elf_cst_abs.py, T-62).
+# --inicio/--fim: onde o código do arquivo fica no EBOOT. Com eles, as cópias COMDAT (`.gnu.linkonce.*`)
+# que o original não manteve no arquivo são descartadas (tools/elf_comdat.py, T-63), e as constantes
+# float/double do objeto passam a ser as do original, no lugar onde o original as tem
+# (tools/elf_cst_abs.py, T-62).
 #
 # --nome: o caminho com que o compilador vê o arquivo, que vira o __FILE__ dos asserts. A LibTomCrypt
 # original foi compilada da raiz da árvore dela (`src/misc/zeromem.c`), e essa string está no .rodata.
@@ -22,8 +24,13 @@
 set -euo pipefail
 nome=""
 inicio=""
-while [ "${1:-}" = "--nome" ] || [ "${1:-}" = "--inicio" ]; do
-  if [ "$1" = "--nome" ]; then nome=$2; else inicio=$2; fi
+fim=""
+while [ "${1:-}" = "--nome" ] || [ "${1:-}" = "--inicio" ] || [ "${1:-}" = "--fim" ]; do
+  case "$1" in
+    --nome) nome=$2 ;;
+    --inicio) inicio=$2 ;;
+    --fim) fim=$2 ;;
+  esac
   shift 2
 done
 saida=$1
@@ -51,6 +58,9 @@ fi
 grep -v "pspspecs\|Please install" "$T/err.txt" >&2 || true
 # o ld moderno recusa a tabela de símbolos do montador 2.14 como ela sai (tools/elf_fix_symtab.py)
 python3 "$AQUI/elf_fix_symtab.py" "$T/out.o"
+if [ -n "$inicio" ] && [ -n "$fim" ]; then
+  python3 "$AQUI/elf_comdat.py" "$T/out.o" --inicio "$inicio" --fim "$fim" --elf "$AQUI/../base/EBOOT.elf"
+fi
 if [ -n "$inicio" ]; then
   python3 "$AQUI/elf_cst_abs.py" "$T/out.o" --inicio "$inicio" --elf "$AQUI/../base/EBOOT.elf"
 fi

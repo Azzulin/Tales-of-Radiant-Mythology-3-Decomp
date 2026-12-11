@@ -85,14 +85,15 @@ def blocos_de_texto(layout_base):
 def unidades_de_fonte():
     """Arquivos C/C++ do build, de `progress/decompiled.csv`: [(início, fim, tipo, nome)].
 
-    Só entram linhas cujo arquivo está em `decomp/src/`. As funções de um arquivo têm de ser
-    vizinhas (cada uma começa onde a anterior termina): o arquivo vira um trecho contínuo do `.text`.
+    Só entram linhas cujo arquivo está em `decomp/src/` e cujo endereço está no `.text` (uma linha fora
+    dele ancora dados: `ancoras_de_dados`). As funções de um arquivo têm de ser vizinhas (cada uma começa
+    onde a anterior termina): o arquivo vira um trecho contínuo do `.text`.
     """
     por_arquivo = {}
-    for r in ler_csv(os.path.join(RAIZ, 'progress', 'decompiled.csv')):
-        arq = r['arquivo'].replace('\\', '/')
-        if arq.startswith('decomp/src/'):
-            por_arquivo.setdefault(arq, []).append((int(r['vaddr'], 16), int(r['bytes'])))
+    lo, hi = faixa_do_texto()
+    for arq, va, n in linhas_de_fonte():
+        if lo <= va < hi:
+            por_arquivo.setdefault(arq, []).append((va, n))
     out = []
     for arq, fs in por_arquivo.items():
         fs.sort()
@@ -110,39 +111,51 @@ def unidades_de_fonte():
     return out
 
 
+def linhas_de_fonte():
+    """As linhas do `progress/decompiled.csv` de arquivos em `decomp/src/`: [(arquivo, endereço, bytes)]."""
+    out = []
+    for r in ler_csv(os.path.join(RAIZ, 'progress', 'decompiled.csv')):
+        arq = r['arquivo'].replace('\\', '/')
+        if arq.startswith('decomp/src/'):
+            out.append((arq, int(r['vaddr'], 16), int(r['bytes'])))
+    return out
+
+
+def faixa_do_texto():
+    """[início, fim) do `.text` (decomp/eboot_layout.json)."""
+    spec = json.load(open(os.path.join(DECOMP, 'eboot_layout.json'), encoding='utf-8'))
+    t = next(s for s in spec['secoes'] if s['nome'] == '.text')
+    return int(t['addr'], 16), int(t['addr'], 16) + int(t['tam'], 16)
+
+
+def ancoras_de_dados():
+    """Linhas do `progress/decompiled.csv` fora do `.text` (T-63): cada uma dá o endereço e o tamanho de uma
+    seção de dados (`.rodata`, `.data`, `.bss`) de um arquivo C/C++ que o código não usa, ou de um arquivo
+    só de dados (uma tabela de descritores, por exemplo), que não tem código para pôr os dados no lugar.
+    {nome da unidade: (tipo, [(endereço, bytes)])}."""
+    lo, hi = faixa_do_texto()
+    out = {}
+    for arq, va, n in linhas_de_fonte():
+        if not lo <= va < hi:
+            rel, ext = os.path.splitext(arq[len('decomp/src/'):])
+            out.setdefault(rel, (ext[1:], []))[1].append((va, n))
+    return out
+
+
 def objeto_da_unidade(nome, tipo):
     return os.path.join(DECOMP, 'build', 'src', f'{nome}.{tipo}.o')
 
 
 def relocacoes(obj, sec, base, elf):
     """Cada relocação da seção `sec` do objeto, com o valor final que o original tem no mesmo lugar (a
-    seção está em `base` no EBOOT): [(símbolo, adendo, valor final, offset)]. Pares %hi/%lo seguem a
-    regra REL do MIPS: um LO16 fecha os HI16 do mesmo símbolo que vieram antes dele."""
-    sext = lambda v: v - 0x10000 if v & 0x8000 else v  # noqa: E731
-    out, pend, ultimo = [], {}, {}
-    for off, tipo, k in obj.relocs.get(sec['i'], []):
-        simb = obj.simbolos[k]
-        comp = int.from_bytes(sec['dados'][off:off + 4], 'little')
-        orig = elf.u32(base + off)
-        if tipo == 4:  # R_MIPS_26 (jal/j)
-            final = ((base + off + 4) & 0xF0000000) | ((orig & 0x3FFFFFF) << 2)
-            out.append((simb, (comp & 0x3FFFFFF) << 2, final, off))
-        elif tipo == 2:  # R_MIPS_32
-            out.append((simb, comp, orig, off))
-        elif tipo == 5:  # R_MIPS_HI16
-            pend.setdefault(k, []).append((comp, orig))
-        elif tipo == 6:  # R_MIPS_LO16
-            his = pend.pop(k, None) or ([ultimo[k]] if k in ultimo else [])
-            if his:
-                ultimo[k] = his[-1]
-                hc, ho = his[-1]
-                final = (((ho & 0xFFFF) << 16) + sext(orig & 0xFFFF)) & 0xFFFFFFFF
-                out.append((simb, ((hc & 0xFFFF) << 16) + sext(comp & 0xFFFF), final, off))
-    return out
+    seção está em `base` no EBOOT): [(símbolo, adendo, valor final, offset)] (tools/elf_obj.py)."""
+    import elf_obj
+    return [(obj.simbolos[k], adendo, final, off)
+            for k, adendo, final, off in elf_obj.relocacoes(obj, sec, base, elf.u32)]
 
 
-def analisar_unidades(unidades, elf_caminho):
-    """O que cada arquivo C/C++ do build precisa do original (T-61, T-62).
+def analisar_unidades(unidades, elf_caminho, ancoras=None):
+    """O que cada arquivo C/C++ do build precisa do original (T-61, T-62, T-63).
 
     Lê o objeto compilado (`decomp/build/src/...o`, que o `configure.py` compila antes) e, por cada
     relocação, o valor final que o original tem no mesmo lugar:
@@ -152,6 +165,9 @@ def analisar_unidades(unidades, elf_caminho):
         código usa;
       - `.ctors`/`.dtors`: cada entrada tem de apontar para uma função do arquivo e existir no original
         (a tabela continua no asm; a cópia do objeto é descartada).
+    Uma seção de dados que o código não usa (ou de um arquivo só de dados) fica onde a âncora dela diz
+    (`ancoras`, de `ancoras_de_dados`). Quando o código de outro arquivo usa um dado assim pelo nome, o
+    endereço que o original dá nesse uso tem de ser o da âncora.
     Devolve (dados, de_fora, nomes_func, locais):
       dados       [(seção, início, fim, unidade)]
       de_fora     {nome: endereço} dos símbolos que os arquivos usam sem definir
@@ -161,8 +177,11 @@ def analisar_unidades(unidades, elf_caminho):
     import elf_obj
     import unit_map
     elf = unit_map.Elf(elf_caminho)
+    ancoras = ancoras or {}
+    com_codigo = {nome for _i, _f, _t, nome in unidades}
     objs, faltam = [], []
-    for ini, fim, tipo, nome in unidades:
+    for ini, fim, tipo, nome in list(unidades) + [(None, None, t, n) for n, (t, _a) in sorted(ancoras.items())
+                                                  if n not in com_codigo]:
         caminho = objeto_da_unidade(nome, tipo)
         if not os.path.exists(caminho):
             faltam.append(nome)
@@ -176,6 +195,7 @@ def analisar_unidades(unidades, elf_caminho):
         definidos |= {x['nome'] for x in obj.simbolos if x['secao'] != 0 and x['bind'] != 0}
 
     dados, de_fora, origem, nomes_func, locais, dados_def = [], {}, {}, {}, {}, {}
+    usos = []  # (nome, endereço no original, onde) de cada símbolo que um arquivo usa sem definir
 
     def anotar(sim, valor, onde):
         valor &= 0xFFFFFFFF
@@ -186,16 +206,33 @@ def analisar_unidades(unidades, elf_caminho):
 
     def de_fora_de(rels, nome):
         for simb, adendo, final, off in rels:
-            if simb['secao'] == 0 and simb['nome'] and simb['nome'] not in definidos:
-                anotar(simb['nome'], final - adendo, f'{nome}+0x{off:X}')
+            if simb['secao'] == 0 and simb['nome']:
+                usos.append((simb['nome'], (final - adendo) & 0xFFFFFFFF, f'{nome}+0x{off:X}'))
+                if simb['nome'] not in definidos:
+                    anotar(simb['nome'], final - adendo, f'{nome}+0x{off:X}')
 
     for ini, fim, nome, obj in objs:
-        texto = obj.secao('.text')
-        rels = relocacoes(obj, texto, ini, elf)
+        # as seções de código, cada uma no seu lugar (com -ffunction-sections, uma por função; as cópias
+        # COMDAT descartadas por tools/elf_comdat.py já não estão alocadas)
+        comuns = [x['nome'] for x in obj.simbolos if x['secao'] == 0xFFF2]  # SHN_COMMON
+        if comuns:
+            sys.exit(f'{nome}: {", ".join(comuns)} é símbolo COMMON (global de C sem inicializador), que ainda '
+                     'não é suportado no build: não está em seção nenhuma, então nem o código nem uma âncora o põem '
+                     'no lugar')
+        if ini is None:  # arquivo só de dados (T-63)
+            if obj.codigo():
+                sys.exit(f'{nome}: o objeto tem código, mas o progress/decompiled.csv não dá nenhuma função dele')
+            ini = fim = 0
+        codigo = {s['i']: ini + off for s, off in obj.codigo()}
+        tam = max((va - ini + obj.secoes[i]['tam'] for i, va in codigo.items()), default=0)
+        if tam != fim - ini:
+            sys.exit(f'{nome}: o código compilado tem {tam} B, e o progress/decompiled.csv dá {fim - ini} B '
+                     f'(0x{ini:08X}-0x{fim:08X})')
+        rels = [r for i, va in codigo.items() for r in relocacoes(obj, obj.secoes[i], va, elf)]
         de_fora_de(rels, nome)
         for x in obj.simbolos:
-            if x['tipo'] == 2 and x['secao'] == texto['i'] and x['nome']:
-                va = ini + x['valor']
+            if x['tipo'] == 2 and x['secao'] in codigo and x['nome']:
+                va = codigo[x['secao']] + x['valor']
                 if x['bind'] != 0 and SIMBOLO_OK.match(x['nome']):
                     nomes_func[va] = x['nome']
                 else:
@@ -210,14 +247,14 @@ def analisar_unidades(unidades, elf_caminho):
             if sec_nome in ('.rodata', '.data', '.bss'):
                 comeco.setdefault(sec_nome, set()).add((final - simb['valor'] - adendo) & 0xFFFFFFFF)
         for secao, tam in obj.alocadas():
-            if secao == '.text':
+            if elf_obj.eh_codigo(secao):
                 continue
             if secao in ('.ctors', '.dtors'):
                 tabela = set(elf.tabela(secao))
                 s = obj.secao(secao)
                 for simb, adendo, _final, off in [(obj.simbolos[k], int.from_bytes(s['dados'][o:o + 4], 'little'),
                                                     None, o) for o, _t, k in obj.relocs.get(s['i'], [])]:
-                    alvo = ini + simb['valor'] + adendo if simb['secao'] == texto['i'] else None
+                    alvo = codigo[simb['secao']] + simb['valor'] + adendo if simb['secao'] in codigo else None
                     if alvo not in tabela:
                         sys.exit(f'{nome}: a entrada {secao}+0x{off:X} não aponta para uma função do arquivo '
                                  f'que esteja no {secao} original')
@@ -227,9 +264,24 @@ def analisar_unidades(unidades, elf_caminho):
                           if secao.startswith('.rodata.cst') else '')
                 sys.exit(f'{nome}: a seção {secao} ({tam} B) ainda não é suportada no build{motivo}')
             cands = comeco.get(secao, set())
+            # âncora: uma linha do decompiled.csv dentro da seção de mesmo nome do original
+            ancs = [(va, n) for va, n in ancoras.get(nome, ('', []))[1]
+                    if secao in elf.secoes and elf.secoes[secao][0] <= va < elf.secoes[secao][1]]
+            if len(ancs) > 1:
+                sys.exit(f'{nome}: mais de uma linha do progress/decompiled.csv no {secao}')
+            if ancs:
+                va, n = ancs[0]
+                if n != tam:
+                    sys.exit(f'{nome}: a linha 0x{va:08X} do progress/decompiled.csv dá {n} B, e o {secao} do '
+                             f'objeto tem {tam} B')
+                if cands and cands != {va}:
+                    sys.exit(f'{nome}: o código põe o {secao} em 0x{min(cands):08X}, e a linha do '
+                             f'progress/decompiled.csv em 0x{va:08X}')
+                cands = {va}
             if not cands:
-                sys.exit(f'{nome}: o objeto tem {secao} ({tam} B), mas o código dele não usa esses dados '
-                         '(arquivo só de dados ainda não é suportado)')
+                sys.exit(f'{nome}: o objeto tem {secao} ({tam} B), mas o código dele não usa esses dados: dê o '
+                         f'endereço deles no original com uma linha no progress/decompiled.csv '
+                         f'(endereço,{tam},arquivo)')
             if len(cands) > 1:
                 sys.exit(f'{nome}: o código põe o {secao} em lugares diferentes do original: '
                          + ', '.join(f'0x{c:08X}' for c in sorted(cands)))
@@ -246,6 +298,17 @@ def analisar_unidades(unidades, elf_caminho):
                     dados_def.setdefault(nome, {})[r0 + x['valor']] = x['nome']
             # relocações dentro dos dados (um ponteiro para função, para string de outro arquivo)
             de_fora_de(relocacoes(obj, obj.secao(secao), r0, elf) if secao != '.bss' else [], nome)
+    # um dado que um arquivo define e outro usa pelo nome: o original tem de concordar com o lugar dele
+    definido_em = {n: va for ds in dados_def.values() for va, n in ds.items()}
+    for sim, va, onde in usos:
+        if sim in definido_em and definido_em[sim] != va:
+            sys.exit(f'{sim}: {onde} usa 0x{va:08X} no original, mas o arquivo que o define o põe em '
+                     f'0x{definido_em[sim]:08X}')
+    for n, (_t, ancs) in ancoras.items():
+        for va, _b in ancs:
+            if not any(d[3] == n and d[1] == va for d in dados):
+                sys.exit(f'{n}: a linha 0x{va:08X} do progress/decompiled.csv não corresponde a nenhuma seção '
+                         'de dados do objeto')
     dados.sort(key=lambda x: (x[0], x[1]))
     for (s1, a1, b1, n1), (s2, a2, _b2, n2) in zip(dados, dados[1:]):
         if s1 == s2 and a2 < b1:
@@ -445,9 +508,13 @@ def gerar_simbolos(elf_caminho, de_fora=None, nomes_func=None):
     funcs = sorted(funcs + [(va, f'FUN_{va:08x}') for va in m.ctor_sem_funcao])
     # nomes reais que os arquivos C/C++ usam (tools/splat_config.py: simbolos_de_fora)
     reais = {va: n for n, va in (de_fora or {}).items() if SIMBOLO_OK.match(n) and not PROVISORIO.match(n)}
-    # tamanho exato das funções decompiladas (o C/C++ já provou onde cada uma termina)
+    # tamanho exato das funções decompiladas (o C/C++ já provou onde cada uma termina); uma que o Ghidra
+    # não separou (uma cópia COMDAT colada na função anterior, por exemplo) entra na lista
     exatos = {int(r['vaddr'], 16): int(r['bytes'])
-              for r in ler_csv(os.path.join(RAIZ, 'progress', 'decompiled.csv'))}
+              for r in ler_csv(os.path.join(RAIZ, 'progress', 'decompiled.csv'))
+              if lo_t <= int(r['vaddr'], 16) < hi_t}  # fora do .text, a linha ancora dados
+    ja = {va for va, _n in funcs}
+    funcs = sorted(funcs + [(va, f'FUN_{va:08x}') for va in exatos if va not in ja])
     L = ['// Gerado por tools/splat_config.py --aplicar a partir de symbols/. Não editar à mão.',
          '// Funções: início e tamanho até a próxima (lista do Ghidra), ou o tamanho exato das que já',
          '// estão em C/C++ (progress/decompiled.csv); nome só quando verificado.']
@@ -508,7 +575,7 @@ def main():
     import hashlib
     spec['sha1'] = hashlib.sha1(open(a.elf, 'rb').read()).hexdigest()
     unidades = unidades_de_fonte()
-    dados, de_fora, nomes_func, locais, dados_def = analisar_unidades(unidades, a.elf)
+    dados, de_fora, nomes_func, locais, dados_def = analisar_unidades(unidades, a.elf, ancoras_de_dados())
     yaml = gerar_yaml(spec, dados)
     simbolos, nf, nt = gerar_simbolos(a.elf, de_fora, nomes_func)
     n_asm = sum(1 for ln in yaml.splitlines() if ', asm, ' in ln or 'type: asm' in ln)

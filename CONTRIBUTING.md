@@ -3,7 +3,7 @@
 Thanks for wanting to help decompile *Tales of the World: Radiant Mythology 3*. This page explains
 the rules, how to set up, what you can work on right now, and how to send your work.
 
-Internal documents (`LEVANTAMENTO.md`, `PLANO_DE_ACAO.md`, `docs/DESCOBERTAS.md`, tool output) are in
+Internal documents (`SURVEY.md`, `ACTION_PLAN.md`, `docs/FINDINGS.md`, tool output) are in
 Portuguese, the maintainer's language. Issues, pull requests, commit messages and notes are welcome in
 **English or Portuguese**.
 
@@ -18,12 +18,12 @@ Portuguese, the maintainer's language. Issues, pull requests, commit messages an
    exactly the original bytes with the project's compiler. Non-matching attempts are welcome in pull
    requests, but they are labelled as such and don't move the progress numbers.
 4. **Write down how you know.** A finding (a format, an address, a compiler behaviour) goes into
-   [`docs/DESCOBERTAS.md`](docs/DESCOBERTAS.md) as a new `P-NN` entry, in the same pull request, with
+   [`docs/FINDINGS.md`](docs/FINDINGS.md) as a new `P-NN` entry, in the same pull request, with
    how it was verified and how to reproduce it.
 5. **Licence.** Everything in this repository is released under the [MIT licence](LICENSE); by
    sending a pull request you agree your contribution is released under it too. The game itself
    stays © Bandai Namco, which is why rule 1 exists.
-6. **Claim before you start.** Work is split into packages listed in [`TRABALHO.md`](TRABALHO.md).
+6. **Claim before you start.** Work is split into packages listed in [`WORK_PACKAGES.md`](WORK_PACKAGES.md).
    Comment on a package's issue and wait to be assigned; the assignee is the lock. Small things (up to
    20 names outside claimed packages, documentation fixes) need no claim.
 
@@ -42,8 +42,8 @@ Then build `base/` (read-only on your files; refuses anything with the wrong has
 or translated ISOs):
 
 ```
-python3 ferramentas/base_prepara.py --iso <game.iso> --eboot-dump <dump> --aplicar
-python3 ferramentas/base_prepara.py --iso <game.iso> --eboot-dump <dump>   # re-check later
+python3 tools/prepare_base.py --iso <game.iso> --eboot-dump <dump> --aplicar
+python3 tools/prepare_base.py --iso <game.iso> --eboot-dump <dump>   # re-check later
 ```
 
 On Windows, use `py -X utf8` instead of `python3`.
@@ -63,7 +63,7 @@ create the project and apply the shared labels (`G` = your `support/analyzeHeadl
 ```
 G ghidra RM3 -import base/EBOOT.elf
 G ghidra RM3 -process EBOOT.elf -noanalysis -scriptPath ghidra/scripts \
-    -postScript Rm3AplicaRotulos.java simbolos/eboot.csv -postScript Rm3Relatorio.java
+    -postScript Rm3ApplyLabels.java symbols/eboot.csv -postScript Rm3Report.java
 ```
 
 The report should show about 18,255 functions in total (import stubs included; the README's
@@ -89,12 +89,12 @@ Compilers and objdiff go in `~/rm3-toolchain/` (the scripts expect this path):
 | `objdiff-cli-linux-x86_64` | [encounter/objdiff v3.8.3](https://github.com/encounter/objdiff/releases/tag/v3.8.3) | `e823ae932a56c68dcd86b68d12f2268c953e0c027402162c8a6dfa6a00d65008` |
 
 Extract each `psp-gcc-<v>` into `~/rm3-toolchain/psp-gcc-<v>/`, and install objdiff as
-`~/rm3-toolchain/bin/objdiff-cli`. `experimentos/compilador/compiladores.sh` sets up the rest.
+`~/rm3-toolchain/bin/objdiff-cli`. `experiments/compiler/compilers.sh` sets up the rest.
 
-Known traps (details in `docs/DESCOBERTAS.md`, P-101):
+Known traps (details in `docs/FINDINGS.md`, P-101):
 
 - The `as` inside the decomp.me 1.7.1 package is an **empty file**. Use the 1.3.1 assembler
-  (binutils 2.14 + Allegrex/VFPU), as `compiladores.sh` does.
+  (binutils 2.14 + Allegrex/VFPU), as `compilers.sh` does.
 - The Sony compilers are **32-bit**: they need `libc6-i386`, and they fail on Windows drives mounted
   in WSL (`/mnt/c`, `/mnt/d`: "Value too large for defined data type"). The scripts copy sources to
   the Linux disk before compiling; do the same in your own experiments.
@@ -102,7 +102,7 @@ Known traps (details in `docs/DESCOBERTAS.md`, P-101):
 Check the setup by reproducing the first match:
 
 ```
-bash experimentos/compilador/testa_compiladores.sh experimentos/compilador/ltc src/misc/zeromem.c \
+bash experiments/compiler/test_compilers.sh experiments/compiler/ltc src/misc/zeromem.c \
     zeromem 0x08AB85C4 112
 ```
 
@@ -110,7 +110,7 @@ bash experimentos/compilador/testa_compiladores.sh experimentos/compilador/ltc s
 
 ## What you can work on now
 
-We are in **phase 1** (mapping the binary). **All available work is in [`TRABALHO.md`](TRABALHO.md)**,
+We are in **phase 1** (mapping the binary). **All available work is in [`WORK_PACKAGES.md`](WORK_PACKAGES.md)**,
 split into packages with an ID, a scope and a definition of done; this page doesn't repeat the list.
 Good places to start:
 
@@ -118,8 +118,8 @@ Good places to start:
   path), understand what its functions do, and name them following [`CONVENTIONS.md`](CONVENTIONS.md).
   Names with evidence (a string, a call from a named function, the PPSSPP debugger) are the most useful.
 - **Free names from dictionaries and libraries** (T-06 to T-10): a prebuilt library or a public source
-  that matches byte-for-byte gives names for free; `experimentos/compilador/casa_biblioteca.sh` and
-  `casa_libs_sony.sh` are the models.
+  that matches byte-for-byte gives names for free; `experiments/compiler/match_library.sh` and
+  `match_sony_libs.sh` are the models.
 - **Tooling and CI** (T-40, T-42, T-43): small, well defined, and they make everyone's work smoother.
 - **Compiler research** (T-01 flags of the game's C++, T-02 `ext`/`ins`): the critical path. One owner
   each; read the package issue first.
@@ -132,7 +132,7 @@ phase 2, the work becomes decompiling whole compilation units, claimed the same 
 
 Comment on the package's issue; the maintainer assigns you and sets `status: claimed`. A claim lasts 14
 days, renewable with a progress comment; at most 2 packages per person. The full rules are in
-[`TRABALHO.md`](TRABALHO.md#how-to-take-a-package). For work that isn't listed, open a **Propose work**
+[`WORK_PACKAGES.md`](WORK_PACKAGES.md#how-to-take-a-package). For work that isn't listed, open a **Propose work**
 issue.
 
 ### Where to talk
@@ -145,27 +145,27 @@ issue.
 
 ## Sharing names from Ghidra
 
-The Ghidra project is local, so names travel through `simbolos/nomes_manuais.csv`:
+The Ghidra project is local, so names travel through `symbols/manual_names.csv`:
 
 1. Rename functions in Ghidra (they become *user-defined* names). C++ methods can be written
    `Class::method`.
-2. Export them: Script Manager → `RM3` → **`Rm3ExportaNomes`**, or headless
-   `-postScript Rm3ExportaNomes.java my_names.csv`.
+2. Export them: Script Manager → `RM3` → **`Rm3ExportNames`**, or headless
+   `-postScript Rm3ExportNames.java my_names.csv`.
 3. Merge them:
    ```
-   python3 ferramentas/nomes_manuais.py --importar my_names.csv
+   python3 tools/manual_names.py --importar my_names.csv
    ```
    A different name already at the same address is a **conflict**: the existing name stays and the
    conflict is listed. Discuss it in the pull request.
 4. Regenerate labels and progress, and commit the changed files:
    ```
-   python3 ferramentas/rotulos_eboot.py
-   python3 ferramentas/progresso.py --registrar
+   python3 tools/eboot_labels.py
+   python3 tools/progress.py --registrar
    ```
-5. Others get your names with `git pull` and the `Rm3AplicaRotulos` command from the setup.
+5. Others get your names with `git pull` and the `Rm3ApplyLabels` command from the setup.
 
 Until packages T-40 and T-41 are done, every naming pull request regenerates the same generated files
-(`simbolos/eboot.csv`, the README progress section, badges, `progresso/`), so two open pull requests
+(`symbols/eboot.csv`, the README progress section, badges, `progress/`), so two open pull requests
 will conflict there. Don't resolve those conflicts by hand: merge `main` into your branch and run the two
 commands of step 4 again.
 
@@ -182,25 +182,25 @@ areas) are in [`CONVENTIONS.md`](CONVENTIONS.md).
    template.
 3. Before pushing, run:
    ```
-   python3 ferramentas/nomes_manuais.py --verificar
-   python3 ferramentas/progresso.py --verificar
+   python3 tools/manual_names.py --verificar
+   python3 tools/progress.py --verificar
    ```
    CI runs the same checks and fails if the progress section or the names file is out of date.
-4. If your change moves a number (names, matches), run `ferramentas/progresso.py --registrar` and
+4. If your change moves a number (names, matches), run `tools/progress.py --registrar` and
    commit the result, so the history shows it (until T-41 makes this automatic).
-5. New tools go in `ferramentas/` (Python 3, standard library only; anything that writes files is a
+5. New tools go in `tools/` (Python 3, standard library only; anything that writes files is a
    dry run unless given an explicit flag). New Ghidra scripts go in `ghidra/scripts/`.
-6. Findings go in `docs/DESCOBERTAS.md` as a **`P-NOVO`** entry (format in
-   [`CONVENTIONS.md`](CONVENTIONS.md#findings-docsdescobertasmd)); the number is given after merging.
+6. Findings go in `docs/FINDINGS.md` as a **`P-NOVO`** entry (format in
+   [`CONVENTIONS.md`](CONVENTIONS.md#findings-docsfindingsmd)); the number is given after merging.
 
 ## How progress is measured
 
-`ferramentas/progresso.py` reads only versioned files: the Ghidra function list
-(`simbolos/funcoes_ghidra.csv`), the labels (`simbolos/eboot.csv`), the library match results
-(`experimentos/compilador/resultados/`), the list of decompiled game functions
-(`progresso/decompiladas.csv`, from phase 2 on), and the checkboxes in `PLANO_DE_ACAO.md`. It writes
-the README section, the badges, `progresso/progresso.json`, and (with `--registrar`) a dated line in
-`progresso/historico.csv`. Nothing about the game itself is needed, which is why CI can run it.
+`tools/progress.py` reads only versioned files: the Ghidra function list
+(`symbols/ghidra_functions.csv`), the labels (`symbols/eboot.csv`), the library match results
+(`experiments/compiler/results/`), the list of decompiled game functions
+(`progress/decompiled.csv`, from phase 2 on), and the checkboxes in `ACTION_PLAN.md`. It writes
+the README section, the badges, `progress/progress.json`, and (with `--registrar`) a dated line in
+`progress/history.csv`. Nothing about the game itself is needed, which is why CI can run it.
 
 When you change the Ghidra function list (new functions, fixed boundaries), re-export it:
-`-postScript Rm3ExportaFuncoes.java simbolos/funcoes_ghidra.csv`.
+`-postScript Rm3ExportFunctions.java symbols/ghidra_functions.csv`.

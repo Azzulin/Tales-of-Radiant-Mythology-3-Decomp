@@ -4,10 +4,10 @@ One way of naming and writing things, so that work from different people fits to
 renaming passes. When a rule here and a habit of yours disagree, follow the rule; if the rule is
 wrong, propose a change to this file in a pull request.
 
-## Function names (`simbolos/nomes_manuais.csv`)
+## Function names (`symbols/manual_names.csv`)
 
 The file holds one `vaddr,name` line per function, sorted by address. Names must match
-`[A-Za-z_][A-Za-z0-9_:~<>,]*`; `ferramentas/nomes_manuais.py --verificar` checks this, and also
+`[A-Za-z_][A-Za-z0-9_:~<>,]*`; `tools/manual_names.py --verificar` checks this, and also
 rejects one name used at two addresses.
 
 **Which name wins.** A verified name (Sony import, libc SHA-1, byte-identical library match) always
@@ -30,7 +30,7 @@ prebuilt library (`_ZNSs6resizeEj`, `__sfvwrite`, `twofish_keysize`). Don't dema
 When the class becomes known later, rename `Area_VerbObject` to `Class::method` in a pull request that
 gives the evidence.
 
-**Areas** (the same as the `area:` labels and the T-20 to T-31 packages in [`TRABALHO.md`](TRABALHO.md)):
+**Areas** (the same as the `area:` labels and the T-20 to T-31 packages in [`WORK_PACKAGES.md`](WORK_PACKAGES.md)):
 
 | Area prefix | Covers |
 |---|---|
@@ -67,7 +67,7 @@ first decompiled files already follow them.
 - **Non-matching code:** it stays inside `#ifdef NON_MATCHING` with the original assembly as the
   default, and the pull request carries the `non-matching` label.
 
-## Findings (`docs/DESCOBERTAS.md`)
+## Findings (`docs/FINDINGS.md`)
 
 A new entry in a pull request is titled **`P-NOVO`**, never with a number: the number is given after
 merging, so two open pull requests never fight over the same one. Format:
@@ -85,6 +85,18 @@ What was found (addresses, sizes, behaviour).
 Status marks: ✅ verified · ⚠️ not verified · 🔬 being tested. Correcting an old entry is a new entry
 (or a "Correção ao P-NN" note), never an edit that erases what was there. Entries may be in English or
 Portuguese.
+
+## File and folder names
+
+- **English**, always (decision D11). Internal documents may be written in Portuguese, but their file
+  names are English.
+- Scripts and data: `snake_case` (`tools/manual_names.py`, `symbols/ghidra_functions.csv`). Top-level
+  documents: `UPPER_CASE.md` (`WORK_PACKAGES.md`). Ghidra scripts: `Rm3` + `PascalCase` verb
+  (`Rm3ExportNames.java`), and the Java class has the same name as the file.
+- New tools go in `tools/`, Ghidra scripts in `ghidra/scripts/`, compiler experiments in
+  `experiments/compiler/`.
+- Command-line options (`--aplicar`, `--verificar`...), CSV columns and tool output are still in
+  Portuguese. Keep them as they are: renaming them is a package of its own, not a side change.
 
 ## Branches, commits and pull requests
 

@@ -100,7 +100,7 @@ ganha escritor.
       normalizado). Decide se os 6,9 MB de batalha são 6,9 MB de trabalho ou bem menos.
 - [~] 1.4 **Identificar o compilador e as flags:** **compilador identificado** (psp-gcc 1.7.1 da Sony,
       GCC 3.3.3, `-O3 -G0` no C de terceiros; P-101) e **flags do C++ do jogo medidas: `-O2 -G0
-      -fno-exceptions -fno-rtti`** (T-01, 11 funções do jogo idênticas; `docs/FINDINGS.md`). Falta: o
+      -fno-exceptions -fno-rtti`** (T-01, 11 funções do jogo idênticas; P-102). Falta: o
       `ext`/`ins` (1,6%, T-02).
       Detalhe original: padrões de código (prólogo, *delay slot*,
       `branch-likely`, CIE do `.eh_frame`) contra psp-gcc 3.3.3 / 4.0.x; compilar candidatos da libc

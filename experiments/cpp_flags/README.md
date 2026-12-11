@@ -1,7 +1,7 @@
 # Experimento: as flags do C++ do jogo (T-01)
 
 Roda no WSL, a partir de `rm3-decomp/`, com o mesmo ambiente de `experiments/compiler/` (`~/rm3-toolchain/`,
-`~/rm3-venv/`, `libc6-i386`). Resultado registrado em `docs/FINDINGS.md` (entrada das flags do C++).
+`~/rm3-venv/`, `libc6-i386`). Resultado registrado no **P-102** (`docs/FINDINGS.md`).
 
 **Resultado:** o código C++ do próprio jogo foi compilado com **`-O2 -G0 -fno-exceptions -fno-rtti`**
 (psp-gcc da Sony, GCC 3.3.3). As 11 funções de `src/` saem idênticas ao EBOOT em `-O2`, e só em `-O2`.

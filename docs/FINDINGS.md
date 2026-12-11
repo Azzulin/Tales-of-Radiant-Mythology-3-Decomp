@@ -162,7 +162,7 @@ casado bate com o NID. São três métodos independentes concordando, sem nenhum
 tem fonte conhecido. As flags dele (pode não ser `-O3`) saem da primeira função do jogo decompilada à
 mão e casada (próximo passo da Fase 1.4).
 
-## P-NOVO — Flags do C++ do jogo: `-O2 -G0 -fno-exceptions -fno-rtti`; as 11 primeiras funções do jogo idênticas  ✅ 11/12/2026
+## P-102 — Flags do C++ do jogo: `-O2 -G0 -fno-exceptions -fno-rtti`; as 11 primeiras funções do jogo idênticas  ✅ 11/12/2026
 
 Pacote T-01. Experimento em `experiments/cpp_flags/` (leia-me lá). Fecha a pergunta que o P-101 deixou
 aberta: as bibliotecas de terceiros usam `-O3`, mas **o código do próprio jogo usa `-O2`**.

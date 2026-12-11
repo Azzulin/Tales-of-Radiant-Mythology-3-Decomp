@@ -79,7 +79,7 @@ is out of date. History is kept in [`progress/history.csv`](progress/history.csv
 | Main executable | `EBOOT.BIN`: fixed-address ELF at `0x08804000`, no relocations, 3.26 MB of code, about 17,900 functions (exact count: *Progress* above) |
 | Battle modules | 153 relocatable PRX (`battle_prx/*.prx`), 6.9 MB of code, ~30,000 functions; not imported yet |
 | Language | C++ (game code compiled without exceptions) plus C libraries |
-| Compiler | **Sony psp-gcc, GCC 3.3.3 (Allegrex), package 1.7.1**, flags **`-O3 -G0`** for third-party C. The game declares SDK 6.03 and compiler `0x00030306` (3.3.6); the original compiler also emits Allegrex `ext`/`ins`, which 3.3.3 does not (affects 1.6% of game functions). Flags for the game's own C++: **`-O2 -G0 -fno-exceptions -fno-rtti`** (11 game functions match, `experiments/cpp_flags/`) |
+| Compiler | **Sony psp-gcc, GCC 3.3.3 (Allegrex), package 1.7.1**, flags **`-O3 -G0`** for third-party C. The game declares SDK 6.03 and compiler `0x00030306` (3.3.6); the original compiler also emits Allegrex `ext`/`ins`, which 3.3.3 does not (affects 1.6% of game functions). Flags for the game's own C++: **`-O2 -G0 -fno-exceptions -fno-rtti`** (11 game functions match, P-102, `experiments/cpp_flags/`) |
 | Text engine | `src/sys/gui/FontCache.cpp` on top of Sony's `sceLibFont` (8 imports named) |
 
 Details, with how each fact was verified: [`SURVEY.md`](SURVEY.md) (survey) and

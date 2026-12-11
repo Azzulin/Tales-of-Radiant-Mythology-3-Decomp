@@ -1,0 +1,283 @@
+inicio,fim,bytes,funcoes,regiao,fim_por,atomos,rodata_min,rodata_max,arquivos
+0x08804040,0x088054A4,5220,42,game,_GLOBAL__D_,42,0x08B297F8,0x08B29980,
+0x088054A4,0x0881097C,46296,211,game,_GLOBAL__D_,193,0x08B29ABC,0x08B2ACC8,
+0x0881097C,0x089513DC,1313376,8370,game,_GLOBAL__I_,2131,0x08B2AF30,0x08B53068,
+0x089513DC,0x08952AB8,5852,24,game,_GLOBAL__I_,24,0x08B53228,0x08B53228,
+0x08952AB8,0x08956040,13704,107,game,_GLOBAL__D_,101,0x08B53300,0x08B53AB0,
+0x08956040,0x08957F9C,8028,50,game,_GLOBAL__D_,50,0x08B56520,0x08B56554,
+0x08957F9C,0x08960C48,36012,185,game,_GLOBAL__I_,175,0x08B5656C,0x08C5A5A8,src/tow/crypt/nsv_cipher_twofish.cpp
+0x08960C48,0x08983688,141888,797,game,_GLOBAL__D_,706,0x08C5A5C8,0x08C5CD18,
+0x08983688,0x08993AB0,66600,417,game,_GLOBAL__I_,413,0x08C5E560,0x08C601A8,
+0x08993AB0,0x08995A8C,8156,89,game,_GLOBAL__D_,89,0x08C607F0,0x08C60B28,
+0x08995A8C,0x089AFCB8,107052,974,game,_GLOBAL__I_,970,0x08C9F054,0x08CE3C28,
+0x089AFCB8,0x089B1F60,8872,39,game,_GLOBAL__I_,39,0x08CE3ED4,0x08CE3ED4,
+0x089B1F60,0x089B2620,1728,12,game,_GLOBAL__I_,12,,,
+0x089B2620,0x089B47EC,8652,43,game,_GLOBAL__I_,43,0x08CE42D0,0x08CE42D0,
+0x089B47EC,0x089D2704,122648,423,game,_GLOBAL__I_,394,0x08CE43B0,0x08CE67B4,
+0x089D2704,0x089E8B30,91180,333,game,_GLOBAL__I_,300,0x08CE6A7C,0x08CE87B0,
+0x089E8B30,0x089EE940,24080,105,game,_GLOBAL__I_,102,0x08CE8890,0x08CE95B4,
+0x089EE940,0x089F074C,7692,16,game,_GLOBAL__I_,16,,,
+0x089F074C,0x089F3DAC,13920,60,game,_GLOBAL__I_,34,0x08CE9930,0x08CE9F00,
+0x089F3DAC,0x089FE7A4,43512,195,game,_GLOBAL__I_,191,0x08CEA66C,0x08CEBF80,
+0x089FE7A4,0x08A01814,12400,43,game,_GLOBAL__I_,42,0x08CEC218,0x08CEDAA8,src/tow/status/monsterbook/cStMBModel.cpp
+0x08A01814,0x08A17FC8,92084,355,game,_GLOBAL__I_,354,0x08CEDC40,0x08CF00A0,
+0x08A17FC8,0x08A25668,54944,145,game,_GLOBAL__I_,139,0x08CF0248,0x08CF11D0,
+0x08A25668,0x08A27000,6552,21,game,_GLOBAL__I_,21,,,
+0x08A27000,0x08A2E6A8,30376,118,game,_GLOBAL__I_,105,0x08CF1450,0x08CF3784,
+0x08A2E6A8,0x08A35610,28520,110,game,_GLOBAL__I_,110,0x08CF39D0,0x08CF4908,
+0x08A35610,0x08A56850,135744,620,game,_GLOBAL__I_,368,0x08CFDFC0,0x08D04EF4,
+0x08A56850,0x08A56F70,1824,6,game,_GLOBAL__I_,6,,,
+0x08A56F70,0x08A57420,1200,5,game,_GLOBAL__I_,5,,,
+0x08A57420,0x08A594B8,8344,49,game,_GLOBAL__I_,49,0x08D050B0,0x08D050B0,
+0x08A594B8,0x08A5A634,4476,16,game,_GLOBAL__I_,9,0x08D050FC,0x08D05118,
+0x08A5A634,0x08A5C60C,8152,29,game,_GLOBAL__I_,29,0x08D051EC,0x08D051EC,
+0x08A5C60C,0x08A5CCB8,1708,6,game,_GLOBAL__I_,6,,,
+0x08A5CCB8,0x08A5D1CC,1300,4,game,_GLOBAL__I_,4,0x08D05214,0x08D05214,
+0x08A5D1CC,0x08A97D30,240484,1037,game,_GLOBAL__D_,954,0x08D05230,0x08D336E8,src/sys/etc/sh2.cpp
+0x08A97D30,0x08A98B30,3584,39,game,_GLOBAL__D_,39,0x08D337C8,0x08D33868,
+0x08A98B30,0x08AAF12C,91644,699,game,_GLOBAL__D_,634,0x08D33880,0x08D38424,src/sys/file/sceio.cpp;src/sys/file/umdio.cpp;src/sys/gui/FontCache.cpp;src/sys/file/fcmd.cpp
+0x08AAF12C,0x08AB6580,29780,164,game+libtomcrypt,rotulo,142,0x08D38454,0x08D39B60,src/ciphers/twofish/twofish.c;src/hashes/sha1.c;src/math/tfm_desc.c;src/misc/crypt/crypt_find_cipher.c
+0x08AB6580,0x08AB66C4,324,1,libtomcrypt,rotulo,1,0x08D39B84,0x08D39B94,src/misc/crypt/crypt_find_hash.c
+0x08AB66C4,0x08AB6808,324,1,libtomcrypt,rotulo,1,0x08D39BB8,0x08D39BC8,src/misc/crypt/crypt_find_prng.c
+0x08AB6808,0x08AB69B8,432,1,libtomcrypt,rotulo,1,0x08D39BEC,0x08D39BFC,src/misc/crypt/crypt_register_cipher.c
+0x08AB69B8,0x08AB6C38,640,1,libtomcrypt,rotulo,1,0x08D39C24,0x08D39C34,src/misc/crypt/crypt_register_hash.c
+0x08AB6C38,0x08AB6D78,320,1,libtomcrypt,rotulo,1,0x08D39C5C,0x08D39C6C,src/misc/crypt/crypt_unregister_cipher.c
+0x08AB6D78,0x08AB6E78,256,1,libtomcrypt,rotulo,1,0x08D39C98,0x08D39CA8,src/misc/crypt/crypt_unregister_hash.c
+0x08AB6E78,0x08AB6F78,256,1,libtomcrypt,rotulo,1,0x08D39CD0,0x08D39CE0,src/misc/crypt/crypt_unregister_prng.c
+0x08AB6F78,0x08AB7160,488,1,libtomcrypt,objeto,1,0x08D39D08,0x08D39D3C,src/modes/cbc/cbc_decrypt.c
+0x08AB7160,0x08AB71F0,144,1,libtomcrypt,rotulo,1,0x08D39D48,0x08D39D64,src/modes/cbc/cbc_done.c
+0x08AB71F0,0x08AB7548,856,1,libtomcrypt,rotulo,1,0x08D39D70,0x08D39DA4,src/modes/cbc/cbc_encrypt.c
+0x08AB7548,0x08AB7728,480,1,libtomcrypt,rotulo,1,0x08D39DB0,0x08D39DE4,src/modes/cbc/cbc_start.c
+0x08AB7728,0x08AB79E4,700,1,libtomcrypt,objeto,1,0x08D39DF0,0x08D39E34,src/pk/rsa/rsa_exptmod.c
+0x08AB79E4,0x08AB7A54,112,1,libtomcrypt,rotulo,1,0x08D39E40,0x08D39E58,src/pk/rsa/rsa_free.c
+0x08AB7A54,0x08AB82FC,2216,3,libtomcrypt,rotulo,3,0x08D39E6C,0x08D39F10,src/pk/rsa/rsa_import.c;src/pk/rsa/rsa_verify_hash.c
+0x08AB82FC,0x08AB8588,652,4,libtomcrypt,objeto,3,0x08D39F50,0x08D39F70,src/prngs/sprng.c;src_math_multi.c
+0x08AB8588,0x08AB85C4,60,1,libtomcrypt,objeto,1,,,src_misc_crypt_crypt_cipher_is_valid.c
+0x08AB85C4,0x08AB8634,112,1,libtomcrypt,rotulo,1,0x08D39F80,0x08D39F94,src/misc/zeromem.c
+0x08AB8634,0x08AB8D30,1788,1,libtomcrypt,rotulo,1,0x08D39FA8,0x08D39FF8,src/pk/asn1/der/sequence/der_decode_sequence_ex.c
+0x08AB8D30,0x08AB8E70,320,1,libtomcrypt,objeto,1,0x08D3A038,0x08D3A044,src/pk/asn1/der/sequence/der_decode_sequence_multi.c
+0x08AB8E70,0x08AB9090,544,1,libtomcrypt,rotulo,1,0x08D3A07C,0x08D3A0CC,src/pk/asn1/der/sequence/der_length_sequence.c
+0x08AB9090,0x08AB9204,372,1,libtomcrypt,rotulo,1,0x08D3A10C,0x08D3A154,src/pk/asn1/der/short_integer/der_decode_short_integer.c
+0x08AB9204,0x08AB9298,148,1,libtomcrypt,objeto,1,0x08D3A160,0x08D3A170,src/pk/asn1/der/short_integer/der_length_short_integer.c
+0x08AB9298,0x08AB9F74,3292,1,libtomcrypt,objeto,1,0x08D3A1AC,0x08D3A4FC,src/pk/asn1/der/utctime/der_decode_utctime.c
+0x08AB9F74,0x08ABA010,156,1,libtomcrypt,rotulo,1,0x08D3A524,0x08D3A564,src/pk/asn1/der/utctime/der_length_utctime.c
+0x08ABA010,0x08ABA3D4,964,1,libtomcrypt,rotulo,1,0x08D3A574,0x08D3A5C0,src/pk/asn1/der/utf8/der_decode_utf8_string.c
+0x08ABA3D4,0x08ABAA58,1668,3,libtomcrypt,rotulo,3,0x08D3A5CC,0x08D3A644,src/pk/asn1/der/utf8/der_length_utf8_string.c;src/prngs/rng_get_bytes.c
+0x08ABAA58,0x08ABADCC,884,1,libtomcrypt,rotulo,1,0x08D3A660,0x08D3A6A8,src/pk/asn1/der/bit/der_decode_bit_string.c
+0x08ABADCC,0x08ABAE7C,176,1,libtomcrypt,objeto,1,0x08D3A6B4,0x08D3A6E0,src/pk/asn1/der/bit/der_length_bit_string.c
+0x08ABAE7C,0x08ABAF4C,208,1,libtomcrypt,objeto,1,0x08D3A6F0,0x08D3A72C,src/pk/asn1/der/boolean/der_decode_boolean.c
+0x08ABAF4C,0x08ABAFA0,84,1,libtomcrypt,rotulo,1,0x08D3A738,0x08D3A768,src/pk/asn1/der/boolean/der_length_boolean.c
+0x08ABAFA0,0x08ABB3CC,1068,1,libtomcrypt,rotulo,1,0x08D3A778,0x08D3A7D0,src/pk/asn1/der/choice/der_decode_choice.c
+0x08ABB3CC,0x08ABB6EC,800,1,libtomcrypt,rotulo,1,0x08D3A810,0x08D3A858,src/pk/asn1/der/ia5/der_decode_ia5_string.c
+0x08ABB6EC,0x08ABBB58,1132,3,libtomcrypt,rotulo,3,0x08D3AB94,0x08D3AC1C,src/pk/asn1/der/ia5/der_length_ia5_string.c;src/pk/asn1/der/integer/der_decode_integer.c
+0x08ABBB58,0x08ABBCBC,356,1,libtomcrypt,rotulo,1,0x08D3AC28,0x08D3AC68,src/pk/asn1/der/integer/der_length_integer.c
+0x08ABBCBC,0x08ABC018,860,1,libtomcrypt,rotulo,1,0x08D3AC74,0x08D3ACD8,src/pk/asn1/der/object_identifier/der_decode_object_identifier.c
+0x08ABC018,0x08ABC298,640,1,libtomcrypt,rotulo,1,0x08D3ACE4,0x08D3AD38,src/pk/asn1/der/object_identifier/der_length_object_identifier.c
+0x08ABC298,0x08ABC548,688,1,libtomcrypt,rotulo,1,0x08D3AD48,0x08D3AD94,src/pk/asn1/der/octet/der_decode_octet_string.c
+0x08ABC548,0x08ABC5E4,156,1,libtomcrypt,rotulo,1,0x08D3ADA0,0x08D3ADB0,src/pk/asn1/der/octet/der_length_octet_string.c
+0x08ABC5E4,0x08ABC904,800,1,libtomcrypt,rotulo,1,0x08D3ADE0,0x08D3AE3C,src/pk/asn1/der/printable_string/der_decode_printable_string.c
+0x08ABC904,0x08ACD010,67340,292,libtomcrypt+libstdc++,rotulo,292,0x08D3B098,0x08D3B9F8,src/pk/asn1/der/printable_string/der_length_printable_string.c;libstdc++ functexcept.o
+0x08ACD010,0x08ACDAA0,2704,18,libstdc++,objeto,1,0x08D3BE00,0x08D3BE28,libstdc++ ios.o
+0x08ACDAA0,0x08AE23D8,84280,343,libstdc++,_GLOBAL__I_,74,0x08D3BF1C,0x08D3C0B0,libstdc++ istream-inst.o;libstdc++ locale.o;libstdc++ locale-inst.o
+0x08AE23D8,0x08AE43E8,8208,12,libstdc++,objeto,9,0x08D3CB04,0x08D3CB04,libstdc++ localename.o
+0x08AE43E8,0x08AEB844,29788,231,libstdc++,objeto,47,0x08D3CBD4,0x08D3CD7C,libstdc++ ostream-inst.o;libstdc++ stl-inst.o;libstdc++ streambuf-inst.o;libstdc++ string-inst.o
+0x08AEB844,0x08AEB894,80,2,libstdc++,objeto,1,,,libstdc++ collate_members.o
+0x08AEB894,0x08AEC5EC,3416,28,libstdc+++libsupc++,objeto,23,0x08D3CDB0,0x08D3CEE0,libstdc++ messages_members.o;libstdc++ numeric_members.o;libstdc++ time_members.o;libstdc++ c++locale.o;libsupc++ eh_throw.o
+0x08AEC5EC,0x08AEC76C,384,3,libsupc++,objeto,1,,,libsupc++ eh_catch.o
+0x08AEC76C,0x08AED480,3348,22,libsupc++,objeto,12,0x08D3CF64,0x08D3CF64,libsupc++ eh_terminate.o;libsupc++ eh_globals.o;libsupc++ eh_personality.o
+0x08AED480,0x08AED5E0,352,2,libsupc++,objeto,1,,,libsupc++ eh_alloc.o
+0x08AED5E0,0x08AEE770,4496,22,libsupc+++libstdc++,_GLOBAL__I_,12,0x08D3CF98,0x08D3D0E8,libsupc++ pure.o;libsupc++ tinfo.o;libstdc++ codecvt.o
+0x08AEE770,0x08AEED04,1428,13,libstdc++,_GLOBAL__I_,6,,,libstdc++ ctype.o
+0x08AEED04,0x08AEF640,2364,12,libstdc++,_GLOBAL__D_,12,,,libstdc++ ext-inst.o
+0x08AEF640,0x08AF3524,16100,97,libstdc++,_GLOBAL__D_,31,0x08D3D5E0,0x08D3D5E0,libstdc++ fstream-inst.o;libstdc++ strstream.o;libstdc++ io-inst.o
+0x08AF3524,0x08AF40BC,2968,24,libstdc+++libm,objeto,9,0x08D3D75C,0x08D3D860,libstdc++ basic_file.o;libm wf_atan2.o
+0x08AF40BC,0x08AF6928,10348,17,libm+libgcc,objeto,17,0x08D3D868,0x08D3DE84,libm wf_pow.o;libm kf_rem_pio2.o;libgcc _floatdisf.o
+0x08AF6928,0x08AF6EFC,1492,1,libgcc,objeto,1,,,libgcc _divdi3.o
+0x08AF6EFC,0x08AF7470,1396,1,libgcc,objeto,1,,,libgcc _udivdi3.o
+0x08AF7470,0x08AF7A1C,1452,1,libgcc,objeto,1,,,libgcc _umoddi3.o
+0x08AF7A1C,0x08AF7A68,76,1,libgcc,objeto,1,,,libgcc _sf_to_df.o
+0x08AF7A68,0x08AF7E8C,1060,3,libgcc,objeto,1,,,libgcc _addsub_df.o
+0x08AF7E8C,0x08AF8500,1652,6,libgcc,objeto,6,,,libgcc _mul_df.o;libgcc _si_to_df.o
+0x08AF8500,0x08AF8544,68,1,libgcc,objeto,1,,,libgcc _negate_df.o
+0x08AF8544,0x08AF8578,52,1,libgcc,objeto,1,,,libgcc _make_df.o
+0x08AF8578,0x08AFD100,19336,87,libgcc+libc,objeto,47,0x08D3DFB8,0x08D3E3E0,libgcc _df_to_sf.o;libgcc _make_sf.o;libgcc _fpcmp_parts_df.o;libgcc unwind-dw2.o;libgcc unwind-dw2-fde.o;libc _Exit.o
+0x08AFD100,0x08AFD280,384,4,libc,objeto,4,,,libc __exp10.o;libc a64l.o
+0x08AFD280,0x08AFD298,24,1,libc,objeto,1,,,libc abort.o
+0x08AFD298,0x08AFD2A4,12,1,libc,objeto,1,,,libc abs.o
+0x08AFD2A4,0x08AFD344,160,1,libc,objeto,1,,,libc argz_add.o
+0x08AFD344,0x08AFD3D8,148,1,libc,objeto,1,,,libc argz_add_sep.o
+0x08AFD3D8,0x08AFD45C,132,1,libc,objeto,1,,,libc argz_append.o
+0x08AFD45C,0x08AFD48C,48,1,libc,objeto,1,,,libc argz_count.o
+0x08AFD48C,0x08AFD570,228,1,libc,objeto,1,,,libc argz_create.o
+0x08AFD570,0x08AFD698,296,1,libc,objeto,1,,,libc argz_create_sep.o
+0x08AFD698,0x08AFD760,200,1,libc,objeto,1,,,libc argz_delete.o
+0x08AFD760,0x08AFD7E4,132,1,libc,objeto,1,,,libc argz_extract.o
+0x08AFD7E4,0x08AFD8FC,280,1,libc,objeto,1,,,libc argz_insert.o
+0x08AFD8FC,0x08AFD938,60,1,libc,objeto,1,,,libc argz_next.o
+0x08AFD938,0x08AFDB24,492,1,libc,objeto,1,,,libc argz_replace.o
+0x08AFDB24,0x08AFDB58,52,1,libc,objeto,1,,,libc argz_stringify.o
+0x08AFDB58,0x08AFDB8C,52,1,libc,objeto,1,,,libc asctime.o
+0x08AFDB8C,0x08AFDC0C,128,1,libc,objeto,1,0x08D3E420,0x08D3E45C,libc asctime_r.o
+0x08AFDC0C,0x08AFDCF8,236,2,libc,objeto,1,,,libc asprintf.o
+0x08AFDCF8,0x08AFDD40,72,1,libc,objeto,1,0x08D3E47C,0x08D3E47C,libc assert.o
+0x08AFDD40,0x08AFDE14,212,1,libc,objeto,1,,,libc atexit.o
+0x08AFDE14,0x08AFDF4C,312,10,libc,objeto,10,,,libc atof.o;libc atoi.o;libc bcopy.o
+0x08AFDF4C,0x08AFE01C,208,1,libc,objeto,1,,,libc bsearch.o
+0x08AFE01C,0x08AFE08C,112,1,libc,objeto,1,,,libc btowc.o
+0x08AFE08C,0x08AFE140,180,1,libc,objeto,1,,,libc buf_findstr.o
+0x08AFE140,0x08AFE168,40,1,libc,objeto,1,,,libc bzero.o
+0x08AFE168,0x08AFE324,444,6,libc,objeto,6,,,libc calloc.o;libc ctime.o
+0x08AFE324,0x08AFE37C,88,3,libc,objeto,3,,,libc ctime_r.o;libc difftime.o
+0x08AFE37C,0x08AFE3DC,96,1,libc,objeto,1,,,libc div.o
+0x08AFE3DC,0x08AFE84C,1136,5,libc,objeto,1,0x08D3E628,0x08D3E680,libc dprintf.o
+0x08AFE84C,0x08B00C94,9288,19,libc,objeto,11,0x08D3E6DC,0x08D3E778,libc drand48.o;libc ecvtbuf.o;libc efgcvt.o;libc envz_add.o
+0x08B00C94,0x08B00D6C,216,1,libc,objeto,1,,,libc envz_entry.o
+0x08B00D6C,0x08B00DF4,136,1,libc,objeto,1,,,libc envz_get.o
+0x08B00DF4,0x08B00F2C,312,1,libc,objeto,1,,,libc envz_merge.o
+0x08B00F2C,0x08B00FDC,176,1,libc,objeto,1,,,libc envz_remove.o
+0x08B00FDC,0x08B010BC,224,1,libc,objeto,1,,,libc envz_strip.o
+0x08B010BC,0x08B014B8,1020,5,libc,objeto,5,,,libc erand48.o;libc fclose.o
+0x08B014B8,0x08B01564,172,2,libc,objeto,1,,,libc fcloseall.o
+0x08B01564,0x08B01774,528,5,libc,objeto,5,,,libc fdopen.o;libc fflush.o
+0x08B01774,0x08B0179C,40,1,libc,objeto,1,,,libc ffs.o
+0x08B0179C,0x08B017E8,76,1,libc,objeto,1,,,libc fgetc.o
+0x08B017E8,0x08B01994,428,3,libc,objeto,3,,,libc fgetpos.o;libc fgets.o
+0x08B01994,0x08B019E0,76,1,libc,objeto,1,,,libc fileno.o
+0x08B019E0,0x08B01FC0,1504,13,libc,objeto,8,,,libc findfp.o;libc flags.o;libc fopen.o;libc fputc.o
+0x08B01FC0,0x08B0200C,76,1,libc,objeto,1,,,libc fputs.o
+0x08B0200C,0x08B02718,1804,5,libc,objeto,4,,,libc fread.o;libc freopen.o
+0x08B02718,0x08B03328,3088,14,libc,objeto,13,,,libc fscanf.o;libc fsetpos.o;libc ftell.o;libc fvwrite.o
+0x08B03328,0x08B03430,264,1,libc,objeto,1,,,libc fwalk.o
+0x08B03430,0x08B03550,288,3,libc,objeto,3,,,libc fwrite.o;libc getc_u.o
+0x08B03550,0x08B0380C,700,7,libc,objeto,7,,,libc getchar.o;libc getchar_u.o;libc getdelim.o;libc getenv.o
+0x08B0380C,0x08B03958,332,2,libc,objeto,1,,,libc getenv_r.o
+0x08B03958,0x08B03978,32,1,libc,objeto,1,,,libc getline.o
+0x08B03978,0x08B03C04,652,1,libc,objeto,1,0x08D3E814,0x08D3E83C,libc getopt.o
+0x08B03C04,0x08B03C2C,40,1,libc,objeto,1,,,libc getreent.o
+0x08B03C2C,0x08B03F4C,800,3,libc,objeto,3,,,libc gets.o;libc getsubopt.o
+0x08B03F4C,0x08B03F88,60,1,libc,objeto,1,,,libc getw.o
+0x08B03F88,0x08B03FBC,52,1,libc,objeto,1,,,libc gmtime.o
+0x08B03FBC,0x08B03FD8,28,1,libc,rotulo,1,,,libc gmtime_r.o
+0x08B03FD8,0x08B06DB4,11740,27,libc,objeto,5,0x08D3E858,0x08D3E858,libc hash.o;libc hash_bigkey.o;libc hash_buf.o
+0x08B06DB4,0x08B06EA0,236,1,libc,objeto,1,0x08D3E864,0x08D3E864,libc hash_func.o
+0x08B06EA0,0x08B06EC8,40,1,libc,objeto,1,,,libc hash_log2.o
+0x08B06EC8,0x08B086F8,6192,18,libc,objeto,4,0x08D3E884,0x08D3E884,libc hash_page.o;libc hcreate.o
+0x08B086F8,0x08B089D4,732,6,libc,objeto,4,,,libc hcreate_r.o;libc iprintf.o
+0x08B089D4,0x08B089EC,24,1,libc,objeto,1,,,libc isalnum.o
+0x08B089EC,0x08B08A04,24,1,libc,objeto,1,,,libc isalpha.o
+0x08B08A04,0x08B08A0C,8,1,libc,objeto,1,,,libc isascii.o
+0x08B08A0C,0x08B08A24,24,1,libc,objeto,1,,,libc isblank.o
+0x08B08A24,0x08B08A3C,24,1,libc,objeto,1,,,libc iscntrl.o
+0x08B08A3C,0x08B08A54,24,1,libc,objeto,1,,,libc isdigit.o
+0x08B08A54,0x08B08A6C,24,1,libc,objeto,1,,,libc islower.o
+0x08B08A6C,0x08B08A9C,48,2,libc,objeto,1,,,libc isprint.o
+0x08B08A9C,0x08B08AB4,24,1,libc,objeto,1,,,libc ispunct.o
+0x08B08AB4,0x08B08ACC,24,1,libc,objeto,1,,,libc isspace.o
+0x08B08ACC,0x08B08AE4,24,1,libc,objeto,1,,,libc isupper.o
+0x08B08AE4,0x08B08B34,80,1,libc,objeto,1,,,libc iswalnum.o
+0x08B08B34,0x08B08B5C,40,1,libc,objeto,1,,,libc iswalpha.o
+0x08B08B5C,0x08B08B90,52,1,libc,objeto,1,,,libc iswblank.o
+0x08B08B90,0x08B08BB8,40,1,libc,objeto,1,,,libc iswcntrl.o
+0x08B08BB8,0x08B08CB4,252,1,libc,objeto,1,0x08D3E8BC,0x08D3E8BC,libc iswctype.o
+0x08B08CB4,0x08B08CC0,12,1,libc,objeto,1,,,libc iswdigit.o
+0x08B08CC0,0x08B08D58,152,3,libc,objeto,3,,,libc iswgraph.o;libc iswprint.o
+0x08B08D58,0x08B08D80,40,1,libc,objeto,1,,,libc iswpunct.o
+0x08B08D80,0x08B08E0C,140,3,libc,objeto,3,,,libc iswspace.o;libc iswxdigit.o
+0x08B08E0C,0x08B08E24,24,1,libc,objeto,1,,,libc isxdigit.o
+0x08B08E24,0x08B08F60,316,7,libc,objeto,7,0x08D3E8F0,0x08D3E8F0,libc jrand48.o;libc l64a.o;libc lcltime_r.o
+0x08B08F60,0x08B0C03C,12508,47,libc,objeto,6,0x08D3E934,0x08D3E95C,libc lcong48.o;libc ldtoa.o;libc llabs.o
+0x08B0C03C,0x08B0C148,268,1,libc,objeto,1,,,libc lldiv.o
+0x08B0C148,0x08B0D02C,3812,17,libc,objeto,16,,,libc locale.o;libc lrand48.o;libc makebuf.o;libc mallinfor.o;libc malloptr.o
+0x08B0D02C,0x08B0D108,220,1,libc,objeto,1,0x08D3EB90,0x08D3EBC8,libc mallstatsr.o
+0x08B0D108,0x08B0D130,40,1,libc,objeto,1,,,libc mblen.o
+0x08B0D130,0x08B0D158,40,1,libc,objeto,1,,,libc mblen_r.o
+0x08B0D158,0x08B0D184,44,1,libc,objeto,1,,,libc mbrlen.o
+0x08B0D184,0x08B0D278,244,3,libc,objeto,3,,,libc mbrtowc.o;libc mbsinit.o
+0x08B0D278,0x08B0D42C,436,3,libc,objeto,3,,,libc mbsrtowcs.o;libc mbstowcs.o
+0x08B0D42C,0x08B0D4F4,200,1,libc,objeto,1,,,libc mbstowcs_r.o
+0x08B0D4F4,0x08B0D520,44,1,libc,objeto,1,,,libc mbtowc.o
+0x08B0D520,0x08B0D560,64,1,libc,objeto,1,,,libc mbtowc_r.o
+0x08B0D560,0x08B0D634,212,1,libc,objeto,1,,,libc memccpy.o
+0x08B0D634,0x08B0D71C,232,1,libc,objeto,1,,,libc memchr.o
+0x08B0D71C,0x08B0D7A0,132,1,libc,objeto,1,,,libc memcmp.o
+0x08B0D7A0,0x08B0D8C0,288,1,libc,objeto,1,,,libc memcpy.o
+0x08B0D8C0,0x08B0DBC0,768,1,libc,objeto,1,,,libc memmove.o
+0x08B0DBC0,0x08B0DC84,196,1,libc,objeto,1,,,libc mempcpy.o
+0x08B0DC84,0x08B0DD3C,184,1,libc,objeto,1,,,libc memset.o
+0x08B0DD3C,0x08B0E004,712,5,libc,objeto,1,,,libc mktemp.o
+0x08B0E004,0x08B0E7C8,1988,2,libc,objeto,1,,,libc mktime.o
+0x08B0E7C8,0x08B1046C,7332,25,libc,objeto,8,0x08D3ECB0,0x08D3ECE4,libc mktm_r.o;libc mlock.o;libc mprec.o
+0x08B1046C,0x08B10A94,1576,11,libc,objeto,8,0x08D3EE40,0x08D3EEC8,libc mrand48.o;libc mstats.o;libc nl_langinfo.o
+0x08B10A94,0x08B110AC,1560,16,libc,objeto,16,0x08D3EFB0,0x08D3EFB0,libc nrand48.o;libc on_exit.o;libc perror.o;libc printf.o;libc putchar.o;libc putchar_u.o;libc putenv_r.o
+0x08B110AC,0x08B11A94,2536,5,libc,objeto,5,,,libc puts.o;libc putw.o;libc qsort.o
+0x08B11A94,0x08B127D4,3392,17,libc,objeto,15,,,libc rand.o;libc rand48.o;libc reent.o;libc remove.o;libc rename.o;libc rewind.o
+0x08B127D4,0x08B12BB8,996,7,libc+libm,objeto,6,,,libc rget.o;libm s_ldexp.o;libc scanf.o
+0x08B12BB8,0x08B12C6C,180,3,libc,objeto,3,,,libc seed48.o;libc setbuf.o
+0x08B12C6C,0x08B13054,1000,5,libc,objeto,4,0x08D3EFD8,0x08D3EFD8,libc setbuffer.o;libc setenv_r.o
+0x08B13054,0x08B13124,208,2,libc,objeto,1,,,libc setjmp.o
+0x08B13124,0x08B13148,36,1,libc,objeto,1,,,libc setlinebuf.o
+0x08B13148,0x08B13300,440,1,libc,objeto,1,,,libc setvbuf.o
+0x08B13300,0x08B136AC,940,11,libc,objeto,8,,,libc signal.o;libc signgam.o
+0x08B136AC,0x08B13710,100,1,libc,objeto,1,,,libc siprintf.o
+0x08B13710,0x08B13804,244,2,libc,objeto,1,,,libc snprintf.o
+0x08B13804,0x08B138EC,232,2,libc,objeto,1,,,libc sprintf.o
+0x08B138EC,0x08B13D10,1060,6,libc,objeto,5,,,libc srand48.o;libc sscanf.o;libc strcasecmp.o
+0x08B13D10,0x08B13DBC,172,1,libc,objeto,1,,,libc strcat.o
+0x08B13DBC,0x08B13EBC,256,1,libc,objeto,1,,,libc strchr.o
+0x08B13EBC,0x08B13FE4,296,3,libc,objeto,3,,,libc strcmp.o;libc strcpy.o
+0x08B13FE4,0x08B140EC,264,3,libc,objeto,3,,,libc strcspn.o;libc strdup_r.o
+0x08B140EC,0x08B1453C,1104,1,libc,objeto,1,0x08D3EFDC,0x08D3F784,libc strerror.o
+0x08B1453C,0x08B1457C,64,1,libc,objeto,1,,,libc strerror_r.o
+0x08B1457C,0x08B14E40,2244,1,libc,objeto,1,0x08D3FA6C,0x08D3FB54,libc strftime.o
+0x08B14E40,0x08B14EF8,184,1,libc,objeto,1,,,libc strlcat.o
+0x08B14EF8,0x08B14F5C,100,1,libc,objeto,1,,,libc strlcpy.o
+0x08B14F5C,0x08B14F74,24,1,libc,objeto,1,,,libc strlen.o
+0x08B14F74,0x08B14FC4,80,1,libc,objeto,1,,,libc strlwr.o
+0x08B14FC4,0x08B150A0,220,1,libc,objeto,1,,,libc strncasecmp.o
+0x08B150A0,0x08B1517C,220,1,libc,objeto,1,,,libc strncat.o
+0x08B1517C,0x08B15298,284,1,libc,objeto,1,,,libc strncmp.o
+0x08B15298,0x08B154FC,612,3,libc,objeto,3,,,libc strncpy.o;libc strndup_r.o
+0x08B154FC,0x08B15538,60,1,libc,objeto,1,,,libc strnlen.o
+0x08B15538,0x08B155B0,120,1,libc,objeto,1,,,libc strpbrk.o
+0x08B155B0,0x08B15EA4,2292,7,libc,objeto,1,0x08D3FDA8,0x08D3FDE0,libc strptime.o
+0x08B15EA4,0x08B15F0C,104,1,libc,objeto,1,,,libc strrchr.o
+0x08B15F0C,0x08B15F30,36,1,libc,objeto,1,,,libc strsep.o
+0x08B15F30,0x08B15F9C,108,1,libc,objeto,1,,,libc strspn.o
+0x08B15F9C,0x08B170D8,4412,4,libc,objeto,4,,,libc strstr.o;libc strtod.o
+0x08B170D8,0x08B17120,72,1,libc,objeto,1,,,libc strtok.o
+0x08B17120,0x08B171EC,204,2,libc,objeto,1,,,libc strtok_r.o
+0x08B171EC,0x08B17720,1332,4,libc,objeto,4,,,libc strtol.o;libc strtoll_r.o
+0x08B17720,0x08B17CC0,1440,6,libc,objeto,6,,,libc strtoul.o;libc strtoull_r.o;libc strxfrm.o
+0x08B17CC0,0x08B180C0,1024,20,libc,objeto,20,,,libc swab.o;libc sysopen.o;libc system.o;libc tdelete.o;libc tdestroy.o
+0x08B180C0,0x08B18148,136,1,libc,objeto,1,,,libc tfind.o
+0x08B18148,0x08B1936C,4644,34,libc,objeto,31,0x08D40308,0x08D40374,libc thread.o;libc timer.o;libc tmpfile.o;libc tmpnam.o;libc toascii.o;libc towctrans.o;libc towlower.o;libc tsearch.o;libc twalk.o;libc tzset_r.o;libc ungetc.o;libc vallocr.o
+0x08B1936C,0x08B19444,216,2,libc,objeto,1,,,libc vasprintf.o
+0x08B19444,0x08B1D4B4,16496,14,libc,objeto,5,0x08D40E78,0x08D41584,libc vfprintf.o;libc vfscanf.o
+0x08B1D4B4,0x08B1D530,124,2,libc,objeto,1,,,libc vprintf.o
+0x08B1D530,0x08B1D5AC,124,2,libc,objeto,1,,,libc vscanf.o
+0x08B1D5AC,0x08B1D688,220,2,libc,objeto,1,,,libc vsnprintf.o
+0x08B1D688,0x08B1D824,412,4,libc,objeto,3,,,libc vsprintf.o;libc vsscanf.o
+0x08B1D824,0x08B1D938,276,1,libc,objeto,1,,,libc wbuf.o
+0x08B1D938,0x08B1DA44,268,3,libc,objeto,3,,,libc wcrtomb.o;libc wcscat.o
+0x08B1DA44,0x08B1DA68,36,1,libc,objeto,1,,,libc wcschr.o
+0x08B1DA68,0x08B1DB08,160,3,libc,objeto,3,,,libc wcscmp.o;libc wcscpy.o
+0x08B1DB08,0x08B1DB58,80,1,libc,objeto,1,,,libc wcscspn.o
+0x08B1DB58,0x08B1DC24,204,1,libc,objeto,1,,,libc wcslcat.o
+0x08B1DC24,0x08B1DC8C,104,1,libc,objeto,1,,,libc wcslcpy.o
+0x08B1DC8C,0x08B1DCB4,40,1,libc,objeto,1,,,libc wcslen.o
+0x08B1DCB4,0x08B1DD18,100,1,libc,objeto,1,,,libc wcsncat.o
+0x08B1DD18,0x08B1DD5C,68,1,libc,objeto,1,,,libc wcsncmp.o
+0x08B1DD5C,0x08B1DDA4,72,1,libc,objeto,1,,,libc wcsncpy.o
+0x08B1DDA4,0x08B1DDE4,64,1,libc,objeto,1,,,libc wcsnlen.o
+0x08B1DDE4,0x08B1DE34,80,1,libc,objeto,1,,,libc wcspbrk.o
+0x08B1DE34,0x08B1DE84,80,1,libc,objeto,1,,,libc wcsrchr.o
+0x08B1DE84,0x08B1E094,528,3,libc,objeto,3,,,libc wcsrtombs.o;libc wcsspn.o
+0x08B1E094,0x08B1E164,208,1,libc,objeto,1,,,libc wcsstr.o
+0x08B1E164,0x08B1E194,48,1,libc,objeto,1,,,libc wcstombs.o
+0x08B1E194,0x08B1E288,244,1,libc,objeto,1,,,libc wcstombs_r.o
+0x08B1E288,0x08B1E30C,132,1,libc,objeto,1,,,libc wcswidth.o
+0x08B1E30C,0x08B1E378,108,1,libc,objeto,1,,,libc wctob.o
+0x08B1E378,0x08B1EA68,1776,7,libc,objeto,7,0x08D41670,0x08D41700,libc wctomb.o;libc wctrans.o;libc wctype.o;libc wcwidth.o
+0x08B1EA68,0x08B1EA9C,52,1,libc,objeto,1,,,libc wmemchr.o
+0x08B1EA9C,0x08B1F3E4,2376,14,libc+libgcc,objeto,14,,,libc wmemcmp.o;libc wmemset.o;libc wsetup.o;libgcc _moddi3.o
+0x08B1F3E4,0x08B1F844,1120,5,libgcc,fim do .text,5,,,libgcc _div_df.o;libgcc _df_to_si.o

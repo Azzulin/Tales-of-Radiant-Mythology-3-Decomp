@@ -29,7 +29,8 @@ The [project board](https://github.com/users/Azzulin/projects/1) shows every pac
 and an issue disagree, the issue's assignee wins.
 
 Types: **open** = anyone can claim · **maintainer** = critical path or needs local material, not open
-for claims · **blocked** = waits for another package.
+for claims · **blocked** = waits for another package · **done** = finished (the issue is closed and links
+the pull request).
 
 ## Phase 1 — Binary map (current)
 
@@ -37,9 +38,9 @@ for claims · **blocked** = waits for another package.
 
 | ID | Package | Type | Needs | Done when |
 |---|---|---|---|---|
-| [T-01](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/1) | **Flags of the game's own C++** (plan 1.4) | open, 1 owner | — | 5 to 10 game functions print `IGUAL` in `tools/compare_function.py`; the flags are recorded in a `P-NOVO` entry |
+| [T-01](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/1) | **Flags of the game's own C++** (plan 1.4) | **done**: `-O2 -G0 -fno-exceptions -fno-rtti` (P-102) | — | 5 to 10 game functions print `IGUAL` in `tools/compare_function.py`; the flags are recorded in a `P-NOVO` entry |
 | [T-02](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/2) | **`ext`/`ins`** (1.6% of game functions use Allegrex `ext`/`ins`, which GCC 3.3.3 doesn't emit) | open, 1 owner | — | a compiler or patch that emits them and matches one affected function, or a `P-NOVO` entry showing none exists |
-| [T-03](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/3) | **Compilation-unit map** (plan 1.5) → `EBOOT_MAP.md` | maintainer | T-01 helps | every region of `.text` has an owner (source file, library, or "unknown") |
+| [T-03](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/3) | **Compilation-unit map** (plan 1.5) → [`EBOOT_MAP.md`](EBOOT_MAP.md) | **done** | T-01 helps | every region of `.text` has an owner (source file, library, or "unknown") |
 
 ### Free names (libraries and dictionaries)
 
@@ -93,8 +94,8 @@ request. All are **open, 1 owner**. Naming rules: [`CONVENTIONS.md`](CONVENTIONS
 ## Later phases (not open yet)
 
 - **Phase 2** (T-50 to T-53: `splat` configuration, build, SHA-256 check, `objdiff`) is **maintainer
-  only** and waits for T-03. Please don't start a `splat` configuration of your own: two incompatible
-  ones would split the project.
+  only**. Its input, T-03's [`EBOOT_MAP.md`](EBOOT_MAP.md), is done. Please don't start a `splat`
+  configuration of your own: two incompatible ones would split the project.
 - **Phase 3:** packages become **compilation units** (one whole `.cpp` file or `splat` segment, never a
   single function), created from `EBOOT_MAP.md` once milestone M0 is reached. Same claim rules.
   Before that, T-60 sets up **shared types** (headers in `include/` or a Ghidra type archive exported

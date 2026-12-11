@@ -81,11 +81,15 @@ rm3-decomp/
   ORGANIZATION.md        gestão: pacotes de trabalho, reservas, papéis, fonte única de cada assunto
   WORK_PACKAGES.md       (inglês) o catálogo de pacotes T-NN e como reservar
   CONVENTIONS.md         (inglês) nomes, tipos, P-NOVO, branches e PRs
+  EBOOT_MAP.md           (inglês) de que arquivo-fonte vem cada parte do .text (T-03); a seção do
+                         meio é gerada por tools/unit_map.py --aplicar
   README.md, CONTRIBUTING.md para quem chega de fora (inglês); .github/ = CI, modelos de issue e PR
   tools/                 scripts nossos: prepare_base, eboot_survey, nids_ppsspp, eboot_labels,
-                         compare_function, match_object, manual_names, progress, function_features
+                         compare_function, match_object, manual_names, progress, function_features,
+                         unit_map
   symbols/               versionado: nids_ppsspp_v1.20.4.csv, eboot.csv (endereço, nome, origem),
-                         ghidra_functions.csv (lista do Ghidra), manual_names.csv (nomes dados à mão)
+                         ghidra_functions.csv (lista do Ghidra), manual_names.csv (nomes dados à mão),
+                         units.csv (os blocos do EBOOT_MAP.md)
   experiments/compiler/  identificação do compilador (P-101); ver o README de lá
   experiments/cpp_flags/ flags do C++ do jogo (T-01): as primeiras funções do jogo idênticas
   progress/              gerado por tools/progress.py: JSON, badges, histórico
@@ -105,7 +109,7 @@ internos continua em português. Quem tiver um link ou um comando antigo:
 |---|---|
 | `00_LEIA_PRIMEIRO.md`, `LEVANTAMENTO.md`, `PLANO_DE_ACAO.md` | `00_READ_FIRST.md`, `SURVEY.md`, `ACTION_PLAN.md` |
 | `ORGANIZACAO.md`, `TRABALHO.md`, `docs/DESCOBERTAS.md` | `ORGANIZATION.md`, `WORK_PACKAGES.md`, `docs/FINDINGS.md` |
-| `MAPA_EBOOT.md` (planejado) | `EBOOT_MAP.md` |
+| `MAPA_EBOOT.md` (planejado) | `EBOOT_MAP.md` (criado em 11/12/2026, T-03) |
 | `ferramentas/` | `tools/` |
 | `base_prepara.py`, `casa_objeto.py`, `compara_funcao.py` | `prepare_base.py`, `match_object.py`, `compare_function.py` |
 | `eboot_levantamento.py`, `nomes_manuais.py`, `progresso.py`, `rotulos_eboot.py` | `eboot_survey.py`, `manual_names.py`, `progress.py`, `eboot_labels.py` |

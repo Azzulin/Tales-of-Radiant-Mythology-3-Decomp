@@ -121,8 +121,11 @@ Good places to start:
   that matches byte-for-byte gives names for free; `experiments/compiler/match_library.sh` and
   `match_sony_libs.sh` are the models.
 - **Tooling and CI** (T-40, T-42, T-43): small, well defined, and they make everyone's work smoother.
-- **Compiler research** (T-01 flags of the game's C++, T-02 `ext`/`ins`): the critical path. One owner
-  each; read the package issue first.
+- **Compiler research** (T-02 `ext`/`ins`; T-01, the flags of the game's C++, is done): the critical
+  path. One owner; read the package issue first.
+- **Evidence for the code map:** anything that puts two functions in the same source file, or in
+  different ones (a shared string, a source path, a matched library function), lets
+  [`EBOOT_MAP.md`](EBOOT_MAP.md) split the big blocks. Send it as a Finding.
 
 **Phase 2 (the `splat` configuration and the byte-identical build) is done by the maintainer only.**
 Please don't start one of your own: two incompatible configurations would split the project. After

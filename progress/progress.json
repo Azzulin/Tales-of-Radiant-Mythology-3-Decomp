@@ -1,11 +1,11 @@
 {
   "eboot": {
     "functions": 17863,
-    "named": 829,
+    "named": 828,
     "decompiled_functions": 11,
     "decompiled_bytes": 548,
-    "matched_functions": 765,
-    "matched_bytes": 169556,
+    "matched_functions": 764,
+    "matched_bytes": 169548,
     "text_bytes": 3258372,
     "game_decompiled_pct": 0.02,
     "matched_pct": 5.2,
@@ -18,14 +18,14 @@
       "end": "0x08AB0000",
       "functions": 15826,
       "bytes": 2801600,
-      "named": 2,
+      "named": 1,
       "decompiled": [
         11,
         548
       ],
       "sdk_matched": [
-        1,
-        8
+        0,
+        0
       ],
       "third_party_matched": [
         0,
@@ -111,9 +111,9 @@
     {
       "phase": 1,
       "title": "Binary map (Ghidra, compiler ID)",
-      "done": 0,
+      "done": 1,
       "partial": 3,
-      "open": 2
+      "open": 1
     },
     {
       "phase": 2,

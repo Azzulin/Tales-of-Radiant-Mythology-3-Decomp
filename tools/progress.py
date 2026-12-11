@@ -69,6 +69,9 @@ def medir():
     res = os.path.join(RAIZ, 'experiments', 'compiler', 'results')
     casadas = casamentos([os.path.join(res, 'libs_1.7.1_*.csv'),
                           os.path.join(res, 'ltc_sony-1.7.1_O3.csv')])
+    # só conta o casamento que virou rótulo: o eboot.csv descarta o ambíguo (função vazia de 8 B)
+    rotulos = {int(r['vaddr'], 16): r['nome'] for r in ler_csv(os.path.join(RAIZ, 'symbols', 'eboot.csv'))}
+    casadas = {va: c for va, c in casadas.items() if rotulos.get(va) == c[0]}
     decomp = {int(r['vaddr'], 16): int(r['bytes'])
               for r in ler_csv(os.path.join(PROG, 'decompiled.csv'))}
 

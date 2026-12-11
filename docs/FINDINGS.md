@@ -300,7 +300,7 @@ py -3 -X utf8 tools/unit_map.py --validar
 py -3 -X utf8 tools/unit_map.py --aplicar   # regrava symbols/units.csv e a seção do EBOOT_MAP.md
 ```
 
-## P-NOVO — Marco M0: o EBOOT montado a partir do asm é idêntico ao original (SHA-256 `d87163b5…`)  ✅ 11/12/2026
+## P-104 — Marco M0: o EBOOT montado a partir do asm é idêntico ao original (SHA-256 `d87163b5…`)  ✅ 11/12/2026
 
 Pacotes T-50 (configuração do `splat`), T-51 (build) e T-52 (conferência). Como montar:
 `decomp/README.md`.

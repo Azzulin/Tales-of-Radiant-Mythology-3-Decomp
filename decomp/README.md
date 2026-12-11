@@ -4,7 +4,8 @@
 byte-identical to `base/EBOOT.elf` (SHA-256 `d87163b5…`).
 
 From here on, every change (a function rewritten in C, a new name, a finer split) must keep this
-check passing.
+check passing. The problems met on the way and the facts about the ELF format are recorded as P-104
+in [`docs/FINDINGS.md`](../docs/FINDINGS.md).
 
 Packages: [T-50](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/33) (`splat`
 configuration), [T-51](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/34)

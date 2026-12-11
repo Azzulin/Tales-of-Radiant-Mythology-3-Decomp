@@ -141,7 +141,7 @@ a Fase 2.
 
 **Pronto quando:** o build a partir do asm dá o SHA-256 do ELF limpo (marco **M0**).
 
-**Situação (11/12/2026): M0 alcançado.** `python3 decomp/configure.py && ninja -C decomp` dá um ELF idêntico
+**Situação (11/12/2026): M0 alcançado (P-104).** `python3 decomp/configure.py && ninja -C decomp` dá um ELF idêntico
 ao `base/EBOOT.elf` (`decomp/README.md`). Falta 2.4 (`objdiff`, T-53), que serve à Fase 3.
 
 ### Fase 3 — Decompilação, função por função

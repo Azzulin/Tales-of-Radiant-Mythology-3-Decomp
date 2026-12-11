@@ -48,7 +48,7 @@ the pull request).
 |---|---|---|---|
 | [T-06](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/6) | Names for the `sceLibc` exports that have none (SHA-1 name dictionary) | open | 126 without a name (`libc_sem_nome` in `symbols/eboot.csv`) |
 | [T-07](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/7) | Names for the 2,921 `EXP_ALFASYSTEM` exports (SHA-1 name dictionary) | open | not tried yet |
-| [T-08](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/8) | LibTomCrypt: match the rest | open | psp-gcc 1.7.1 `-O3`: 21 identical, 291 different, 153 without a candidate |
+| [T-08](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/8) | LibTomCrypt: match the rest, and bring each object whose every function matches into the build (`decomp/src/lib/libtomcrypt/README.md`) | open | 15 objects in the build; psp-gcc 1.7.1 `-O3`: 21 identical, 291 different, 153 without a candidate |
 | [T-09](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/9) | TomsFastMath: match | open | no results yet |
 | [T-10](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/10) | Missing SDK libraries: `libm` and the region around `0x08AB3600` (`libgu` is a candidate) | open | `libm`: 11 of 216 identical |
 | [T-11](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/11) | Labels already known from the translation project (95 pointer tables, `oldata` loader `0x08A04184`, synopsis table `0x08CF2F08`, `namco.bdi` opening, frame loop) | maintainer | — |
@@ -110,8 +110,12 @@ request. All are **open, 1 owner**. Naming rules: [`CONVENTIONS.md`](CONVENTIONS
   | ID | Package | Type |
   |---|---|---|
   | [T-60](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/38) | Shared types: one definition per type in `decomp/include/` | maintainer |
-  | [T-61](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/39) | Per-file data in the build: each C/C++ file gets its own `.rodata`, `.data` and `.bss` at the original addresses | maintainer |
+  | [T-61](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/39) | Per-file data in the build: each C/C++ file gets its own `.rodata`, `.data` and `.bss` at the original addresses | **done** |
+  | [T-62](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/41) | `float` constants (merged across files by the original linker), static constructors, data-only files | maintainer |
 
-  After T-61, packages become **compilation units**: one block of `EBOOT_MAP.md` (whole files only),
+  **Libraries can enter the build now:** a LibTomCrypt object whose every function matches goes in as
+  its original source (`decomp/src/lib/libtomcrypt/`); 15 are in. That is package T-08.
+
+  After T-62, game packages become **compilation units**: one block of `EBOOT_MAP.md` (whole files only),
   never a single function. Small blocks and milestone M1 (open libraries, system layer) come first.
   Same claim rules.

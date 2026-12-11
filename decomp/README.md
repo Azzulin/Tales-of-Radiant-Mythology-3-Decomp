@@ -7,14 +7,19 @@ From here on, every change (a function rewritten in C, a new name, a finer split
 check passing. The problems met on the way and the facts about the ELF format are recorded as P-104
 in [`docs/FINDINGS.md`](../docs/FINDINGS.md).
 
-**Phase 3 has started.** The build already contains C++: 12 game functions in 11 files under
-`src/unknown/`, compiled by Sony's toolchain, and the binary is still identical. `objdiff` compares each
-C/C++ file against the original, function by function.
+**Phase 3 has started.** The build already contains **29 functions written in C/C++, in 27 files**,
+compiled by Sony's toolchain, and the binary is still identical:
+- 14 game functions in 12 C++ files under `src/unknown/`;
+- 15 whole LibTomCrypt objects under `src/lib/libtomcrypt/`, the library's own source, unchanged.
+
+Files can own data (`.rodata`, `.data`, `.bss`). `objdiff` compares each C/C++ file against the
+original, function by function.
 
 Packages: [T-50](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/33) (`splat`
 configuration), [T-51](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/34)
 (build), [T-52](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/35) (check),
-[T-53](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/36) (`objdiff`).
+[T-53](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/36) (`objdiff`),
+[T-61](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/39) (data per file).
 
 ## Requirements (Linux or WSL)
 
@@ -31,7 +36,7 @@ configuration), [T-51](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-D
 ## Build
 
 ```
-python3 decomp/configure.py    # ~30 s: splat config, splat, VFPU fix, build.ninja
+python3 decomp/configure.py    # ~40 s: compile C/C++, splat config, splat, asm fixes, build.ninja
 ninja -C decomp                # ~5 s: assemble, link, write the PSP ELF, check
 ```
 
@@ -49,10 +54,11 @@ to point elsewhere. `build.ninja` reruns the configuration by itself when the ma
 | `rm3.yaml` | yes, generated | the `splat` split, written by `tools/splat_config.py`. Don't edit it by hand: change the generator or the map |
 | `eboot_layout.json` | yes | the shape of the ELF file: section table, entry point, flags, expected SHA-256. It is taken from the original by `tools/elf_pack.py extrair`, and holds no game bytes |
 | `configure.py` | yes | runs the generator and `splat`, then writes `build.ninja` |
-| `src/` | yes | decompiled C/C++. A file whose real name is unknown is `src/unknown/<start address>.cpp` |
-| `include/` | yes | shared headers. `unknown.h` holds partial views of types not identified yet, and the functions still in assembly |
-| `undefined_syms.txt` | yes | symbols that C/C++ names its own way, while the assembly uses `splat`'s name: a vtable's `_ZTV…`, or a mangled constructor aliased to `func_XXXXXXXX` |
-| `symbol_addrs.txt` | no, generated | function starts and sizes, verified names, `switch` tables (from `symbols/` and `tools/unit_map.py`) |
+| `src/` | yes | decompiled C/C++. A file whose real name is unknown is `src/unknown/<start address>.cpp`. `src/lib/libtomcrypt/` holds LibTomCrypt 1.17 sources, unchanged (public domain) |
+| `include/` | yes | shared headers. `unknown.h` holds partial views of types not identified yet, and the functions still in assembly. `libtomcrypt/` holds the library's own headers, unchanged; `libc/` holds minimal C headers |
+| `undefined_syms.txt` | yes | aliases from `splat`'s name to a C++ mangled name (a constructor), for assembly that still calls it |
+| `symbol_addrs.txt` | no, generated | function starts and sizes, verified names, `switch` tables (from `symbols/` and `tools/unit_map.py`), plus the real names that C/C++ files use |
+| `build/undefined_syms_src.txt` | no, generated | the address of every name a C/C++ file uses without defining it, read from the original binary at the same spot |
 | `rm3_expected.yaml`, `objdiff.json` | no, generated | the reference objects for `objdiff`, and its project file |
 | `asm/`, `assets/`, `build/`, `include/*.inc`, `build.ninja` | no | `splat` output and build products: they are game data |
 
@@ -62,10 +68,12 @@ to point elsewhere. `build.ninja` reruns the configuration by itself when the ma
    - game blocks are `asm/game/blkNN_<address>.s`, where NN is the block number in the map;
    - library code gets one file per matched object, `asm/lib/<library>/<object>.s`.
 
-   The data sections stay whole: `.rodata`, `.data`, `.ctors`, `.dtors`, `.jcr` and `.bss`.
+   The data sections are one file each (`.rodata`, `.data`, `.ctors`, `.dtors`, `.jcr`, `.bss`), cut
+   around the data of each C/C++ file.
 2. **Assemble.** binutils runs with `-march=allegrex -mabi=32`. `-mabi=32` is needed because `-mabi=eabi`
    rejects the register names `$t4`–`$t7`. The 487 VFPU instructions, which binutils does not know,
-   become `.word` with the original text in a comment (`tools/vfpu_words.py`).
+   become `.word` with the original text in a comment (`tools/asm_fixes.py`, which also turns off the
+   assembler's automatic alignment of data, see below).
 3. **Link.** `ld` uses `splat`'s linker script with `subalign: 4` and no extra alignment. Any padding
    would move `.lib.ent`, which starts at `0x08B2049C`.
 4. **Write the PSP ELF.** `tools/elf_pack.py empacotar` writes the layout of the original file:
@@ -95,15 +103,23 @@ None of this blocks phase 3. It only means those bytes cannot move yet.
    (P-102); third-party C under `src/lib/` uses `-O3 -G0` (P-101).
 2. **Types:** use and extend `include/unknown.h`. Never define a struct inside the `.cpp`
    ([CONVENTIONS.md](../CONVENTIONS.md)).
-3. **Calls:** a function still in assembly is called by `splat`'s name, `func_XXXXXXXX`, with
-   `extern "C"`. A function you define keeps that same name, with `extern "C"`. A C++ member gets its
-   mangled name, plus an alias line in `undefined_syms.txt`.
+3. **Names.**
+   - A function you define keeps `splat`'s name (`func_XXXXXXXX`), with `extern "C"`, until it is named.
+     A C++ member has a mangled name; add an alias line to `undefined_syms.txt` for the assembly that
+     still calls it.
+   - Calls and data you *use* can have any name, real or `func_XXXXXXXX`. The address comes from the
+     original binary at the same spot (`build/undefined_syms_src.txt`). Two different addresses for one
+     name stop the build.
 4. **Register it:** add one row per function to [`progress/decompiled.csv`](../progress/decompiled.csv)
    (`vaddr,bytes,arquivo`). The functions of one file must be neighbours in the binary, and a file must
    not cross an exact file end of the [map](../EBOOT_MAP.md). `tools/splat_config.py` cuts the file out
    of its assembly block.
-5. **Build:** `python3 decomp/configure.py && ninja -C decomp`. The check must still say `OK`.
-6. **Compare:** if it is not identical, compare function by function with
+5. **Data.** Nothing to declare. `configure.py` compiles each file first. The generator then finds the
+   file's `.rodata` and `.data` in the original, by the addresses its code uses and by the bytes
+   (relocated words don't count). The `.bss` is placed by the addresses used. If the compiled data is
+   not in the original, configure stops and says so.
+6. **Build:** `python3 decomp/configure.py && ninja -C decomp`. The check must still say `OK`.
+7. **Compare:** if it is not identical, compare function by function with
    `objdiff-cli report generate -p decomp`, or the `objdiff` GUI on `decomp/`. The *target* is the
    original assembly of the same range; the *base* is your compiled file.
 
@@ -118,7 +134,21 @@ How the C/C++ side is built (P-105 in `docs/FINDINGS.md`):
   to modern binutils, so the link uses `--no-warn-mismatch`. The ELF header is written by `elf_pack`
   anyway.
 
-**Not yet supported:** a C/C++ file whose functions use `.rodata`, `.data` or `.bss` of their own
-(strings, `switch` tables, `float` constants, globals). The data sections are still one block of
-assembly, so a compiled file must not add data. Splitting the data per file is the next build step
-(package [T-61](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/39)). Until then, pick functions that use none.
+How data is placed (P-NOVO in `docs/FINDINGS.md`, package T-61):
+- **Alignment of data pieces.** A data piece of the assembly can start at an address that is not a
+  multiple of 8, and two tools would then pad it:
+  - `tools/splat_psp.py` runs `splat` with `spimdisasm`'s `SYMBOL_ALIGNMENT_REQUIRES_ALIGNED_SECTION`,
+    so it adds no `.align` there;
+  - `tools/asm_fixes.py` adds `.align 0`, so the assembler doesn't align `.double` either.
+- **After a C/C++ file's data,** the assembly restarts at the next multiple of 4, which is where `ld`
+  puts it.
+- **Third-party sources.** They are compiled under the path their own build used, because `__FILE__`
+  ends up in `.rodata`: LibTomCrypt sees `src/misc/zeromem.c` (`psp_cc.sh --nome`).
+
+**Not yet supported** (package [T-62](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/41)):
+- `float` and `double` constants (`.rodata.cst4`/`.cst8`). The original linker merged equal constants
+  across files.
+- Static constructors (`.ctors`/`.dtors`).
+- Files with data but no functions.
+
+Configure stops with a clear message when a file needs one of these.

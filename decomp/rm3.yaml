@@ -99,6 +99,8 @@ segments:
       - [0x294D30, asm, game/blk36_08A97D30]
       - [0x295B30, asm, game/blk37_08A98B30]
       - [0x2AC12C, asm, game/blk38_08AAF12C]
+      - [0x2AC3F8, cpp, unknown/08AAF3F8]
+      - [0x2AC410, asm, game/blk38_08AAF410]
       - [0x2B3580, asm, lib/libtomcrypt/misc/crypt/crypt_find_hash]
       - [0x2B36C4, asm, lib/libtomcrypt/misc/crypt/crypt_find_prng]
       - [0x2B3808, asm, lib/libtomcrypt/misc/crypt/crypt_register_cipher]
@@ -106,29 +108,29 @@ segments:
       - [0x2B3C38, asm, lib/libtomcrypt/misc/crypt/crypt_unregister_cipher]
       - [0x2B3D78, asm, lib/libtomcrypt/misc/crypt/crypt_unregister_hash]
       - [0x2B3E78, asm, lib/libtomcrypt/misc/crypt/crypt_unregister_prng]
-      - [0x2B3F78, asm, lib/libtomcrypt/modes/cbc/cbc_decrypt]
-      - [0x2B4160, asm, lib/libtomcrypt/modes/cbc/cbc_done]
+      - [0x2B3F78, c, lib/libtomcrypt/modes/cbc/cbc_decrypt]
+      - [0x2B4160, c, lib/libtomcrypt/modes/cbc/cbc_done]
       - [0x2B41F0, asm, lib/libtomcrypt/modes/cbc/cbc_encrypt]
       - [0x2B4548, asm, lib/libtomcrypt/modes/cbc/cbc_start]
-      - [0x2B4728, asm, lib/libtomcrypt/pk/rsa/rsa_exptmod]
-      - [0x2B49E4, asm, lib/libtomcrypt/pk/rsa/rsa_free]
+      - [0x2B4728, c, lib/libtomcrypt/pk/rsa/rsa_exptmod]
+      - [0x2B49E4, c, lib/libtomcrypt/pk/rsa/rsa_free]
       - [0x2B4A54, asm, lib/libtomcrypt/blk_08AB7A54]
       - [0x2B52FC, asm, lib/libtomcrypt/blk_08AB82FC]
-      - [0x2B5588, asm, lib/libtomcrypt/src_misc_crypt_crypt_cipher_is_valid]
-      - [0x2B55C4, asm, lib/libtomcrypt/misc/zeromem]
+      - [0x2B5588, c, lib/libtomcrypt/misc/crypt/crypt_cipher_is_valid]
+      - [0x2B55C4, c, lib/libtomcrypt/misc/zeromem]
       - [0x2B5634, asm, lib/libtomcrypt/pk/asn1/der/sequence/der_decode_sequence_ex]
-      - [0x2B5D30, asm, lib/libtomcrypt/pk/asn1/der/sequence/der_decode_sequence_multi]
-      - [0x2B5E70, asm, lib/libtomcrypt/pk/asn1/der/sequence/der_length_sequence]
+      - [0x2B5D30, c, lib/libtomcrypt/pk/asn1/der/sequence/der_decode_sequence_multi]
+      - [0x2B5E70, c, lib/libtomcrypt/pk/asn1/der/sequence/der_length_sequence]
       - [0x2B6090, asm, lib/libtomcrypt/pk/asn1/der/short_integer/der_decode_short_integer]
-      - [0x2B6204, asm, lib/libtomcrypt/pk/asn1/der/short_integer/der_length_short_integer]
-      - [0x2B6298, asm, lib/libtomcrypt/pk/asn1/der/utctime/der_decode_utctime]
-      - [0x2B6F74, asm, lib/libtomcrypt/pk/asn1/der/utctime/der_length_utctime]
+      - [0x2B6204, c, lib/libtomcrypt/pk/asn1/der/short_integer/der_length_short_integer]
+      - [0x2B6298, c, lib/libtomcrypt/pk/asn1/der/utctime/der_decode_utctime]
+      - [0x2B6F74, c, lib/libtomcrypt/pk/asn1/der/utctime/der_length_utctime]
       - [0x2B7010, asm, lib/libtomcrypt/pk/asn1/der/utf8/der_decode_utf8_string]
       - [0x2B73D4, asm, lib/libtomcrypt/blk_08ABA3D4]
       - [0x2B7A58, asm, lib/libtomcrypt/pk/asn1/der/bit/der_decode_bit_string]
-      - [0x2B7DCC, asm, lib/libtomcrypt/pk/asn1/der/bit/der_length_bit_string]
-      - [0x2B7E7C, asm, lib/libtomcrypt/pk/asn1/der/boolean/der_decode_boolean]
-      - [0x2B7F4C, asm, lib/libtomcrypt/pk/asn1/der/boolean/der_length_boolean]
+      - [0x2B7DCC, c, lib/libtomcrypt/pk/asn1/der/bit/der_length_bit_string]
+      - [0x2B7E7C, c, lib/libtomcrypt/pk/asn1/der/boolean/der_decode_boolean]
+      - [0x2B7F4C, c, lib/libtomcrypt/pk/asn1/der/boolean/der_length_boolean]
       - [0x2B7FA0, asm, lib/libtomcrypt/pk/asn1/der/choice/der_decode_choice]
       - [0x2B83CC, asm, lib/libtomcrypt/pk/asn1/der/ia5/der_decode_ia5_string]
       - [0x2B86EC, asm, lib/libtomcrypt/blk_08ABB6EC]
@@ -136,7 +138,7 @@ segments:
       - [0x2B8CBC, asm, lib/libtomcrypt/pk/asn1/der/object_identifier/der_decode_object_identifier]
       - [0x2B9018, asm, lib/libtomcrypt/pk/asn1/der/object_identifier/der_length_object_identifier]
       - [0x2B9298, asm, lib/libtomcrypt/pk/asn1/der/octet/der_decode_octet_string]
-      - [0x2B9548, asm, lib/libtomcrypt/pk/asn1/der/octet/der_length_octet_string]
+      - [0x2B9548, c, lib/libtomcrypt/pk/asn1/der/octet/der_length_octet_string]
       - [0x2B95E4, asm, lib/libtomcrypt/pk/asn1/der/printable_string/der_decode_printable_string]
       - [0x2B9904, asm, lib/libtomcrypt/blk_08ABC904]
       - [0x2CA010, asm, lib/libstdcxx/ios]
@@ -354,14 +356,37 @@ segments:
       - { start: 0x31E53C, type: rodatabin, name: sce_module_info, linker_section: .rodata.sceModuleInfo }
       - { start: 0x31E570, type: rodatabin, name: sce_resident, linker_section: .rodata.sceResident }
       - { start: 0x326174, type: rodatabin, name: sce_nid, linker_section: .rodata.sceNid }
-      - { start: 0x3267C0, type: rodata, name: rodata }
-      - { start: 0x53E800, type: data, name: data }
+      - [0x3267C0, rodata, rodata]
+      - [0x536D08, .rodata, lib/libtomcrypt/modes/cbc/cbc_decrypt]
+      - [0x536D48, .rodata, lib/libtomcrypt/modes/cbc/cbc_done]
+      - [0x536D70, rodata, rodata_08D39D70]
+      - [0x536DF0, .rodata, lib/libtomcrypt/pk/rsa/rsa_exptmod]
+      - [0x536E40, .rodata, lib/libtomcrypt/pk/rsa/rsa_free]
+      - [0x536E6C, rodata, rodata_08D39E6C]
+      - [0x536F80, .rodata, lib/libtomcrypt/misc/zeromem]
+      - [0x536FA8, rodata, rodata_08D39FA8]
+      - [0x537038, .rodata, lib/libtomcrypt/pk/asn1/der/sequence/der_decode_sequence_multi]
+      - [0x53707C, .rodata, lib/libtomcrypt/pk/asn1/der/sequence/der_length_sequence]
+      - [0x53710C, rodata, rodata_08D3A10C]
+      - [0x537160, .rodata, lib/libtomcrypt/pk/asn1/der/short_integer/der_length_short_integer]
+      - [0x5371AC, .rodata, lib/libtomcrypt/pk/asn1/der/utctime/der_decode_utctime]
+      - [0x537524, .rodata, lib/libtomcrypt/pk/asn1/der/utctime/der_length_utctime]
+      - [0x537574, rodata, rodata_08D3A574]
+      - [0x5376B4, .rodata, lib/libtomcrypt/pk/asn1/der/bit/der_length_bit_string]
+      - [0x5376F0, .rodata, lib/libtomcrypt/pk/asn1/der/boolean/der_decode_boolean]
+      - [0x537738, .rodata, lib/libtomcrypt/pk/asn1/der/boolean/der_length_boolean]
+      - [0x537778, rodata, rodata_08D3A778]
+      - [0x537DA0, .rodata, lib/libtomcrypt/pk/asn1/der/octet/der_length_octet_string]
+      - [0x537DE0, rodata, rodata_08D3ADE0]
+      - [0x53E800, data, data]
       - { start: 0x58A464, type: databin, name: eh_frame, linker_section: .eh_frame }
       - { start: 0x59491C, type: databin, name: gcc_except_table, linker_section: .gcc_except_table }
       - { start: 0x596F98, type: data, name: ctors, linker_section: .ctors }
       - { start: 0x597048, type: data, name: dtors, linker_section: .dtors }
       - { start: 0x59707C, type: data, name: jcr, linker_section: .jcr }
       - { start: 0x597080, type: bss, vram: 0x08D9A080, name: bss }
+      - { start: 0x597080, type: .bss, vram: 0x099AAF5C, name: unknown/08AAF3F8 }
+      - { start: 0x597080, type: bss, vram: 0x099AAF60, name: bss_099AAF60 }
   - name: tail
     type: bin
     start: 0x597080

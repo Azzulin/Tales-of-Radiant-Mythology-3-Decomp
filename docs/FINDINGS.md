@@ -416,3 +416,65 @@ byte em `0x0881E2F0`.
 python3 decomp/configure.py && ninja -C decomp
 ~/rm3-toolchain/bin/objdiff-cli report generate -p decomp -o /tmp/report.json
 ```
+
+## P-NOVO — Dados por arquivo no build: arquivos C/C++ com strings, tabela de `switch` e global; 15 objetos da LibTomCrypt entram com o fonte original  ✅ 11/12/2026
+
+Pacote T-61. O build segue idêntico com **27 arquivos C/C++ e 29 funções (7.312 bytes)**: 14 funções do
+jogo em 12 arquivos e 15 objetos inteiros da LibTomCrypt 1.17, com o fonte da biblioteca sem nenhuma
+alteração. O objdiff dá 29/29 funções a 100%.
+
+**1. Como os dados de um arquivo acham o lugar** (sem declarar nada):
+- O `configure.py` compila os arquivos C/C++ antes do `splat`.
+- O `tools/splat_config.py` lê cada objeto (`tools/elf_obj.py`) e acha os dados no original:
+  - **`.rodata`/`.data`:** o trecho cujos bytes são os do objeto, sem contar as palavras com relocação,
+    a partir dos endereços dessa seção que o código original do mesmo trecho usa;
+  - **`.bss`:** começa no menor endereço usado e tem de cobrir todos.
+
+  Cada trecho vira um subsegmento do `splat` no lugar original, e o asm de dados é cortado em volta.
+- Exemplos medidos:
+
+  | Arquivo | Dados | Trecho |
+  |---|---|---|
+  | `zeromem.c` | `.rodata` 40 B (as duas strings do `assert`) | `0x08D39F80` |
+  | `der_length_sequence.c` | `.rodata` 144 B (três strings + tabela de `switch`) | `0x08D3A07C` |
+  | `unknown/08AAF3F8.cpp` | `.bss` 1 B (uma flag que só o par *get/set* usa) | `0x099AAF5C` |
+
+**2. Nomes que o C usa sem definir saem do próprio original.**
+- **Como:** em cada relocação do objeto para um símbolo indefinido, a instrução ou palavra original no
+  mesmo lugar já tem o valor final. Para um `jal`, o alvo; para `%hi`/`%lo`, o par menos o adendo; para
+  um dado, a palavra menos o adendo. O resultado vai para `build/undefined_syms_src.txt` e para o
+  `symbol_addrs.txt`, então o asm passa a usar o nome real. Um nome com dois endereços para o build.
+- **Resultado:** a LibTomCrypt chama `crypt_argchk` (`0x08AB63DC`) e os `der_length_*` pelos nomes de
+  verdade, e a vtable do construtor de P-105 saiu sozinha em `0x08B2E8C8`.
+- **A vtable é exportada:** esse endereço é a variável `alfa_947CEE69` do `EXP_ALFASYSTEM`. Os módulos
+  de batalha usam a vtable dessa classe.
+
+**3. Armadilhas de alinhamento:**
+- **`.align` do `spimdisasm`.** Ele põe `.align 3` antes de tabela de `switch` e `double` quando a
+  posição *relativa ao arquivo* é múltipla de 8. Num pedaço que começa em `0x08D3A10C` isso empurra os
+  dados. Resolvido com `SYMBOL_ALIGNMENT_REQUIRES_ALIGNED_SECTION`, que o `splat` liga para o PS2 e não
+  para o PSP (`tools/splat_psp.py`).
+- **Alinhamento automático do gas.** O gas do MIPS alinha `.double` em 8 relativo ao começo da seção
+  (+4 bytes no mesmo pedaço). Resolvido com `.align 0` depois de cada `.section` (`tools/asm_fixes.py`,
+  que agora também faz o `.word` da VFPU).
+- **Fim de dado em endereço ímpar.** Depois de um pedaço C/C++ que termina fora de um múltiplo de 4, o
+  `ld` (`SUBALIGN(4)`) põe o pedaço seguinte no próximo múltiplo de 4; o asm tem de recomeçar ali.
+
+**4. Fonte de terceiros:** o `__FILE__` dos `assert` vai para o `.rodata`, então a LibTomCrypt é
+compilada com o caminho da árvore dela (`src/misc/zeromem.c`, via `tools/psp_cc.sh --nome`). Os
+cabeçalhos originais ficam em `decomp/include/libtomcrypt/`.
+
+**5. objdiff:** o objeto esperado de cada arquivo leva também os dados dele (`ld -r`). O `objdiff.json`
+fixa `mips.abi=o32`: o objeto da Sony é EABI, e o registrador 11 se chama `a7` num lado e `t3` no outro.
+Fixa também `functionRelocDiffs=none`: o C usa `.rodata+n` e nomes reais, o asm usa `jtbl_`/`func_`.
+
+**6. Ainda não suportado (T-62):** constantes `float`/`double` (`.rodata.cst4`/`.cst8`, que o linker
+original mesclou entre arquivos), construtores estáticos (`.ctors`/`.dtors`) e arquivo só de dados. O
+`configure.py` para com uma mensagem clara.
+
+**Reproduzir** (WSL, a partir de `rm3-decomp/`):
+
+```
+python3 decomp/configure.py && ninja -C decomp
+~/rm3-toolchain/bin/objdiff-cli report generate -p decomp -o /tmp/report.json
+```

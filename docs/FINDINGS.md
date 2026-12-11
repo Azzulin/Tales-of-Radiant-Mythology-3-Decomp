@@ -161,3 +161,61 @@ casado bate com o NID. São três métodos independentes concordando, sem nenhum
 **O que falta para o jogo:** os casamentos acima são de C de terceiros. O código do jogo é C++ e não
 tem fonte conhecido. As flags dele (pode não ser `-O3`) saem da primeira função do jogo decompilada à
 mão e casada (próximo passo da Fase 1.4).
+
+## P-NOVO — Flags do C++ do jogo: `-O2 -G0 -fno-exceptions -fno-rtti`; as 11 primeiras funções do jogo idênticas  ✅ 11/12/2026
+
+Pacote T-01. Experimento em `experiments/cpp_flags/` (leia-me lá). Fecha a pergunta que o P-101 deixou
+aberta: as bibliotecas de terceiros usam `-O3`, mas **o código do próprio jogo usa `-O2`**.
+
+**1. Onze funções do jogo, escritas em C++ e idênticas ao EBOOT** (psp-gcc 1.7.1 e 1.3.1 dão o mesmo
+resultado em todas):
+
+| Endereço | Bytes | O que faz | `-O1` | **`-O2`** | `-O3` | `-Os` |
+|---|---:|---|---|---|---|---|
+| `0x088065DC` | 84 | guarda o vetor atual, grava um alvo novo, liga um flag | 19 | **igual** | 18 | 2 |
+| `0x0880B5FC` | 40 | chamada virtual (slot 4) no objeto em +0x04 | 2 | **igual** | 3 | 2 |
+| `0x0881B514` | 32 | repassa os argumentos com um callback fixo | 3 | **igual** | 2 | igual |
+| `0x0881E2D4` | 40 | `percentual(achar(x)) < 40` | 2 | **igual** | igual | igual |
+| `0x0881F1CC` | 40 | `percentual(achar(x)) < 20` | 2 | **igual** | igual | igual |
+| `0x0881FE64` | 44 | `checar(achar(x), 3) <= 0` | 2 | **igual** | igual | igual |
+| `0x0882C2C4` | 40 | construtor de classe com vtable `0x08B2E8D0` | 6 | **igual** | 5 | igual |
+| `0x088386B0` | 40 | testa um bit num vetor de bits em +0x144 | 4 | **igual** | 9 | 4 |
+| `0x0883B1F8` | 52 | `a * 100 / b` (0 se `a` é 0), divisão com checagem de zero | 14 | **igual** | 6 | igual |
+| `0x0883DD94` | 92 | separa um número em dígitos decimais | 14 | **igual** | 15 | 11 |
+| `0x08845D28` | 44 | põe um ponteiro na primeira vaga livre de 16 | 12 | **igual** | 2 | 9 |
+
+(Números = instruções diferentes.) **Só `-O2` casa as onze.** `-O3` casa 3 (as chamadoras mais simples)
+e `-Os` casa 6.
+
+**2. As outras flags saem do próprio binário, não do código gerado destas funções:**
+- **`-G0`:** nenhuma das 15.912 funções do código do jogo (lista do Ghidra) lê ou grava relativo a `$gp`
+  (`tools/function_features.py`, marca `gp`: 0);
+- **`-fno-exceptions`:** o código do jogo não tem FDE no `.eh_frame` (P-98);
+- **`-fno-rtti`:** nas vtables usadas pelos construtores (`0x08B2E8D0`, `0x08B2E9A0`, `0x08B321A8`,
+  `0x08B322A0`), a palavra antes do primeiro slot (o ponteiro para o `typeinfo`, no ABI do GCC 3) é **0**.
+  Com RTTI ela apontaria para o `typeinfo` da classe.
+As 11 funções continuam idênticas com `-fno-exceptions -fno-rtti` (nas funções folha e nas chamadas
+simples essas flags não mudam o código).
+
+**3. Como escrever para casar** (vale para toda a Fase 3):
+- a ordem das atribuições no fonte aparece na ordem das gravações; o escalonador do `-O2` não reordena
+  duas gravações de zero em campos vizinhos;
+- construtores casam como **lista de inicialização na ordem de declaração** (das 121 ordens testadas
+  para `0x0882C2C4`, a lista de inicialização e 7 ordens escritas no corpo casam);
+- funções folha e métodos não virtuais podem ser escritos como funções livres com o `this` explícito: o
+  código é o mesmo.
+
+**4. O que não deu para separar:** psp-gcc 1.7.1 × 1.3.1 geram o mesmo código para as 11 funções. O
+1.7.1 continua sendo o de referência pelo casamento das bibliotecas (P-101). Funções com `ext`/`ins` (250
+das 15.912, 1,6%) continuam sem compilador que as gere (T-02).
+
+**Reproduzir** (WSL, a partir de `rm3-decomp/`, com `base/` montada):
+
+```
+bash experiments/cpp_flags/run.sh
+bash experiments/cpp_flags/run.sh -fno-exceptions -fno-rtti
+py -X utf8 tools/function_features.py            # contagem por marca, inclusive gp = 0
+```
+
+As 11 funções entram em `progress/decompiled.csv`: são as primeiras do jogo decompiladas e casadas.
+

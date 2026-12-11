@@ -108,7 +108,8 @@ Full instructions: [CONTRIBUTING.md](CONTRIBUTING.md). In short:
 ## How work is organized
 
 - Everything that can be worked on is a **package** (`T-NN`) in [TRABALHO.md](TRABALHO.md). Claim one
-  by commenting on its issue; the assignee is the lock, so two people never do the same thing.
+  by commenting on its issue; the assignee is the lock, so two people never do the same thing. The
+  [project board](https://github.com/users/Azzulin/projects/1) shows who has what.
 - Names, types, findings and pull requests follow [CONVENTIONS.md](CONVENTIONS.md).
 - Questions and ideas: [Discussions](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/discussions).
 - `main` is protected: changes arrive by pull request, CI must pass, and pull requests are squash-merged.

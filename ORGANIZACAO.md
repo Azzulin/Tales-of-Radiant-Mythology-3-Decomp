@@ -17,7 +17,7 @@ Três objetivos, nesta ordem:
 | Etapa (§4) | Situação |
 |---|---|
 | A — Decisões | ✅ o mantenedor aprovou as recomendações em 11/12/2026; registradas como D6–D10 no `PLANO_DE_ACAO.md` §2 |
-| B — GitHub | ✅ B1 (*ruleset* "main protegido", com o mantenedor como exceção), B2, B3 (17 rótulos novos; `claim` virou `proposal`), B4 (7 *milestones*), B5 (Discussions; as categorias padrão já trazem Announcements, Q&A e Ideas) e B7. **Falta o B6 (quadro):** o mantenedor precisa rodar `gh auth refresh -s project` |
+| B — GitHub | ✅ B1 (*ruleset* "main protegido", com o mantenedor como exceção), B2, B3 (17 rótulos novos; `claim` virou `proposal`), B4 (7 *milestones*), B5 (Discussions; as categorias padrão já trazem Announcements, Q&A e Ideas) e B7. B6: quadro **público** [RM3 Decomp — work packages](https://github.com/users/Azzulin/projects/1), ligado ao repositório, com o campo Status = Open / Claimed / In review / Blocked / Maintainer only / Done. Duas coisas a API não faz e ficam com o mantenedor, na interface: trocar a visão para *Board* e conferir os *workflows* internos do quadro (*Item closed* e *Pull request merged* → Done; *Auto-add* de `is:issue label:package`). Até o T-43 entrar, o mantenedor move o cartão junto com o rótulo `status:` |
 | C — Documentos | ✅ C1–C6. O C4 mudou na execução: o formulário de reserva virou **"Propose work"**, porque reservar um pacote é comentar na issue dele (§2.2), e dois canais de reserva seriam outra fonte de trabalho em dobro |
 | D — Ferramentas e CI | a fazer |
 | E — Abertura (issues dos pacotes) | a fazer. Até lá, o `TRABALHO.md` manda perguntar no Discussions |

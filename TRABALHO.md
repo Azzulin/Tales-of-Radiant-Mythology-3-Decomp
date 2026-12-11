@@ -26,6 +26,9 @@ a package.
 Package issues are being opened by the maintainer. If the one you want has no issue yet, ask in
 [Discussions → Q&A](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/discussions).
 
+The [project board](https://github.com/users/Azzulin/projects/1) shows every package by status. It is a view of the issues: if the board
+and an issue disagree, the issue's assignee wins.
+
 Types: **open** = anyone can claim · **maintainer** = critical path or needs local material, not open
 for claims · **blocked** = waits for another package.
 
@@ -86,7 +89,7 @@ request. All are **open, 1 owner**. Naming rules: [`CONVENTIONS.md`](CONVENTIONS
 | T-40 | `ferramentas/progresso.py` counts names straight from `simbolos/nomes_manuais.csv`, so a names-only pull request no longer touches `simbolos/eboot.csv` | open |
 | T-41 | Post-merge workflow on `main`: regenerates the README progress section, badges and JSON, writes at most one history line per day, and numbers `P-NOVO` entries | maintainer |
 | T-42 | CI guard against game data: rejects binary files, `.s`, `.elf`, `.prx`, `.bin`, and files over 1 MB outside `simbolos/` | open |
-| T-43 | `/claim` and `/release` comment commands, plus a reminder for stale claims | open |
+| T-43 | `/claim` and `/release` comment commands (assignee, `status:` label and the card on the project board move together), plus a reminder for stale claims | open |
 
 ## Later phases (not open yet)
 

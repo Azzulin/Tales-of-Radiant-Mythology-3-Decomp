@@ -111,7 +111,7 @@ Full instructions: [CONTRIBUTING.md](CONTRIBUTING.md). In short:
   by commenting on its issue; the assignee is the lock, so two people never do the same thing. The
   [project board](https://github.com/users/Azzulin/projects/1) shows who has what.
 - Names, types, findings and pull requests follow [CONVENTIONS.md](CONVENTIONS.md).
-- Questions and ideas: [Discussions](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/discussions).
+- Questions and ideas: [Discussions](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/discussions); start with the [announcement](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/discussions/29).
 - `main` is protected: changes arrive by pull request, CI must pass, and pull requests are squash-merged.
 
 ## Repository layout

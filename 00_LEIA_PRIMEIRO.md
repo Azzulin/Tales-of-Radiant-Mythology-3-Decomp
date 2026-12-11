@@ -16,9 +16,11 @@ psp-gcc no WSL) quebra com espaço no caminho.
 
 1. `LEVANTAMENTO.md`: o que foi medido no EBOOT, nos módulos de batalha e na tradução existente.
 2. `PLANO_DE_ACAO.md`: as fases, as decisões pendentes e o que fazer agora.
-3. `docs/DESCOBERTAS.md`: o log de descobertas da decomp (P-98 em diante). Os formatos de dados e o
+3. `ORGANIZACAO.md`: como o trabalho é dividido em pacotes, reservado e integrado sem trabalho em
+   dobro (gestão; levantamento e plano de ação de 11/12/2026).
+4. `docs/DESCOBERTAS.md`: o log de descobertas da decomp (P-98 em diante). Os formatos de dados e o
    que veio antes (P-01 a P-97) estão em `../PROJETO CLAUDE RM 3/RM3/PADROES_DESCOBERTOS.md`.
-4. Para quem chega de fora: `README.md` (em inglês, com o progresso) e `CONTRIBUTING.md` (regras,
+5. Para quem chega de fora: `README.md` (em inglês, com o progresso) e `CONTRIBUTING.md` (regras,
    instalação, tarefas abertas, como mandar trabalho).
 
 ## Regras
@@ -27,13 +29,18 @@ psp-gcc no WSL) quebra com espaço no caminho.
   (MD5 `5D63D165…`). **Nunca** um `EBOOT_dec_enNN.bin` nem uma ISO `enNN`.
 - **Nenhum dado do jogo entra no git** (ISO, EBOOT, PRX, asm/dados extraídos). O `.gitignore` daqui
   bloqueia isso; o repositório público da tradução ignora esta pasta inteira.
-- Ferramenta nova nasce em `ferramentas/`. Descoberta nova vai para `docs/DESCOBERTAS.md` (próximo
-  `P-NN`) no mesmo commit.
+- Ferramenta nova nasce em `ferramentas/`. Descoberta nova vai para `docs/DESCOBERTAS.md` no mesmo
+  PR, como `P-NOVO`; o número é dado depois do merge.
 - Número que mudou (nomes, casamentos) → `py -X utf8 ferramentas/progresso.py --registrar` e commit
-  do resultado. O CI confere.
+  do resultado. O CI confere. Muda quando o T-40/T-41 entrarem: aí os arquivos gerados passam a
+  ser feitos pelo *workflow* do `main` (`ORGANIZACAO.md` §2.5).
+- Trabalho é por pacote (`TRABALHO.md`). O mantenedor também se atribui na issue antes de começar um
+  pacote aberto; símbolos e código entram por PR (D10).
 - Python: `py -X utf8 <script>` (o `python` do PATH é o atalho da Microsoft Store).
 
-## Ambiente (portátil, fora do repositório)
+## Ambiente do mantenedor (portátil, fora do repositório)
+
+Quem contribui segue o `CONTRIBUTING.md`; os caminhos abaixo são os da máquina do mantenedor.
 
 `D:\Decomp\toolchain\`: `jdk-25.0.5.1+2`, `ghidra_12.2_PUBLIC` (com `ghidra-allegrex` v21.6 em
 `Ghidra/Extensions/` e `support/launch.properties` apontando para o JDK 25). Nada instalado no sistema.
@@ -43,7 +50,7 @@ No **WSL (Ubuntu)**: `~/rm3-venv` (splat, spimdisasm, rabbitizer, m2c) e `~/rm3-
 (`bin/objdiff-cli`, `psp-gcc-1.3.1`, `psp-gcc-1.7.1`, `psp-gcc-4.0.4a`, downloads e hashes em
 `_downloads/`). Pacotes que precisam de `sudo`: ver PLANO 0.3.
 
-## Do zero
+## Do zero (na máquina do mantenedor)
 
 ```
 py -X utf8 ferramentas/base_prepara.py --iso <ISO original> --eboot-dump <EBOOT_dec_LIMPO.bin> --aplicar
@@ -70,6 +77,9 @@ rm3-decomp/
   00_LEIA_PRIMEIRO.md     este arquivo
   LEVANTAMENTO.md         fatos medidos
   PLANO_DE_ACAO.md        fases e decisões
+  ORGANIZACAO.md          gestão: pacotes de trabalho, reservas, papéis, fonte única de cada assunto
+  TRABALHO.md             (inglês) o catálogo de pacotes T-NN e como reservar
+  CONVENTIONS.md          (inglês) nomes, tipos, P-NOVO, branches e PRs
   README.md, CONTRIBUTING.md   para quem chega de fora (inglês); .github/ = CI, modelos de issue e PR
   ferramentas/            scripts nossos: base_prepara, eboot_levantamento, nids_ppsspp, rotulos_eboot,
                           compara_funcao, casa_objeto, nomes_manuais, progresso

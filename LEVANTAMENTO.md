@@ -1,13 +1,13 @@
 # Levantamento — decompilação do RM3 (NPJH50353)
 
 **Feito em 11/12/2026.** Só fatos medidos, cada um com o jeito de reproduzir. O que é estimativa
-está marcado como estimativa. Registrado também como **P-98** em
-`../PROJETO CLAUDE RM 3/RM3/PADROES_DESCOBERTOS.md`.
+está marcado como estimativa. Registrado como **P-98** em
+`docs/DESCOBERTAS.md`.
 
 Reproduzir os números do EBOOT:
 
 ```
-py -X utf8 rm3-decomp/ferramentas/eboot_levantamento.py "PROJETO CLAUDE RM 3/RM3/eboot/EBOOT_dec_LIMPO.bin"
+py -X utf8 ferramentas/eboot_levantamento.py base/EBOOT.elf     # ou o dump do PPSSPP, que ele também aceita
 ```
 
 ---
@@ -16,18 +16,18 @@ py -X utf8 rm3-decomp/ferramentas/eboot_levantamento.py "PROJETO CLAUDE RM 3/RM3
 
 | Arquivo | Identidade | Onde |
 |---|---|---|
-| ISO original | MD5 `5D63D1652B851E005D27FE42DB7D6241` | `PROJETO CLAUDE RM 3/Tales_of_the_World_Radiant_Mythology_3_JPN_PSP-Caravan.iso` |
-| EBOOT descriptografado (dump do PPSSPP) | SHA-256 `59ada394…fb2a`, ELF de 5.862.704 B + 336 B de cauda cifrada (P-41.2) | `PROJETO CLAUDE RM 3/RM3/eboot/EBOOT_dec_LIMPO.bin` |
+| ISO original | MD5 `5D63D1652B851E005D27FE42DB7D6241` | a cópia de cada um (*bring your own disc*) |
+| EBOOT descriptografado (dump do PPSSPP) | SHA-256 `59ada394…fb2a`, ELF de 5.862.704 B + 336 B de cauda cifrada (P-41.2) | o dump de cada um; vira `base/EBOOT.elf` pelo `ferramentas/base_prepara.py` |
 
-**Concordo com a sua intuição, e ela já era a regra do projeto:** toda build `enNN` sai da ISO
+**É a regra que o projeto de tradução já seguia:** toda build `enNN` sai da ISO
 original + `EBOOT_dec_LIMPO.bin` + lotes (`iso_receita.py`, `eboot_build2.py`). A decompilação
 segue a mesma regra: **o binário de referência é o LIMPO, nunca um `EBOOT_dec_enNN.bin`**. As
 builds traduzidas têm código de terceiros enxertado (o segmento novo do P-91, a tabela da sinopse
 do P-86.1) e bugs ainda sem causa (puzzle das ruínas, "depois da secret dungeon"). Decompilar a
 partir delas misturaria isso tudo com o jogo.
 
-⚠️ **O `EBOOT_dec_LIMPO.bin` só existe neste disco** (a pasta `eboot/` é ignorada pelo git). Se
-ele se perder, refazer o dump no PPSSPP e conferir o SHA-256 acima. Vale uma cópia de segurança.
+⚠️ **A cópia de referência do mantenedor (`EBOOT_dec_LIMPO.bin`) só existe na máquina dele** (nunca vai
+para o git). Se ela se perder, refazer o dump no PPSSPP e conferir o SHA-256 acima. Vale uma cópia de segurança.
 
 ## 2. O executável principal (`EBOOT.BIN`)
 

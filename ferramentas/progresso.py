@@ -11,7 +11,7 @@ GitHub Actions:
 
 Gera:
   progresso/progresso.json      os números
-  progresso/*.svg               badges (sem serviço externo: o repositório é privado)
+  progresso/*.svg               badges (gerados aqui, sem depender de serviço externo)
   README.md                     a seção entre <!-- PROGRESS:START --> e <!-- PROGRESS:END -->
 
     py -X utf8 ferramentas/progresso.py               # regenera tudo

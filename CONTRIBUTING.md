@@ -23,6 +23,9 @@ Portuguese, the maintainer's language. Issues, pull requests, commit messages an
 5. **Licence.** Everything in this repository is released under the [MIT licence](LICENSE); by
    sending a pull request you agree your contribution is released under it too. The game itself
    stays © Bandai Namco, which is why rule 1 exists.
+6. **Claim before you start.** Work is split into packages listed in [`TRABALHO.md`](TRABALHO.md).
+   Comment on a package's issue and wait to be assigned; the assignee is the lock. Small things (up to
+   20 names outside claimed packages, documentation fixes) need no claim.
 
 ## Setup
 
@@ -63,7 +66,8 @@ G ghidra RM3 -process EBOOT.elf -noanalysis -scriptPath ghidra/scripts \
     -postScript Rm3AplicaRotulos.java simbolos/eboot.csv -postScript Rm3Relatorio.java
 ```
 
-The report should show about 18,255 functions and 1,067 or more verified names. Open the project in
+The report should show about 18,255 functions in total (import stubs included; the README's
+*Progress* counts only `.text`) and 1,067 or more verified names. Open the project in
 the GUI with `ghidraRun`.
 
 ### 3. Linux toolchain (for compiling and matching)
@@ -106,29 +110,38 @@ bash experimentos/compilador/testa_compiladores.sh experimentos/compilador/ltc s
 
 ## What you can work on now
 
-We are in **phase 1** (mapping the binary). Good first tasks, from easiest to hardest:
+We are in **phase 1** (mapping the binary). **All available work is in [`TRABALHO.md`](TRABALHO.md)**,
+split into packages with an ID, a scope and a definition of done; this page doesn't repeat the list.
+Good places to start:
 
-1. **Name functions in Ghidra.** Pick an area (a menu, a file format, the text engine around the
-   `sceFont*` imports, a subsystem reachable from a known string), understand what functions do, and
-   rename them. Then share the names (see below). Names with evidence (a string, a call from a named
-   function, the PPSSPP debugger) are the most useful.
-2. **Identify more library code.** The game links Sony SDK libraries and TomsFastMath that are not
-   matched yet. A prebuilt library or a public source that matches byte-for-byte gives names for free:
-   use `experimentos/compilador/casa_biblioteca.sh` / `casa_libs_sony.sh` as models.
-3. **Find the compiler flags of the game's own C++.** Decompile a few small game functions (with
-   Ghidra or `m2c`) into C++, and compile them with `psp-g++` 1.7.1 at `-O2`/`-O3`/`-Os` until one
-   matches (`ferramentas/compara_funcao.py`). The first one that matches is a big step.
-4. **The `ext`/`ins` problem.** The original compiler emits Allegrex `ext`/`ins` where GCC 3.3.3 does
-   not (1.6% of game functions). Finding a newer Sony psp-gcc, or patching 3.3.3 to emit them, unblocks
-   those functions.
-5. **Battle modules.** Import the 153 `battle_prx` modules into Ghidra and link their imports to the
-   EBOOT exports (`EXP_ALFASYSTEM`).
+- **Naming an area of the game** (T-20 to T-31): pick an area by its anchor (an import, a source
+  path), understand what its functions do, and name them following [`CONVENTIONS.md`](CONVENTIONS.md).
+  Names with evidence (a string, a call from a named function, the PPSSPP debugger) are the most useful.
+- **Free names from dictionaries and libraries** (T-06 to T-10): a prebuilt library or a public source
+  that matches byte-for-byte gives names for free; `experimentos/compilador/casa_biblioteca.sh` and
+  `casa_libs_sony.sh` are the models.
+- **Tooling and CI** (T-40, T-42, T-43): small, well defined, and they make everyone's work smoother.
+- **Compiler research** (T-01 flags of the game's C++, T-02 `ext`/`ins`): the critical path. One owner
+  each; read the package issue first.
 
-Before starting anything larger than an afternoon, **open a "Claim" issue** so two people don't do the
-same work.
+**Phase 2 (the `splat` configuration and the byte-identical build) is done by the maintainer only.**
+Please don't start one of your own: two incompatible configurations would split the project. After
+phase 2, the work becomes decompiling whole compilation units, claimed the same way.
 
-When phase 2 starts (a build that reassembles the EBOOT byte-for-byte), the main task becomes
-decompiling functions one by one, checked with objdiff. This file will be updated then.
+### How to claim
+
+Comment on the package's issue; the maintainer assigns you and sets `status: claimed`. A claim lasts 14
+days, renewable with a progress comment; at most 2 packages per person. The full rules are in
+[`TRABALHO.md`](TRABALHO.md#how-to-take-a-package). For work that isn't listed, open a **Propose work**
+issue.
+
+### Where to talk
+
+- Questions, ideas, "is anyone looking at X?":
+  [Discussions](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/discussions) (Q&A,
+  Ideas). Maintainer announcements go there too.
+- Issues are for work packages, findings ("Finding" form), tooling problems ("Tooling problem") and
+  work proposals ("Propose work").
 
 ## Sharing names from Ghidra
 
@@ -151,29 +164,34 @@ The Ghidra project is local, so names travel through `simbolos/nomes_manuais.csv
    ```
 5. Others get your names with `git pull` and the `Rm3AplicaRotulos` command from the setup.
 
-Naming conventions:
+Until packages T-40 and T-41 are done, every naming pull request regenerates the same generated files
+(`simbolos/eboot.csv`, the README progress section, badges, `progresso/`), so two open pull requests
+will conflict there. Don't resolve those conflicts by hand: merge `main` into your branch and run the two
+commands of step 4 again.
 
-- English, descriptive. Keep library names exactly as the library has them.
-- For game classes, follow the original style seen in the binary when known (`cStMBModel`,
-  `FontCache`, files under `src/sys/...`, `src/tow/...`).
-- Only commit names you are reasonably sure of; put doubts in the pull request description.
-- A manual name never replaces a verified one (Sony import, libc SHA-1, byte-identical match):
-  `rotulos_eboot.py` warns and keeps the verified name.
+Naming conventions (which name wins, library names, `Class::method`, `Area_VerbObject`, the list of
+areas) are in [`CONVENTIONS.md`](CONVENTIONS.md).
 
 ## Pull requests
 
-1. Create a branch from `main`, keep the change focused, and open a pull request using the template.
-2. Before pushing, run:
+1. `main` is protected: every change arrives by pull request, the CI check must pass, and pull requests
+   are **squash-merged**, so the title becomes the commit. Write it as the summary of the change, with
+   the package first: `T-20: name 40 text-drawing functions`.
+2. Branch from `main` with the package ID first (`t20-text-names`). One package per pull request; link
+   its issue in the description (`Part of #NN`, or `Closes #NN` when it finishes the package). Use the
+   template.
+3. Before pushing, run:
    ```
    python3 ferramentas/nomes_manuais.py --verificar
    python3 ferramentas/progresso.py --verificar
    ```
    CI runs the same checks and fails if the progress section or the names file is out of date.
-3. If your change moves a number (names, matches), run `ferramentas/progresso.py --registrar` and
-   commit the result, so the history shows it.
-4. New tools go in `ferramentas/` (Python 3, standard library only; anything that writes files is a
+4. If your change moves a number (names, matches), run `ferramentas/progresso.py --registrar` and
+   commit the result, so the history shows it (until T-41 makes this automatic).
+5. New tools go in `ferramentas/` (Python 3, standard library only; anything that writes files is a
    dry run unless given an explicit flag). New Ghidra scripts go in `ghidra/scripts/`.
-5. Findings go in `docs/DESCOBERTAS.md` (next `P-NN`), with how they were verified.
+6. Findings go in `docs/DESCOBERTAS.md` as a **`P-NOVO`** entry (format in
+   [`CONVENTIONS.md`](CONVENTIONS.md#findings-docsdescobertasmd)); the number is given after merging.
 
 ## How progress is measured
 

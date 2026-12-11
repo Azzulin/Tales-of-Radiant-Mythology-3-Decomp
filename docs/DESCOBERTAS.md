@@ -3,7 +3,8 @@
 Uma entrada por descoberta, numerada em sequência com o log do projeto de tradução (`P-NN`): as
 entradas P-01 a P-97 são do projeto de tradução e ficam lá; **da P-98 em diante, a fonte é este
 arquivo**. Cada entrada diz **como foi verificada** e como reproduzir. Uma descoberta entra aqui no
-mesmo commit em que é feita.
+mesmo commit em que é feita; num pull request ela entra como **`P-NOVO`** e o número é dado depois
+do merge, para dois PRs abertos não disputarem o mesmo (`CONVENTIONS.md`).
 
 Status: ✅ verificado · ⚠️ não verificado · 🔬 em teste. Corrigir uma entrada antiga é uma entrada
 nova (ou uma nota "Correção ao P-NN"), nunca apagar.

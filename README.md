@@ -9,9 +9,10 @@ A **matching decompilation** of *Tales of the World: Radiant Mythology 3* (PSP, 
 and finally translated without the limits of the original binary.
 
 > **Status: early.** We are mapping the binary (phase 1). The compiler is identified, 754 library
-> functions are matched byte-for-byte, and 1,067 functions have verified names (including the 238
-> system imports), but **no game code has been decompiled yet**. This is the
-> right time to help shape the project: see [CONTRIBUTING.md](CONTRIBUTING.md).
+> functions are matched byte-for-byte, and 1,067 functions have verified names (829 in `.text`, counted
+> below, plus the 238 system import stubs), but **no game code has been decompiled yet**. This is the
+> right time to help shape the project: see [CONTRIBUTING.md](CONTRIBUTING.md) and the open work
+> packages in [TRABALHO.md](TRABALHO.md).
 
 **This repository contains no game data.** You need your own copy of the Japanese game and a
 decrypted dump of its `EBOOT.BIN` (see [Getting started](#getting-started)).
@@ -75,7 +76,7 @@ is out of date. History is kept in [`progresso/historico.csv`](progresso/histori
 
 | | |
 |---|---|
-| Main executable | `EBOOT.BIN`: fixed-address ELF at `0x08804000`, no relocations, 3.26 MB of code, ~17,900 functions |
+| Main executable | `EBOOT.BIN`: fixed-address ELF at `0x08804000`, no relocations, 3.26 MB of code, about 17,900 functions (exact count: *Progress* above) |
 | Battle modules | 153 relocatable PRX (`battle_prx/*.prx`), 6.9 MB of code, ~30,000 functions; not imported yet |
 | Language | C++ (game code compiled without exceptions) plus C libraries |
 | Compiler | **Sony psp-gcc, GCC 3.3.3 (Allegrex), package 1.7.1**, flags **`-O3 -G0`** for third-party C. The game declares SDK 6.03 and compiler `0x00030306` (3.3.6); the original compiler also emits Allegrex `ext`/`ins`, which 3.3.3 does not (affects 1.6% of game functions). Flags for the game's own C++: not measured yet |
@@ -104,6 +105,14 @@ Full instructions: [CONTRIBUTING.md](CONTRIBUTING.md). In short:
 3. Set up Ghidra 12.2 + [ghidra-allegrex](https://github.com/kotcrab/ghidra-allegrex) and the Linux
    toolchain (Sony psp-gcc 1.3.1/1.7.1 from decomp.me, splat, objdiff).
 
+## How work is organized
+
+- Everything that can be worked on is a **package** (`T-NN`) in [TRABALHO.md](TRABALHO.md). Claim one
+  by commenting on its issue; the assignee is the lock, so two people never do the same thing.
+- Names, types, findings and pull requests follow [CONVENTIONS.md](CONVENTIONS.md).
+- Questions and ideas: [Discussions](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/discussions).
+- `main` is protected: changes arrive by pull request, CI must pass, and pull requests are squash-merged.
+
 ## Repository layout
 
 ```
@@ -113,6 +122,8 @@ simbolos/               shared symbol data: eboot.csv (labels), funcoes_ghidra.c
 experimentos/compilador/  compiler identification: harness, minimal libc headers, results
 progresso/              generated progress data and badges
 docs/                   findings log
+TRABALHO.md             work packages (what's open, who has what)
+CONVENTIONS.md          naming and contribution conventions
 base/  ghidra/RM3.*     local only (game data / Ghidra project), never committed
 ```
 

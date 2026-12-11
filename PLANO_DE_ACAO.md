@@ -31,6 +31,11 @@ ganha escritor.
 | D3 | *Matching* (recompila byte a byte) em vez de funcional | adotado como padrão (é o padrão da comunidade e o único que prova); revisável se o compilador não for identificado |
 | D4 | Em que marco a tradução começa (§5) | **a decidir**. Sugestão: no marco M2, porque é o que a tradução precisa |
 | D5 | Port: recompilação estática ou a partir da decomp | a decidir na Fase 4 |
+| D6 | Língua: coordenação em inglês (`README`, `CONTRIBUTING`, `TRABALHO`, `CONVENTIONS`, issues, rótulos); documentos de trabalho em português | **decidido pelo mantenedor, 11/12/2026** (`ORGANIZACAO.md` §2.9) |
+| D7 | Trabalho por pacote `T-NN`; reserva = *assignee* da issue; 14 dias renováveis, liberação depois de mais 7; 2 por pessoa; até 20 nomes sem reserva | **decidido pelo mantenedor, 11/12/2026** (`ORGANIZACAO.md` §2.2) |
+| D8 | Canal de conversa: GitHub Discussions | **decidido pelo mantenedor, 11/12/2026** |
+| D9 | Arquivos gerados (seção do README, badges, JSON, histórico, número `P-NN`) feitos por um *workflow* no `main`, não pelos PRs | **decidido pelo mantenedor, 11/12/2026**; vale quando o T-40/T-41 entrarem |
+| D10 | `main` protegido (PR obrigatório, CI obrigatório, só *squash*); o mantenedor passa por PR para símbolos e código, commit direto só para documentação e emergência | **decidido pelo mantenedor, 11/12/2026**; *ruleset* ativo |
 
 ## 3. Princípios
 
@@ -38,8 +43,8 @@ ganha escritor.
 2. **Prova por reconstrução:** uma função só conta como decompilada quando recompila **idêntica**; o
    projeto só conta como íntegro quando o build inteiro dá o SHA-256 do ELF limpo.
 3. **Original só em `rb`.** Toda escrita em cópia, com flag explícita.
-4. **Toda descoberta vira registro na hora** (`../PROJETO CLAUDE RM 3/RM3/PADROES_DESCOBERTOS.md`,
-   `P-NN`), com o jeito de reproduzir. Toda ferramenta nasce em `ferramentas/`.
+4. **Toda descoberta vira registro na hora** em `docs/DESCOBERTAS.md` (no PR como `P-NOVO`, numerada
+   depois do merge; P-01 a P-97 ficam no projeto de tradução), com o jeito de reproduzir. Toda ferramenta nasce em `ferramentas/`.
 5. **Nenhum dado do jogo no git:** nem ISO, nem EBOOT, nem PRX, nem asm/dados extraídos. Quem clona
    traz a própria ISO e o próprio dump (*bring your own disc*).
 6. **O projeto de tradução fica congelado na `en35`** e continua sendo o único jeito de gerar uma ISO
@@ -59,10 +64,8 @@ ganha escritor.
       `splat64` 0.50.1, `spimdisasm` 1.43.0, `rabbitizer` 1.16.2, `m2c`; em `~/rm3-toolchain/`:
       `objdiff-cli` 3.8.3, psp-gcc **1.3.1** e **1.7.1** da Sony (GCC 3.3.3 + Allegrex, **com C++** e
       binutils; vindos do decomp.me, sem hash publicado: SHA-256 registrado em
-      `_downloads/SHA256SUMS.decompme`) e psp-gcc **4.0.4a** (só C). **Falta o mantenedor rodar**
-      (o `sudo` pede senha): `sudo apt install -y build-essential ninja-build
-      binutils-mipsel-linux-gnu libc6-i386 lib32stdc++6`. Sem o `libc6-i386`, os psp-gcc 1.x
-      (binários de 32 bits) não executam.
+      `_downloads/SHA256SUMS.decompme`) e psp-gcc **4.0.4a** (só C). Os psp-gcc 1.x são binários de 32 bits:
+      sem o `libc6-i386` não executam (a lista de pacotes do `apt` está no `CONTRIBUTING.md`).
 - [x] 0.4 `ferramentas/base_prepara.py`: confere o hash do dump do PPSSPP, grava `base/EBOOT.elf`
       (cortado no `elf_size`), extrai da ISO os 153 `battle_prx` e o `browser.prx` para `base/prx/`,
       e grava um manifesto com o SHA-256 de cada arquivo. É a entrada de todas as outras fases.
@@ -76,7 +79,8 @@ ganha escritor.
 
 - [~] 1.1 Projeto Ghidra (headless, por script, reproduzível): EBOOT + 153 `battle_prx` +
       `browser.prx`, cada módulo no endereço em que o jogo o carrega (anotar pelo PPSSPP).
-      **EBOOT feito** (`ghidra/RM3.gpr`, 17.057 funções na análise automática); módulos pendentes.
+      **EBOOT feito** (`ghidra/RM3.gpr`; 17.057 funções só com a análise automática, antes dos
+      rótulos; a contagem atual está no README); módulos pendentes (T-04).
 - [~] 1.2 **Nomes de graça**, cada fonte num script que diz quantos nomes deu
       (`ferramentas/rotulos_eboot.py` → `simbolos/eboot.csv` → `Rm3AplicaRotulos.java`):
   - `sceLibc`: 469 funções por SHA-1 de nome (**170 resolvidas**; ampliar o dicionário);
@@ -180,7 +184,7 @@ Com o código do texto em C (M2), os limites deixam de ser paredes e passam a se
 | **Escala**: ~46 mil funções (16–20 mil no EBOOT, ~30 mil nos módulos). Um projeto de tamanho parecido ao EBOOT (LBP) está em 37,5% | marcos M0–M5 medidos; a tradução não precisa esperar o M5 (D4) |
 | Jurídico (repositório público desde 11/12/2026; a Bandai Namco já derrubou uma recomp de PSP por DMCA) | nenhum dado do jogo no git, nem no histórico (regra 1 do `CONTRIBUTING.md`); cada um traz o próprio disco; projeto sem fins comerciais |
 | Compilador não identificado | tentar mais versões e flags; em último caso, decomp funcional nos subsistemas que precisam (revisar D3) |
-| Perder o `EBOOT_dec_LIMPO.bin` (só existe neste disco) | Fase 0.5; refazer o dump no PPSSPP e conferir o hash |
+| Perder o `EBOOT_dec_LIMPO.bin` (só existe na máquina do mantenedor) | Fase 0.5; refazer o dump no PPSSPP e conferir o hash |
 | Módulos carregados em tempo de execução | cada `battle_prx` é um programa Ghidra próprio, no endereço observado no PPSSPP |
 | A tradução parada por muito tempo | a `en35` continua jogável e publicada; nada do projeto de tradução é apagado |
 
@@ -189,10 +193,13 @@ Com o código do texto em C (M2), os limites deixam de ser paredes e passam a se
 Feito: Fase 0 inteira (0.5, a cópia de segurança, é com o mantenedor); 1.1 para o EBOOT; 1.2 para
 importações, libc, exportações, FDE e bibliotecas; **1.4: compilador identificado** (P-101).
 
-1. **Flags do C++ do jogo:** escolher 5 a 10 funções pequenas do jogo (folhas, sem `ext`/`ins`),
+1. **Flags do C++ do jogo (T-01):** escolher 5 a 10 funções pequenas do jogo (folhas, sem `ext`/`ins`),
    decompilar com `m2c`/Ghidra para C++, e compilar com `psp-g++` 1.7.1 em `-O2`/`-O3`/`-Os` até casar.
-2. **`ext`/`ins` (1,6%):** procurar um psp-gcc da Sony mais novo (SDK 6.x, "3.3.6"); se não existir,
+2. **`ext`/`ins` (1,6%, T-02):** procurar um psp-gcc da Sony mais novo (SDK 6.x, "3.3.6"); se não existir,
    avaliar recriar o padrão no GCC 3.3.3 a partir da recriação do patch 1.7.1 (krystalgamer/psp-gcc-1.7.1).
-3. **Fase 1.5:** usar as bibliotecas casadas e os 42 construtores para cortar o `.text` em unidades
+3. **Fase 1.5 (T-03):** usar as bibliotecas casadas e os 42 construtores para cortar o `.text` em unidades
    de compilação (base do `splat` da Fase 2).
-4. Fase 1.1 restante: os 153 `battle_prx` no Ghidra.
+4. Fase 1.1 restante: os 153 `battle_prx` no Ghidra (T-04).
+
+T-01, T-02 e T-04 são pacotes abertos a contribuidores (`TRABALHO.md`): antes de começar um deles, o
+mantenedor também se atribui na issue, como qualquer um (`ORGANIZACAO.md` §2.2).

@@ -7,6 +7,9 @@ Fontes, cada uma marcada na coluna `fonte`:
   libc_sha1   exportações da sceLibc cujo NID bate com o SHA-1 de um nome da libc
   exp_alfa    exportações de EXP_ALFASYSTEM (a API dos módulos de batalha): endereço exato, sem nome
   eh_frame    início e tamanho exatos pelas FDE do .eh_frame (só cria função, não dá nome)
+  manual      nome dado à mão por quem contribui (simbolos/nomes_manuais.csv, via
+              ghidra/scripts/Rm3ExportaNomes.java + ferramentas/nomes_manuais.py). Substitui nome
+              provisório; nunca substitui nome verificado (avisa)
   casado_<lib>  função idêntica byte a byte a uma função de biblioteca compilada (Fase 1.4:
               experimentos/compilador/resultados/*.csv). Só entra casamento 1:1 (um nome, um
               endereço). Numa exportação da sceLibc ainda sem nome, o nome casado só entra se o
@@ -164,6 +167,23 @@ def main():
                 conflitos += 1
         else:
             linhas[va] = [nome, 'func', tam, f'casado_{lib}']
+    # nomes dados à mão: substituem provisórios, nunca nomes verificados
+    manuais = os.path.join(RAIZ, 'simbolos', 'nomes_manuais.csv')
+    n_manuais = 0
+    if os.path.exists(manuais):
+        with open(manuais, encoding='utf-8') as fh:
+            for r in csv.DictReader(fh):
+                va, nome = int(r['vaddr'], 16), r['nome']
+                if va not in linhas:
+                    linhas[va] = [nome, 'func', 0, 'manual']
+                    n_manuais += 1
+                    continue
+                atual, tipo, tam_atual, fonte = linhas[va]
+                if atual.startswith(provisorio) or fonte in ('eh_frame', 'libc_sem_nome'):
+                    linhas[va] = [nome, tipo, tam_atual, 'manual']
+                    n_manuais += 1
+                elif atual != nome:
+                    print(f'  aviso: nome manual {nome} em 0x{va:08X} ignorado; o nome verificado é {atual}')
     txt = elf.secoes['.text']
     fora = 0
     for ini, tam in fdes(elf):
@@ -188,6 +208,7 @@ def main():
         print(f'  {k:20s} {cont[k]}')
     if fora:
         print(f'  ({fora} FDE fora do .text ignoradas)')
+    print(f'  nomes manuais aplicados: {n_manuais}')
     print(f'  casamentos: {confirmados} exportações da sceLibc nomeadas e confirmadas pelo NID; '
           f'{conflitos} conflitos (mantido o nome anterior)')
     return 0

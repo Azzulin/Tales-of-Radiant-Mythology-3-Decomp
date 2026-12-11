@@ -12,6 +12,7 @@ import java.util.*;
 
 import ghidra.app.cmd.function.CreateFunctionCmd;
 import ghidra.app.script.GhidraScript;
+import ghidra.app.util.NamespaceUtils;
 import ghidra.program.model.address.*;
 import ghidra.program.model.listing.*;
 import ghidra.program.model.symbol.*;
@@ -43,7 +44,8 @@ public class Rm3AplicaRotulos extends GhidraScript {
 				long tam = Long.parseLong(c[3]);
 				boolean provisorio = nome.startsWith("FUN_") || nome.startsWith("alfa_") ||
 					nome.startsWith("prx_") || nome.matches("libc_[0-9A-F]{8}");
-				SourceType src = provisorio ? SourceType.ANALYSIS : SourceType.IMPORTED;
+				SourceType src = fonte.equals("manual") ? SourceType.USER_DEFINED
+						: provisorio ? SourceType.ANALYSIS : SourceType.IMPORTED;
 
 				if (tipo.equals("dado")) {
 					createLabel(a, nome, true, src);
@@ -102,7 +104,15 @@ public class Rm3AplicaRotulos extends GhidraScript {
 				}
 				if (!nome.startsWith("FUN_")) {
 					SourceType atual = f.getSymbol().getSource();
-					if (atual != SourceType.USER_DEFINED) {
+					if (atual != SourceType.USER_DEFINED || src == SourceType.USER_DEFINED) {
+						// "Classe::metodo" vira o namespace Classe + o nome metodo
+						int k = nome.lastIndexOf("::");
+						if (k > 0) {
+							Namespace ns = NamespaceUtils.createNamespaceHierarchy(
+								nome.substring(0, k), null, currentProgram, src);
+							f.setParentNamespace(ns);
+							nome = nome.substring(k + 2);
+						}
 						f.setName(nome, src);
 						nomeadas++;
 					}

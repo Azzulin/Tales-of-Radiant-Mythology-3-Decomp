@@ -1,0 +1,25 @@
+name: Claim work
+description: Say what you are going to work on, so two people don't do the same thing.
+title: "[Claim] "
+labels: ["claim"]
+body:
+  - type: input
+    id: area
+    attributes:
+      label: Area
+      description: Address range, function, subsystem or task from CONTRIBUTING.md ("What you can work on now").
+      placeholder: "e.g. text engine around sceFontGetCharGlyphImage (0x08B20100), or task 3: C++ flags"
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: What you plan to do
+      description: Naming, library matching, compiler research, decompiling... and how you will verify it.
+    validations:
+      required: true
+  - type: input
+    id: time
+    attributes:
+      label: Expected time
+      placeholder: "e.g. one week"

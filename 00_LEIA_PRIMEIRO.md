@@ -15,8 +15,10 @@ psp-gcc no WSL) quebra com espaço no caminho.
 
 1. `LEVANTAMENTO.md`: o que foi medido no EBOOT, nos módulos de batalha e na tradução existente.
 2. `PLANO_DE_ACAO.md`: as fases, as decisões pendentes e o que fazer agora.
-3. Para os formatos de dados e tudo o que já se sabe do jogo:
-   `../PROJETO CLAUDE RM 3/RM3/PADROES_DESCOBERTOS.md` (P-98 = este levantamento).
+3. `docs/DESCOBERTAS.md`: o log de descobertas da decomp (P-98 em diante). Os formatos de dados e o
+   que veio antes (P-01 a P-97) estão em `../PROJETO CLAUDE RM 3/RM3/PADROES_DESCOBERTOS.md`.
+4. Para quem chega de fora: `README.md` (em inglês, com o progresso) e `CONTRIBUTING.md` (regras,
+   instalação, tarefas abertas, como mandar trabalho).
 
 ## Regras
 
@@ -24,7 +26,10 @@ psp-gcc no WSL) quebra com espaço no caminho.
   (MD5 `5D63D165…`). **Nunca** um `EBOOT_dec_enNN.bin` nem uma ISO `enNN`.
 - **Nenhum dado do jogo entra no git** (ISO, EBOOT, PRX, asm/dados extraídos). O `.gitignore` daqui
   bloqueia isso; o repositório público da tradução ignora esta pasta inteira.
-- Ferramenta nova nasce em `ferramentas/`. Descoberta nova vai para `PADROES_DESCOBERTOS.md` na hora.
+- Ferramenta nova nasce em `ferramentas/`. Descoberta nova vai para `docs/DESCOBERTAS.md` (próximo
+  `P-NN`) no mesmo commit.
+- Número que mudou (nomes, casamentos) → `py -X utf8 ferramentas/progresso.py --registrar` e commit
+  do resultado. O CI confere.
 - Python: `py -X utf8 <script>` (o `python` do PATH é o atalho da Microsoft Store).
 
 ## Ambiente (portátil, fora do repositório)
@@ -64,8 +69,14 @@ rm3-decomp/
   00_LEIA_PRIMEIRO.md     este arquivo
   LEVANTAMENTO.md         fatos medidos
   PLANO_DE_ACAO.md        fases e decisões
-  ferramentas/            scripts nossos: base_prepara, eboot_levantamento, nids_ppsspp, rotulos_eboot
-  simbolos/               versionado: nids_ppsspp_v1.20.4.csv e eboot.csv (endereço, nome, origem)
+  README.md, CONTRIBUTING.md   para quem chega de fora (inglês); .github/ = CI, modelos de issue e PR
+  ferramentas/            scripts nossos: base_prepara, eboot_levantamento, nids_ppsspp, rotulos_eboot,
+                          compara_funcao, casa_objeto, nomes_manuais, progresso
+  simbolos/               versionado: nids_ppsspp_v1.20.4.csv, eboot.csv (endereço, nome, origem),
+                          funcoes_ghidra.csv (lista do Ghidra), nomes_manuais.csv (nomes dados à mão)
+  experimentos/compilador/  identificação do compilador (P-101); ver o LEIA-ME de lá
+  progresso/              gerado por ferramentas/progresso.py: JSON, badges, histórico
+  docs/DESCOBERTAS.md     log de descobertas (P-98 em diante)
   base/                   (ignorado) gerada por ferramentas/base_prepara.py: EBOOT.elf limpo,
                           153 battle_prx, module/*.prx e MANIFESTO.tsv com os SHA-256
   ghidra/                 projeto Ghidra (ignorado); ghidra/scripts/ é versionado

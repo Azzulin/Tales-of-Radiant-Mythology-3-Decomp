@@ -54,7 +54,7 @@ ganha escritor.
 - [x] 0.1 Repositório próprio e privado, com `.gitignore` que bloqueia dado do jogo.
 - [x] 0.2 Ambiente portátil em `D:\Decomp\toolchain\` (nada instalado no sistema): JDK 25 ·
       Ghidra 12.2 · `ghidra-allegrex` v21.6 (compilada para o 12.2). Hashes conferidos.
-- [ ] 0.3 Ambiente Linux no WSL (Ubuntu 26.04). **Já instalado, sem `sudo`:** venv `~/rm3-venv` com
+- [x] 0.3 Ambiente Linux no WSL (Ubuntu 26.04). Pacotes do `apt` instalados pelo mantenedor em 11/12/2026. **Sem `sudo`:** venv `~/rm3-venv` com
       `splat64` 0.50.1, `spimdisasm` 1.43.0, `rabbitizer` 1.16.2, `m2c`; em `~/rm3-toolchain/`:
       `objdiff-cli` 3.8.3, psp-gcc **1.3.1** e **1.7.1** da Sony (GCC 3.3.3 + Allegrex, **com C++** e
       binutils; vindos do decomp.me, sem hash publicado: SHA-256 registrado em
@@ -73,10 +73,10 @@ ganha escritor.
 
 **Objetivo:** o máximo de nomes e fronteiras antes de decompilar qualquer função à mão.
 
-- [ ] 1.1 Projeto Ghidra (headless, por script, reproduzível): EBOOT + 153 `battle_prx` +
+- [~] 1.1 Projeto Ghidra (headless, por script, reproduzível): EBOOT + 153 `battle_prx` +
       `browser.prx`, cada módulo no endereço em que o jogo o carrega (anotar pelo PPSSPP).
       **EBOOT feito** (`ghidra/RM3.gpr`, 17.057 funções na análise automática); módulos pendentes.
-- [ ] 1.2 **Nomes de graça**, cada fonte num script que diz quantos nomes deu
+- [~] 1.2 **Nomes de graça**, cada fonte num script que diz quantos nomes deu
       (`ferramentas/rotulos_eboot.py` → `simbolos/eboot.csv` → `Rm3AplicaRotulos.java`):
   - `sceLibc`: 469 funções por SHA-1 de nome (**170 resolvidas**; ampliar o dicionário);
   - importações da Sony pelo banco de NIDs: **feito, 238/238** (`ferramentas/nids_ppsspp.py`);
@@ -132,7 +132,14 @@ Ordem (cada grupo vira um marco):
 | M4 | os 153 `battle_prx`, começando pelo código repetido medido em 1.3 | casa uma vez, vale para vários módulos |
 | M5 | 100%: EBOOT e módulos inteiros em C, ainda idênticos | |
 
-Métrica publicada a cada sessão: % de funções e % de bytes casados, por marco.
+Métrica publicada a cada sessão: % de funções e % de bytes casados, por marco
+(`ferramentas/progresso.py`, seção do README).
+
+- [ ] M1 bibliotecas abertas e camada de sistema
+- [ ] M2 texto e UI, leitores de formato, carregador do `namco.bdi`
+- [ ] M3 o resto do EBOOT
+- [ ] M4 os 153 `battle_prx`
+- [ ] M5 100%, EBOOT e módulos idênticos
 
 ### Fase 4 — Port e mod (opcional; pode correr em paralelo à Fase 3)
 

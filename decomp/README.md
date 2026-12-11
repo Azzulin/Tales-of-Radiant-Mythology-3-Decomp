@@ -147,7 +147,7 @@ How data is placed (P-106 in `docs/FINDINGS.md`, package T-61):
 - **Third-party sources.** They are compiled under the path their own build used, because `__FILE__`
   ends up in `.rodata`: LibTomCrypt sees `src/misc/zeromem.c` (`psp_cc.sh --nome`).
 
-**`float` constants and static constructors** (P-NOVO, package T-62):
+**`float` constants and static constructors** (P-107, package T-62):
 - **`float` and `double` constants** (`.rodata.cst4`/`.cst8`) stay where the original has them, in the
   assembly `.rodata`. The original linker merged equal constants across files, so a file's
   constant may live in a much earlier file. After compiling, `tools/elf_cst_abs.py` reads the

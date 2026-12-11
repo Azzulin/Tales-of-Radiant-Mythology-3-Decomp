@@ -479,7 +479,7 @@ python3 decomp/configure.py && ninja -C decomp
 ~/rm3-toolchain/bin/objdiff-cli report generate -p decomp -o /tmp/report.json
 ```
 
-## P-NOVO — Constantes `float` e construtores estáticos no build: 34 funções em C/C++, EBOOT idêntico; o GCC 3.3 não separa inicializador de agregado  ✅ 11/12/2026
+## P-107 — Constantes `float` e construtores estáticos no build: 34 funções em C/C++, EBOOT idêntico; o GCC 3.3 não separa inicializador de agregado  ✅ 11/12/2026
 
 Pacote T-62. Entram 5 funções do jogo, e o build segue idêntico com **31 arquivos e 34 funções em C/C++**
 (19 do jogo, 15 da LibTomCrypt); o objdiff dá 34/34 a 100%.

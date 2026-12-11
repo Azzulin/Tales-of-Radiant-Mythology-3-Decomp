@@ -33,6 +33,10 @@ psp-gcc no WSL) quebra com espaço no caminho.
 `Ghidra/Extensions/` e `support/launch.properties` apontando para o JDK 25). Nada instalado no sistema.
 Os zips originais e os hashes conferidos ficam em `toolchain\_downloads\`.
 
+No **WSL (Ubuntu)**: `~/rm3-venv` (splat, spimdisasm, rabbitizer, m2c) e `~/rm3-toolchain/`
+(`bin/objdiff-cli`, `psp-gcc-1.3.1`, `psp-gcc-1.7.1`, `psp-gcc-4.0.4a`, downloads e hashes em
+`_downloads/`). Pacotes que precisam de `sudo`: ver PLANO 0.3.
+
 ## Do zero
 
 ```

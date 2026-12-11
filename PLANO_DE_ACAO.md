@@ -54,10 +54,14 @@ ganha escritor.
 - [x] 0.1 Repositório próprio e privado, com `.gitignore` que bloqueia dado do jogo.
 - [x] 0.2 Ambiente portátil em `D:\Decomp\toolchain\` (nada instalado no sistema): JDK 25 ·
       Ghidra 12.2 · `ghidra-allegrex` v21.6 (compilada para o 12.2). Hashes conferidos.
-- [ ] 0.3 Ambiente Linux no WSL (Ubuntu 26.04 já existe, com Python 3.14; **falta o mantenedor
-      rodar o `apt`**, porque o `sudo` pede senha): Python, `splat64[mips]`, `spimdisasm`,
-      `rabbitizer`, `m2c`, `objdiff`, binutils MIPS (`mipsel-linux-gnu`) e os psp-gcc reconstruídos
-      (4.0.4a e 1.7.1) para a identificação da Fase 1.
+- [ ] 0.3 Ambiente Linux no WSL (Ubuntu 26.04). **Já instalado, sem `sudo`:** venv `~/rm3-venv` com
+      `splat64` 0.50.1, `spimdisasm` 1.43.0, `rabbitizer` 1.16.2, `m2c`; em `~/rm3-toolchain/`:
+      `objdiff-cli` 3.8.3, psp-gcc **1.3.1** e **1.7.1** da Sony (GCC 3.3.3 + Allegrex, **com C++** e
+      binutils; vindos do decomp.me, sem hash publicado: SHA-256 registrado em
+      `_downloads/SHA256SUMS.decompme`) e psp-gcc **4.0.4a** (só C). **Falta o mantenedor rodar**
+      (o `sudo` pede senha): `sudo apt install -y build-essential ninja-build
+      binutils-mipsel-linux-gnu libc6-i386 lib32stdc++6`. Sem o `libc6-i386`, os psp-gcc 1.x
+      (binários de 32 bits) não executam.
 - [x] 0.4 `ferramentas/base_prepara.py`: confere o hash do dump do PPSSPP, grava `base/EBOOT.elf`
       (cortado no `elf_size`), extrai da ISO os 153 `battle_prx` e o `browser.prx` para `base/prx/`,
       e grava um manifesto com o SHA-256 de cada arquivo. É a entrada de todas as outras fases.
@@ -88,7 +92,10 @@ ganha escritor.
       normalizado). Decide se os 6,9 MB de batalha são 6,9 MB de trabalho ou bem menos.
 - [ ] 1.4 **Identificar o compilador e as flags:** padrões de código (prólogo, *delay slot*,
       `branch-likely`, CIE do `.eh_frame`) contra psp-gcc 3.3.3 / 4.0.x; compilar candidatos da libc
-      e da LibTomCrypt e comparar.
+      e da LibTomCrypt e comparar. Candidatos: Sony 1.3.1 e 1.7.1 (GCC 3.3.3, têm C++) e a família
+      4.0.x (o 4.0.4a pronto só tem C: para C++ seria preciso compilar o `cc1plus` pelo kit do LBP).
+      **Descartados:** Metrowerks (`mwccpsp`) e SNC, porque `.jcr`/`crtstuff` são do GCC. Pista já
+      medida: o jogo foi compilado **sem exceções**, a biblioteca C++ com.
 - [ ] 1.5 Mapa das unidades de compilação: ordem das funções no `.text`, construtores estáticos,
       caminhos de fonte (`sys/file/*`, `sys/gui/FontCache.cpp`...), fronteiras de biblioteca.
 

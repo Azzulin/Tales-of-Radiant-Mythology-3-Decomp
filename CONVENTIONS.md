@@ -69,10 +69,12 @@ first decompiled files already follow them.
   functions of one file must be neighbours, so a file ends just before a function that doesn't match
   yet. Work in progress can stay in the same `.cpp` inside `#ifdef NON_MATCHING`, which the build never
   defines. Such a pull request carries the `non-matching` label. Details: `decomp/README.md`.
-- **Linkage:** functions keep `splat`'s name (`func_XXXXXXXX`) with `extern "C"` until they are named.
-  A C++ member has a mangled name, so add an alias line to `decomp/undefined_syms.txt`
-  (`func_XXXXXXXX = <mangled name>;`). A vtable gets its `_ZTV…` symbol there too, 8 bytes before
-  the first slot.
+- **Linkage:** functions you define keep `splat`'s name (`func_XXXXXXXX`) with `extern "C"` until they
+  are named. A C++ member has a mangled name, so add an alias line to `decomp/undefined_syms.txt`
+  (`func_XXXXXXXX = <mangled name>;`). Names you only *use* (calls, a vtable, a global) need nothing:
+  the build reads their address from the original binary.
+- **Third-party code** (`src/lib/`) is the library's own source, unchanged, with its own headers in
+  `include/<library>/`. A library file enters the build only when every function in it matches.
 
 ## Findings (`docs/FINDINGS.md`)
 

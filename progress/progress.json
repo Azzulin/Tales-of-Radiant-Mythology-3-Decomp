@@ -2,13 +2,13 @@
   "eboot": {
     "functions": 17863,
     "named": 828,
-    "decompiled_functions": 12,
-    "decompiled_bytes": 588,
-    "matched_functions": 765,
-    "matched_bytes": 169588,
+    "decompiled_functions": 29,
+    "decompiled_bytes": 7312,
+    "matched_functions": 767,
+    "matched_bytes": 169612,
     "text_bytes": 3258372,
     "game_decompiled_pct": 0.02,
-    "matched_pct": 5.2,
+    "matched_pct": 5.21,
     "named_pct": 4.64
   },
   "regions": [
@@ -20,8 +20,8 @@
       "bytes": 2801600,
       "named": 1,
       "decompiled": [
-        12,
-        588
+        14,
+        612
       ],
       "sdk_matched": [
         0,
@@ -40,16 +40,16 @@
       "bytes": 115560,
       "named": 19,
       "decompiled": [
-        0,
-        0
+        15,
+        6700
       ],
       "sdk_matched": [
         0,
         0
       ],
       "third_party_matched": [
-        19,
-        7108
+        4,
+        408
       ]
     },
     {
@@ -125,7 +125,7 @@
     {
       "phase": 3,
       "title": "Function-by-function decompilation",
-      "done": 0,
+      "done": 1,
       "partial": 1,
       "open": 6
     },

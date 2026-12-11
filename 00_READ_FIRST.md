@@ -6,7 +6,7 @@ decompilado, a tradução por último.**
 
 | Pasta | O que é | Gera release? |
 |---|---|---|
-| `../PROJETO CLAUDE RM 3/` | a tradução: formatos, lotes, ferramentas, receita `iso_receita.py` | **sim**, é o caminho de release atual |
+| `../PROJETO CLAUDE RM 3/` | a tradução: formatos e lotes. Daqui a decomp aproveita **só o texto traduzido**, no fim (Fase 5); a `en35` e a receita `iso_receita.py` não são usadas (D12) | gerou a `en35`, que continua publicada; parado |
 | `rm3-decomp/` (esta) | engenharia reversa do código: Ghidra, decomp *matching*, port; a tradução entra no fim | ainda não |
 
 O nome desta pasta **não tem espaço de propósito**: o toolchain de decomp (splat, make/ninja,
@@ -26,7 +26,8 @@ psp-gcc no WSL) quebra com espaço no caminho.
 ## Regras
 
 - O binário de referência é **`EBOOT_dec_LIMPO.bin`** (SHA-256 `59ada394…`) e a ISO original
-  (MD5 `5D63D165…`). **Nunca** um `EBOOT_dec_enNN.bin` nem uma ISO `enNN`.
+  (MD5 `5D63D165…`). **Nunca** um `EBOOT_dec_enNN.bin` nem uma ISO `enNN`,
+  nem mesmo como referência para a tradução (D12).
 - **Nenhum dado do jogo entra no git** (ISO, EBOOT, PRX, asm/dados extraídos). O `.gitignore` daqui
   bloqueia isso; o repositório público da tradução ignora esta pasta inteira.
 - Ferramenta nova nasce em `tools/`. Descoberta nova vai para `docs/FINDINGS.md` no mesmo

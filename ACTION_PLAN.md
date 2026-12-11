@@ -29,7 +29,7 @@ ganha escritor.
 | D1 | Ordem: decompilar primeiro, traduzir no fim | **decidido pelo mantenedor, 11/12/2026** |
 | D2 | Repositório próprio, separado do público da tradução | **decidido pelo mantenedor, 11/12/2026**. Criado **privado** (a Bandai Namco derrubou uma recompilação de PSP por DMCA em 03/12/2026). **Aberto ao público pelo mantenedor em 11/12/2026**, para receber contribuidores, ainda sem nenhuma função decompilada; licença MIT |
 | D3 | *Matching* (recompila byte a byte) em vez de funcional | adotado como padrão (é o padrão da comunidade e o único que prova); revisável se o compilador não for identificado |
-| D4 | Em que marco a tradução começa (§5) | **a decidir**. Sugestão: no marco M2, porque é o que a tradução precisa |
+| D4 | Em que marco a tradução começa (§5) | **decidido pelo mantenedor, 11/12/2026**: só no fim, depois que o projeto tiver o quadro completo do jogo (a sugestão de começar no M2 foi descartada). A tradução entra como texto, aplicada sobre a base japonesa; o que faltar se ajusta nessa hora |
 | D5 | Port: recompilação estática ou a partir da decomp | a decidir na Fase 4 |
 | D6 | Língua: coordenação em inglês (`README`, `CONTRIBUTING`, `WORK_PACKAGES`, `CONVENTIONS`, issues, rótulos); documentos de trabalho em português | **decidido pelo mantenedor, 11/12/2026** (`ORGANIZATION.md` §2.9) |
 | D7 | Trabalho por pacote `T-NN`; reserva = *assignee* da issue; 14 dias renováveis, liberação depois de mais 7; 2 por pessoa; até 20 nomes sem reserva | **decidido pelo mantenedor, 11/12/2026** (`ORGANIZATION.md` §2.2) |
@@ -37,6 +37,7 @@ ganha escritor.
 | D9 | Arquivos gerados (seção do README, badges, JSON, histórico, número `P-NN`) feitos por um *workflow* no `main`, não pelos PRs | **decidido pelo mantenedor, 11/12/2026**; vale quando o T-40/T-41 entrarem |
 | D10 | `main` protegido (PR obrigatório, CI obrigatório, só *squash*); o mantenedor passa por PR para símbolos e código, commit direto só para documentação e emergência | **decidido pelo mantenedor, 11/12/2026**; *ruleset* ativo |
 | D11 | Nomes de arquivos e pastas em inglês; o conteúdo dos documentos internos segue em português (D6). Opções de linha de comando, colunas de CSV e saída das ferramentas ficam como estão | **decidido pelo mantenedor, 11/12/2026**; de/para em `00_READ_FIRST.md` |
+| D12 | A decomp **não usa a `en35`** nem nenhuma build `enNN`, para nada: nem como base, nem como referência, nem como prova. Tudo parte da ISO japonesa. Do projeto de tradução aproveita-se **só o texto traduzido** (os lotes) | **decidido pelo mantenedor, 11/12/2026** |
 
 ## 3. Princípios
 
@@ -48,8 +49,9 @@ ganha escritor.
    depois do merge; P-01 a P-97 ficam no projeto de tradução), com o jeito de reproduzir. Toda ferramenta nasce em `tools/`.
 5. **Nenhum dado do jogo no git:** nem ISO, nem EBOOT, nem PRX, nem asm/dados extraídos. Quem clona
    traz a própria ISO e o próprio dump (*bring your own disc*).
-6. **O projeto de tradução fica congelado na `en35`** e continua sendo o único jeito de gerar uma ISO
-   traduzida até a Fase 5.
+6. **A `en35` não entra na decomp (D12).** O projeto de tradução fica parado como está; a decomp
+   trabalha só sobre a ISO japonesa e, no fim (Fase 5), aproveita apenas o texto traduzido dos lotes,
+   ajustando o que faltar.
 
 ---
 
@@ -133,7 +135,7 @@ Ordem (cada grupo vira um marco):
 | Marco | O que | Por quê nesta ordem |
 |---|---|---|
 | M1 | bibliotecas de código aberto (libc da newlib, LibTomCrypt, TomsFastMath) e a camada de sistema (`sys/file/*`, memória, threads) | código conhecido ensina o compilador; o resto do jogo chama isto |
-| M2 | **texto e UI**: `FontCache.cpp`, caixa de diálogo, menus, leitores dos formatos de texto (FaceChat, `.txz`, PTRTAB, OLDATA...) e o carregador do `namco.bdi` | é o que a tradução precisa (D4) e o que mais se conhece pelo projeto de tradução |
+| M2 | **texto e UI**: `FontCache.cpp`, caixa de diálogo, menus, leitores dos formatos de texto (FaceChat, `.txz`, PTRTAB, OLDATA...) e o carregador do `namco.bdi` | é a área que o projeto de tradução mais conhece e a que a Fase 5 vai mudar (a tradução em si só entra no fim, D4) |
 | M3 | o resto do EBOOT, puxado pela API `EXP_ALFASYSTEM` (o que a batalha chama) | |
 | M4 | os 153 `battle_prx`, começando pelo código repetido medido em 1.3 | casa uma vez, vale para vários módulos |
 | M5 | 100%: EBOOT e módulos inteiros em C, ainda idênticos | |
@@ -172,9 +174,12 @@ Com o código do texto em C (M2), os limites deixam de ser paredes e passam a se
 
 - [ ] 5.1 Banco de tradução único a partir dos lotes do projeto de tradução (42.213 linhas + 12 lotes do
       EBOOT): uma linha por texto, `jp`, `en`, `en_integral`, chave por (arquivo ou tabela, índice).
-      Prova: alimentar a receita atual com o banco e obter a `en35` com o mesmo MD5 (`1E45CE39…`).
+      Prova **contra a ISO japonesa**, não contra a `en35` (D12): o `jp` de cada linha do banco bate,
+      byte a byte, com o texto original no lugar que a chave aponta; linha que não bate ou texto do jogo
+      sem linha no banco vira lista de pendências para o 5.3.
 - [ ] 5.2 Devolver o inglês inteiro às linhas encurtadas e abreviadas (lista revisada pelo mantenedor).
-- [ ] 5.3 Traduzir o que faltou: o guia, o que ficou fora de escopo e o que a decomp revelar de novo.
+- [ ] 5.3 Traduzir e ajustar o que faltou: as pendências do 5.1, o guia, o que ficou fora de escopo e o
+      que a decomp revelar de novo.
 
 ---
 
@@ -182,12 +187,12 @@ Com o código do texto em C (M2), os limites deixam de ser paredes e passam a se
 
 | Risco | Mitigação |
 |---|---|
-| **Escala**: ~46 mil funções (16–20 mil no EBOOT, ~30 mil nos módulos). Um projeto de tamanho parecido ao EBOOT (LBP) está em 37,5% | marcos M0–M5 medidos; a tradução não precisa esperar o M5 (D4) |
+| **Escala**: ~46 mil funções (16–20 mil no EBOOT, ~30 mil nos módulos). Um projeto de tamanho parecido ao EBOOT (LBP) está em 37,5% | marcos M0–M5 medidos e publicados a cada sessão |
 | Jurídico (repositório público desde 11/12/2026; a Bandai Namco já derrubou uma recomp de PSP por DMCA) | nenhum dado do jogo no git, nem no histórico (regra 1 do `CONTRIBUTING.md`); cada um traz o próprio disco; projeto sem fins comerciais |
 | Compilador não identificado | tentar mais versões e flags; em último caso, decomp funcional nos subsistemas que precisam (revisar D3) |
 | Perder o `EBOOT_dec_LIMPO.bin` (só existe na máquina do mantenedor) | Fase 0.5; refazer o dump no PPSSPP e conferir o hash |
 | Módulos carregados em tempo de execução | cada `battle_prx` é um programa Ghidra próprio, no endereço observado no PPSSPP |
-| A tradução parada por muito tempo | a `en35` continua jogável e publicada; nada do projeto de tradução é apagado |
+| A tradução parada por muito tempo (ela só entra no fim, D4) | a `en35` continua publicada no repositório da tradução para quem quer jogar agora (a decomp não a usa, D12); nada do projeto de tradução é apagado |
 
 ## 6. Próximos passos (atualizado 11/12/2026, fim do dia)
 

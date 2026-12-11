@@ -132,8 +132,9 @@ base/  ghidra/RM3.*     local only (game data / Ghidra project), never committed
 
 - English fan translation (tools, translation files, patches):
   [Tales-of-Radiant-Mythology-3-English-Translation](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-English-Translation).
-  Once the text engine is decompiled, that translation is planned to come back here without its
-  current limits (phase 5).
+  Its translated text (not its patched builds) will be applied here at the very end, once the
+  decompilation gives the full picture of the game, without the limits of the original binary
+  (phase 5). Everything here starts from the original Japanese disc.
 
 ## Legal
 

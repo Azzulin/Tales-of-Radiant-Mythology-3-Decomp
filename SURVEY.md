@@ -176,8 +176,10 @@ mais uma chave estrutural. A tradução é **dado**, não está "dentro" de uma 
 
 **Conclusão:** a tradução se reaproveita inteira. Pela decisão de 11/12/2026 ela fica para o fim
 (Fase 5 do plano): primeiro o jogo decompilado, depois um **banco de tradução único** montado a
-partir dos lotes, provado por round-trip (regenerar a `en35` byte a byte a partir dele), e então a
-tradução do que faltou. Até lá, nada do projeto de tradução é apagado nem alterado.
+partir dos lotes e então a tradução do que faltou. *Atualizado em 11/12/2026 (D4, D12):* a prova do
+banco era regenerar a `en35` byte a byte; o mantenedor decidiu que a decomp não usa a `en35` para
+nada, então a prova passa a ser contra a ISO japonesa (o `jp` de cada linha bate com o texto original
+no lugar da chave), e a tradução só entra quando o projeto tiver o quadro completo do jogo. Até lá, nada do projeto de tradução é apagado nem alterado.
 
 ## 5. Ferramentas: o que existe no ecossistema (pesquisado em 11/12/2026)
 

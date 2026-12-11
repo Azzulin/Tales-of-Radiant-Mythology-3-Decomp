@@ -4,8 +4,8 @@
 extern "C" void func_08845D28(Unk08845D28* o, void* p)
 {
     for (int i = 0; i < 16; i++) {
-        if (o->slot[i] == 0) {
-            o->slot[i] = p;
+        if (o->m_slots[i] == 0) {
+            o->m_slots[i] = p;
             return;
         }
     }

@@ -201,9 +201,11 @@ areas) are in [`CONVENTIONS.md`](CONVENTIONS.md).
 3. Before pushing, run:
    ```
    python3 tools/manual_names.py --verificar
+   python3 tools/check_types.py
    python3 tools/progress.py --verificar
    ```
-   CI runs the same checks and fails if the progress section or the names file is out of date.
+   CI runs the same checks and fails if the progress section or the names file is out of date, or if a
+   type breaks the rules of `CONVENTIONS.md` ("Types").
 4. If your change moves a number (names, matches), run `tools/progress.py --registrar` and
    commit the result, so the history shows it (until T-41 makes this automatic).
 5. New tools go in `tools/` (Python 3, standard library only; anything that writes files is a

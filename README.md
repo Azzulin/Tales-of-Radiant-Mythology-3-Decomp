@@ -49,7 +49,7 @@ decrypted dump of its `EBOOT.BIN` (see [Getting started](#getting-started)).
 | 0. Foundation | 4 | 0 | 1 |
 | 1. Binary map (Ghidra, compiler ID) | 1 | 3 | 1 |
 | 2. Build skeleton (byte-identical asm build) | 4 | 0 | 0 |
-| 3. Function-by-function decompilation ◀ current | 3 | 1 | 5 |
+| 3. Function-by-function decompilation ◀ current | 4 | 0 | 5 |
 | 4. Port / mods | 0 | 0 | 2 |
 | 5. Translation | 0 | 0 | 3 |
 

@@ -19,6 +19,8 @@ jobs:
         run: python3 -m py_compile tools/*.py experiments/compiler/*.py decomp/*.py
       - name: Manual names file is valid
         run: python3 tools/manual_names.py --verificar
+      - name: Shared types follow the rules
+        run: python3 tools/check_types.py
       - name: Progress section, badges and JSON are up to date
         run: python3 tools/progress.py --verificar
       - name: Progress summary

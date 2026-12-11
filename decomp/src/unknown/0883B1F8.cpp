@@ -3,7 +3,7 @@
 
 extern "C" int func_0883B1F8(Unk0883B1F8* r)
 {
-    if (r->a == 0)
+    if (r->m_value == 0)
         return 0;
-    return r->a * 100 / r->b;
+    return r->m_value * 100 / r->m_total;
 }

@@ -11,6 +11,11 @@ vaddr,bytes,arquivo
 0x0883B1F8,52,decomp/src/unknown/0883B1F8.cpp
 0x0883DD94,92,decomp/src/unknown/0883DD94.cpp
 0x08845D28,44,decomp/src/unknown/08845D28.cpp
+0x0887CE58,20,decomp/src/unknown/0887CE58.cpp
+0x08947278,24,decomp/src/unknown/08947278.cpp
+0x0895136C,80,decomp/src/unknown/0895136C.cpp
+0x089513BC,32,decomp/src/unknown/0895136C.cpp
+0x08A67FA4,12,decomp/src/unknown/08A67FA4.cpp
 0x08AAF3F8,12,decomp/src/unknown/08AAF3F8.cpp
 0x08AAF404,12,decomp/src/unknown/08AAF3F8.cpp
 0x08AB6F78,488,decomp/src/lib/libtomcrypt/modes/cbc/cbc_decrypt.c

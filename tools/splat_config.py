@@ -114,123 +114,143 @@ def objeto_da_unidade(nome, tipo):
     return os.path.join(DECOMP, 'build', 'src', f'{nome}.{tipo}.o')
 
 
-def dados_das_unidades(unidades, elf_caminho):
-    """Onde ficam, no original, os dados de cada arquivo C/C++: [(seção, início, fim, nome)].
+def relocacoes(obj, sec, base, elf):
+    """Cada relocação da seção `sec` do objeto, com o valor final que o original tem no mesmo lugar (a
+    seção está em `base` no EBOOT): [(símbolo, adendo, valor final, offset)]. Pares %hi/%lo seguem a
+    regra REL do MIPS: um LO16 fecha os HI16 do mesmo símbolo que vieram antes dele."""
+    sext = lambda v: v - 0x10000 if v & 0x8000 else v  # noqa: E731
+    out, pend, ultimo = [], {}, {}
+    for off, tipo, k in obj.relocs.get(sec['i'], []):
+        simb = obj.simbolos[k]
+        comp = int.from_bytes(sec['dados'][off:off + 4], 'little')
+        orig = elf.u32(base + off)
+        if tipo == 4:  # R_MIPS_26 (jal/j)
+            final = ((base + off + 4) & 0xF0000000) | ((orig & 0x3FFFFFF) << 2)
+            out.append((simb, (comp & 0x3FFFFFF) << 2, final, off))
+        elif tipo == 2:  # R_MIPS_32
+            out.append((simb, comp, orig, off))
+        elif tipo == 5:  # R_MIPS_HI16
+            pend.setdefault(k, []).append((comp, orig))
+        elif tipo == 6:  # R_MIPS_LO16
+            his = pend.pop(k, None) or ([ultimo[k]] if k in ultimo else [])
+            if his:
+                ultimo[k] = his[-1]
+                hc, ho = his[-1]
+                final = (((ho & 0xFFFF) << 16) + sext(orig & 0xFFFF)) & 0xFFFFFFFF
+                out.append((simb, ((hc & 0xFFFF) << 16) + sext(comp & 0xFFFF), final, off))
+    return out
 
-    Lê o objeto compilado (`decomp/build/src/...o`, que o `configure.py` compila antes de rodar este
-    gerador). `.rodata`/`.data`: o trecho do original cujos bytes são os do objeto (as palavras com
-    relocação não entram na comparação), a partir dos endereços dessa seção que o código original do
-    mesmo trecho usa. `.bss`: começa no menor desses endereços e tem de cobrir todos.
+
+def analisar_unidades(unidades, elf_caminho):
+    """O que cada arquivo C/C++ do build precisa do original (T-61, T-62).
+
+    Lê o objeto compilado (`decomp/build/src/...o`, que o `configure.py` compila antes) e, por cada
+    relocação, o valor final que o original tem no mesmo lugar:
+      - símbolo indefinido: o endereço dele (o C chama `crypt_argchk`, usa uma vtable, um global);
+      - símbolo de uma seção de dados do próprio objeto: onde essa seção começa no original. `.rodata` e
+        `.data` são conferidos byte a byte (palavras com relocação não contam); `.bss` cobre o que o
+        código usa;
+      - `.ctors`/`.dtors`: cada entrada tem de apontar para uma função do arquivo e existir no original
+        (a tabela continua no asm; a cópia do objeto é descartada).
+    Devolve (dados, de_fora, nomes_func, locais):
+      dados       [(seção, início, fim, unidade)]
+      de_fora     {nome: endereço} dos símbolos que os arquivos usam sem definir
+      nomes_func  {endereço: nome} das funções globais que os arquivos definem (o asm usa esse nome)
+      locais      {unidade: {endereço: nome}} das funções locais (static, `_GLOBAL__I_`)
     """
     import elf_obj
     import unit_map
     elf = unit_map.Elf(elf_caminho)
-    out, faltam = [], []
+    objs, faltam = [], []
     for ini, fim, tipo, nome in unidades:
         caminho = objeto_da_unidade(nome, tipo)
         if not os.path.exists(caminho):
             faltam.append(nome)
-            continue
-        obj = elf_obj.Objeto(caminho)
-        refs_todos = [a for a, _op in unit_map.referencias(elf, ini, fim - ini)]
-        for secao, tam in obj.alocadas():
-            if secao == '.text':
-                continue
-            if secao not in ('.rodata', '.data', '.bss'):
-                motivo = (' (constantes float, que o linker mescla entre arquivos: pacote T-62)'
-                          if secao.startswith('.rodata.cst') else '')
-                sys.exit(f'{nome}: a seção {secao} ({tam} B) ainda não é suportada no build{motivo}')
-            lo, hi = elf.secoes[secao]
-            refs = sorted({a for a in refs_todos if lo <= a < hi})
-            if not refs:
-                sys.exit(f'{nome}: o objeto tem {secao} ({tam} B), mas o código original desse trecho não '
-                         f'usa nenhum endereço de {secao}')
-            if secao == '.bss':
-                if refs[-1] >= refs[0] + tam:
-                    sys.exit(f'{nome}: o .bss do objeto ({tam} B) não cobre os endereços usados '
-                             f'0x{refs[0]:08X}..0x{refs[-1]:08X}')
-                out.append((secao, refs[0], refs[0] + tam, nome))
-                continue
-            dados, masc = obj.mascara(secao)
-            achou = None
-            for r0 in range(refs[0] - refs[0] % 4, max(lo, refs[-1] - tam + 1) - 1, -4):
-                orig = elf.d[r0 - elf.delta:r0 - elf.delta + tam]
-                if len(orig) == tam and all(m == 0 or a == b for a, b, m in zip(orig, dados, masc)):
-                    achou = r0
-                    break
-            if achou is None:
-                sys.exit(f'{nome}: o {secao} do objeto ({tam} B) não aparece no original perto de '
-                         f'0x{refs[0]:08X} (o código compilado usa dados diferentes dos originais)')
-            out.append((secao, achou, achou + tam, nome))
+        else:
+            objs.append((ini, fim, nome, elf_obj.Objeto(caminho)))
     if faltam:
         sys.exit('faltam os objetos compilados de: ' + ', '.join(faltam) +
                  '\nrode python3 decomp/configure.py (ele compila os arquivos C/C++ antes de chamar este gerador)')
-    out.sort(key=lambda x: (x[0], x[1]))
-    for (s1, a1, b1, n1), (s2, a2, _b2, n2) in zip(out, out[1:]):
-        if s1 == s2 and a2 < b1:
-            sys.exit(f'os dados {s1} de {n1} e de {n2} se sobrepõem')
-    return out
-
-
-def simbolos_de_fora(unidades, dados, elf_caminho):
-    """Endereço de cada símbolo que um arquivo C/C++ usa sem definir: {nome: endereço}.
-
-    O código decompilado chama funções e usa dados pelo nome real (`crypt_argchk`), que o asm ainda
-    não tem. O endereço sai do próprio original: em cada relocação do objeto para um símbolo
-    indefinido, a instrução (ou a palavra de dado) original no mesmo lugar já tem o valor final; tirando
-    o adendo que o objeto traz, sobra o endereço do símbolo. Um nome com dois endereços é erro.
-    """
-    import elf_obj
-    import unit_map
-    elf = unit_map.Elf(elf_caminho)
-    lugar = {(nome, secao): ini for secao, ini, _f, nome in dados}
-    definidos, achados, origem = set(), {}, {}
-    objs = []
-    for ini, _fim, tipo, nome in unidades:
-        obj = elf_obj.Objeto(objeto_da_unidade(nome, tipo))
-        objs.append((ini, nome, obj))
+    definidos = set()
+    for _i, _f, _n, obj in objs:
         definidos |= {x['nome'] for x in obj.simbolos if x['secao'] != 0 and x['bind'] != 0}
+
+    dados, de_fora, origem, nomes_func, locais, dados_def = [], {}, {}, {}, {}, {}
 
     def anotar(sim, valor, onde):
         valor &= 0xFFFFFFFF
-        if sim in achados and achados[sim] != valor:
-            sys.exit(f'{sim}: {origem[sim]} dá 0x{achados[sim]:08X}, {onde} dá 0x{valor:08X}')
-        achados.setdefault(sim, valor)
+        if sim in de_fora and de_fora[sim] != valor:
+            sys.exit(f'{sim}: {origem[sim]} dá 0x{de_fora[sim]:08X}, {onde} dá 0x{valor:08X}')
+        de_fora.setdefault(sim, valor)
         origem.setdefault(sim, onde)
 
-    sext = lambda v: v - 0x10000 if v & 0x8000 else v  # noqa: E731
-    for ini, nome, obj in objs:
-        for sec in obj.secoes:
-            rel = obj.relocs.get(sec['i'])
-            if not rel:
+    def de_fora_de(rels, nome):
+        for simb, adendo, final, off in rels:
+            if simb['secao'] == 0 and simb['nome'] and simb['nome'] not in definidos:
+                anotar(simb['nome'], final - adendo, f'{nome}+0x{off:X}')
+
+    for ini, fim, nome, obj in objs:
+        texto = obj.secao('.text')
+        rels = relocacoes(obj, texto, ini, elf)
+        de_fora_de(rels, nome)
+        for x in obj.simbolos:
+            if x['tipo'] == 2 and x['secao'] == texto['i'] and x['nome']:
+                va = ini + x['valor']
+                if x['bind'] != 0 and SIMBOLO_OK.match(x['nome']):
+                    nomes_func[va] = x['nome']
+                else:
+                    locais.setdefault(nome, {})[va] = x['nome']
+        # onde cada seção de dados do objeto começa, pelas relocações do código
+        comeco = {}
+        for simb, adendo, final, off in rels:
+            si = simb['secao']
+            if si == 0 or si >= len(obj.secoes):
                 continue
-            base = ini if sec['nome'] == '.text' else lugar.get((nome, sec['nome']))
-            if base is None:
+            sec_nome = obj.secoes[si]['nome']
+            if sec_nome in ('.rodata', '.data', '.bss'):
+                comeco.setdefault(sec_nome, set()).add((final - simb['valor'] - adendo) & 0xFFFFFFFF)
+        for secao, tam in obj.alocadas():
+            if secao == '.text':
                 continue
-            pend = {}
-            for off, tipo, k in rel:
-                simb = obj.simbolos[k]
-                if simb['secao'] != 0 or not simb['nome'] or simb['nome'] in definidos:
-                    continue
-                sim = simb['nome']
-                comp = int.from_bytes(sec['dados'][off:off + 4], 'little')
-                orig = elf.u32(base + off)
-                onde = f'{nome}+0x{off:X}'
-                if tipo == 4:  # R_MIPS_26 (jal/j)
-                    alvo = ((base + off + 4) & 0xF0000000) | ((orig & 0x3FFFFFF) << 2)
-                    anotar(sim, alvo - ((comp & 0x3FFFFFF) << 2), onde)
-                elif tipo == 2:  # R_MIPS_32
-                    anotar(sim, orig - comp, onde)
-                elif tipo == 5:  # R_MIPS_HI16: espera o LO16 do mesmo símbolo
-                    pend.setdefault(sim, []).append((comp, orig))
-                elif tipo == 6:  # R_MIPS_LO16
-                    for hc, ho in pend.pop(sim, []) or [(None, None)]:
-                        if hc is None:
-                            continue
-                        final = ((ho & 0xFFFF) << 16) + sext(orig & 0xFFFF)
-                        adendo = ((hc & 0xFFFF) << 16) + sext(comp & 0xFFFF)
-                        anotar(sim, final - adendo, onde)
-    return achados
+            if secao in ('.ctors', '.dtors'):
+                tabela = set(elf.tabela(secao))
+                s = obj.secao(secao)
+                for simb, adendo, _final, off in [(obj.simbolos[k], int.from_bytes(s['dados'][o:o + 4], 'little'),
+                                                    None, o) for o, _t, k in obj.relocs.get(s['i'], [])]:
+                    alvo = ini + simb['valor'] + adendo if simb['secao'] == texto['i'] else None
+                    if alvo not in tabela:
+                        sys.exit(f'{nome}: a entrada {secao}+0x{off:X} não aponta para uma função do arquivo '
+                                 f'que esteja no {secao} original')
+                continue
+            if secao not in ('.rodata', '.data', '.bss'):
+                motivo = (' (constantes float: o psp_cc.sh precisa do --inicio para apontá-las ao original)'
+                          if secao.startswith('.rodata.cst') else '')
+                sys.exit(f'{nome}: a seção {secao} ({tam} B) ainda não é suportada no build{motivo}')
+            cands = comeco.get(secao, set())
+            if not cands:
+                sys.exit(f'{nome}: o objeto tem {secao} ({tam} B), mas o código dele não usa esses dados '
+                         '(arquivo só de dados ainda não é suportado)')
+            if len(cands) > 1:
+                sys.exit(f'{nome}: o código põe o {secao} em lugares diferentes do original: '
+                         + ', '.join(f'0x{c:08X}' for c in sorted(cands)))
+            r0 = cands.pop()
+            if secao != '.bss':
+                dados_obj, masc = obj.mascara(secao)
+                orig = elf.d[r0 - elf.delta:r0 - elf.delta + tam]
+                if len(orig) != tam or not all(m == 0 or a == b for a, b, m in zip(orig, dados_obj, masc)):
+                    sys.exit(f'{nome}: o {secao} do objeto ({tam} B) não é o que o original tem em 0x{r0:08X}')
+            dados.append((secao, r0, r0 + tam, nome))
+            si_sec = obj.secao(secao)['i']
+            for x in obj.simbolos:
+                if x['secao'] == si_sec and x['tipo'] in (0, 1) and x['nome'] and not x['nome'].startswith('$'):
+                    dados_def.setdefault(nome, {})[r0 + x['valor']] = x['nome']
+            # relocações dentro dos dados (um ponteiro para função, para string de outro arquivo)
+            de_fora_de(relocacoes(obj, obj.secao(secao), r0, elf) if secao != '.bss' else [], nome)
+    dados.sort(key=lambda x: (x[0], x[1]))
+    for (s1, a1, b1, n1), (s2, a2, _b2, n2) in zip(dados, dados[1:]):
+        if s1 == s2 and a2 < b1:
+            sys.exit(f'os dados {s1} de {n1} e de {n2} se sobrepõem')
+    return dados, de_fora, nomes_func, locais, dados_def
 
 
 def pedacos(inicio, fim, dados, secao, tipo_asm, nome_asm):
@@ -409,7 +429,7 @@ def gerar_yaml_esperado(spec, dados=()):
     return '\n'.join(L)
 
 
-def gerar_simbolos(elf_caminho, de_fora=None):
+def gerar_simbolos(elf_caminho, de_fora=None, nomes_func=None):
     """symbol_addrs.txt: funções (início, tamanho até a próxima, nome verificado se houver),
     rótulos de dado do eboot.csv e as tabelas de switch achadas pelo unit_map."""
     import unit_map
@@ -436,7 +456,9 @@ def gerar_simbolos(elf_caminho, de_fora=None):
     for k, (va, nome_g) in enumerate(funcs):
         prox = inicios[k + 1] if k + 1 < len(inicios) else None
         nome = nomes.get(va, (nome_g, 'func'))[0]
-        if PROVISORIO.match(nome) and va in reais:  # nome real vindo de um arquivo C/C++ do build
+        if va in (nomes_func or {}):  # função definida por um arquivo C/C++ do build: o nome dele
+            nome = nomes_func[va]
+        elif PROVISORIO.match(nome) and va in reais:  # nome real que um arquivo C/C++ usa
             nome = reais[va]
         if PROVISORIO.match(nome) or not SIMBOLO_OK.match(nome) or nome in usados:
             nome = f'func_{va:08X}'
@@ -486,10 +508,9 @@ def main():
     import hashlib
     spec['sha1'] = hashlib.sha1(open(a.elf, 'rb').read()).hexdigest()
     unidades = unidades_de_fonte()
-    dados = dados_das_unidades(unidades, a.elf)
-    de_fora = simbolos_de_fora(unidades, dados, a.elf)
+    dados, de_fora, nomes_func, locais, dados_def = analisar_unidades(unidades, a.elf)
     yaml = gerar_yaml(spec, dados)
-    simbolos, nf, nt = gerar_simbolos(a.elf, de_fora)
+    simbolos, nf, nt = gerar_simbolos(a.elf, de_fora, nomes_func)
     n_asm = sum(1 for ln in yaml.splitlines() if ', asm, ' in ln or 'type: asm' in ln)
     print(f'rm3.yaml: {n_asm} arquivos de asm; symbol_addrs.txt: {nf} funções, {nt} tabelas de switch; '
           f'dados de arquivos C/C++: {len(dados)} trechos; símbolos usados pelo nome real: {len(de_fora)}')
@@ -507,6 +528,24 @@ def main():
                     ' * endereço que o próprio original dá no mesmo lugar (fora do git). */\n')
             for sim, va in sorted(de_fora.items(), key=lambda x: x[1]):
                 f.write(f'{sim} = 0x{va:08X};\n')
+            f.write('/* Dados que os arquivos C/C++ definem, pelo nome que o asm usa (o do splat ou o rótulo). */\n')
+            rotulos = {int(r['vaddr'], 16): r['nome'] for r in ler_csv(os.path.join(RAIZ, 'symbols', 'eboot.csv'))
+                       if r['tipo'] == 'dado'}
+            ja = set(de_fora)
+            for _u, ds in sorted(dados_def.items()):
+                for va in sorted(ds):
+                    for n in (f'D_{va:08X}', rotulos.get(va)):
+                        if n and n not in ja and n != ds[va] and SIMBOLO_OK.match(n):
+                            ja.add(n)
+                            f.write(f'{n} = 0x{va:08X};\n')
+            f.write('/* Funções locais (static, _GLOBAL__I_) dos arquivos C/C++, que o asm chama pelo nome do splat. */\n')
+            for _u, fs in sorted(locais.items()):
+                for va in sorted(fs):
+                    f.write(f'func_{va:08X} = 0x{va:08X};\n')
+        # objdiff: o asm de referência chama essas funções pelo nome do splat
+        with open(os.path.join(DECOMP, 'build', 'objdiff_mapeamentos.json'), 'w', encoding='utf-8',
+                  newline='\n') as f:
+            json.dump({u: {f'func_{va:08X}': n for va, n in fs.items()} for u, fs in locais.items()}, f, indent=1)
         esperado = gerar_yaml_esperado(spec, dados)
         caminho = os.path.join(DECOMP, 'rm3_expected.yaml')
         if esperado:

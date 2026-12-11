@@ -64,6 +64,11 @@ segments:
       - [0x3ADF0, asm, game/blk03_0883DDF0]
       - [0x42D28, cpp, unknown/08845D28]
       - [0x42D54, asm, game/blk03_08845D54]
+      - [0x79E58, cpp, unknown/0887CE58]
+      - [0x79E6C, asm, game/blk03_0887CE6C]
+      - [0x144278, cpp, unknown/08947278]
+      - [0x144290, asm, game/blk03_08947290]
+      - [0x14E36C, cpp, unknown/0895136C]
       - [0x14E3DC, asm, game/blk04_089513DC]
       - [0x14FAB8, asm, game/blk05_08952AB8]
       - [0x153040, asm, game/blk06_08956040]
@@ -96,6 +101,8 @@ segments:
       - [0x25960C, asm, game/blk33_08A5C60C]
       - [0x259CB8, asm, game/blk34_08A5CCB8]
       - [0x25A1CC, asm, game/blk35_08A5D1CC]
+      - [0x264FA4, cpp, unknown/08A67FA4]
+      - [0x264FB0, asm, game/blk35_08A67FB0]
       - [0x294D30, asm, game/blk36_08A97D30]
       - [0x295B30, asm, game/blk37_08A98B30]
       - [0x2AC12C, asm, game/blk38_08AAF12C]
@@ -385,6 +392,8 @@ segments:
       - { start: 0x597048, type: data, name: dtors, linker_section: .dtors }
       - { start: 0x59707C, type: data, name: jcr, linker_section: .jcr }
       - { start: 0x597080, type: bss, vram: 0x08D9A080, name: bss }
+      - { start: 0x597080, type: .bss, vram: 0x08D9A3D0, name: unknown/0895136C }
+      - { start: 0x597080, type: bss, vram: 0x08D9A3D4, name: bss_08D9A3D4 }
       - { start: 0x597080, type: .bss, vram: 0x099AAF5C, name: unknown/08AAF3F8 }
       - { start: 0x597080, type: bss, vram: 0x099AAF60, name: bss_099AAF60 }
   - name: tail

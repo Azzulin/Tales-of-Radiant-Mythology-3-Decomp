@@ -112,7 +112,7 @@ ganha escritor.
       ordem de teste é: Sony 1.7.1 → 1.3.1 (GCC 3.3.3, os mais próximos que existem) → 4.0.x.
 - [x] 1.5 Mapa das unidades de compilação: ordem das funções no `.text`, construtores estáticos,
       caminhos de fonte (`sys/file/*`, `sys/gui/FontCache.cpp`...), fronteiras de biblioteca.
-      **Feito em 11/12/2026 (T-03):** `EBOOT_MAP.md` + `symbols/units.csv`, gerados por
+      **Feito em 11/12/2026 (T-03, P-103):** `EBOOT_MAP.md` + `symbols/units.csv`, gerados por
       `tools/unit_map.py`. Todo o `.text` tem dono: jogo, LibTomCrypt, libstdc++/libsupc++, libm, libgcc,
       libc, ou "a identificar" (10 trechos entre bibliotecas, o maior de 66 KB, provavelmente
       TomsFastMath: T-09). 281 fins de arquivo exatos, 282 blocos (38 do jogo). Regras verificadas

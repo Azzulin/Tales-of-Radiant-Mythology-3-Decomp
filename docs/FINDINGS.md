@@ -219,7 +219,7 @@ py -X utf8 tools/function_features.py            # contagem por marca, inclusive
 
 As 11 funções entram em `progress/decompiled.csv`: são as primeiras do jogo decompiladas e casadas.
 
-## P-NOVO — Mapa das unidades de compilação: o que o GCC 3.3 deixa no binário para cortar o `.text` em arquivos; 42 fins exatos, 282 blocos  ✅ 11/12/2026
+## P-103 — Mapa das unidades de compilação: o que o GCC 3.3 deixa no binário para cortar o `.text` em arquivos; 42 fins exatos, 282 blocos  ✅ 11/12/2026
 
 Pacote T-03. Ferramenta `tools/unit_map.py`; resultado em `EBOOT_MAP.md` (gerado entre marcadores) e
 `symbols/units.csv` (um bloco por linha).

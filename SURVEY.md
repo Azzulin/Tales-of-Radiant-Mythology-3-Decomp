@@ -96,7 +96,7 @@ Ou seja: antes de abrir o Ghidra, já há **~3.700 pontos de entrada com endere�
 | `0x08AF85F0`–`0x08B1EB48` | libc (newlib), exportada aos módulos como `sceLibc` | 469 exportações |
 | `0x08B1F860`–`0x08B20498` | `.sceStub.text`: 391 stubs (238 da Sony + 153 dos `battle_prx`) | `.lib.stub` |
 
-O mapa fino, arquivo por arquivo, está no [`EBOOT_MAP.md`](EBOOT_MAP.md) (Fase 1.5, T-03): 281 fins de
+O mapa fino, arquivo por arquivo, está no [`EBOOT_MAP.md`](EBOOT_MAP.md) (Fase 1.5, T-03, P-103): 281 fins de
 arquivo exatos, 282 blocos, e para cada trecho o dono ou "a identificar".
 
 ## 2.5 Primeira análise no Ghidra (11/12/2026)

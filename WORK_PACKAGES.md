@@ -120,3 +120,17 @@ request. All are **open, 1 owner**. Naming rules: [`CONVENTIONS.md`](CONVENTIONS
   Now that T-63 is done, game packages become **compilation units**: one block of `EBOOT_MAP.md` (whole files only),
   never a single function. Small blocks and milestone M1 (open libraries, system layer) come first.
   Same claim rules.
+
+  **Decompilation packages** (`T-1NN` = block NN of `EBOOT_MAP.md`). The first batch is the smallest
+  blocks; more open as these come back. Each takes partial pull requests (`Part of #N`):
+
+  | ID | Package | Type |
+  |---|---|---|
+  | [T-129](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/49) | Block 29: `0x08A56F70`–`0x08A57420`, 1,200 B, 5 functions | open |
+  | [T-134](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/50) | Block 34: `0x08A5CCB8`–`0x08A5D1CC`, 1,300 B, 4 functions | open |
+  | [T-133](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/51) | Block 33: `0x08A5C60C`–`0x08A5CCB8`, 1,708 B, 6 functions | open |
+  | [T-113](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/52) | Block 13: `0x089B1F60`–`0x089B2620`, 1,728 B, 12 functions | open |
+  | [T-128](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/53) | Block 28: `0x08A56850`–`0x08A56F70`, 1,824 B, 6 functions | open |
+  | [T-136](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/54) | Block 36: `0x08A97D30`–`0x08A98B30`, 3,584 B, 39 functions (last file already done) | open |
+  | [T-131](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/55) | Block 31: `0x08A594B8`–`0x08A5A634`, 4,476 B, 16 functions | open |
+  | [T-101](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/56) | Block 1: `0x08804040`–`0x088054A4`, 5,220 B, 42 functions | open |

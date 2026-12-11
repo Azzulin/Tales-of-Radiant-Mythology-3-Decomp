@@ -254,8 +254,10 @@ das unidades de compilação** (`EBOOT_MAP.md`).
    funções em C/C++).
 10. ~~**T-60**~~ **feito em 11/12/2026** (tipos compartilhados: um cabeçalho por tipo, `RM3_OFFSET`,
    fusão de visões, `tools/check_types.py`).
-11. **Abrir os pacotes de decompilação:** um por bloco do `EBOOT_MAP.md` (arquivos inteiros), começando
-   pelos blocos pequenos. As bibliotecas (M1) já podem entrar: T-08.
+11. **Pacotes de decompilação:** um por bloco do `EBOOT_MAP.md` (arquivos inteiros), `T-1NN` = bloco NN.
+   **Primeiro lote aberto em 11/12/2026:** os 8 menores blocos (T-101, T-113, T-128, T-129, T-131, T-133,
+   T-134, T-136; issues #49 a #56). Abrir mais à medida que esses voltarem; o bloco 3 (1,3 MB) precisa ser
+   dividido em faixas antes. As bibliotecas (M1) já podem entrar: T-08.
 
 T-01, T-02 e T-04 são pacotes abertos a contribuidores (`WORK_PACKAGES.md`): antes de começar um deles, o
 mantenedor também se atribui na issue, como qualquer um (`ORGANIZATION.md` §2.2).

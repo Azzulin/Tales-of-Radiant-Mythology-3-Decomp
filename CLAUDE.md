@@ -185,18 +185,19 @@ Needed:
   - 15 whole LibTomCrypt objects in `decomp/src/lib/libtomcrypt/`, the library's own source, plus one
     data-only file (`misc/crypt/crypt_cipher_descriptor.c`).
 - **objdiff:** 42/42. Findings go up to P-108.
-- **Done:** T-01, T-03, T-50, T-51, T-52, T-53, T-61, T-62, T-63.
+- **Done:** T-01, T-03, T-50, T-51, T-52, T-53, T-60, T-61, T-62, T-63.
+- **Types:** one header per type in `decomp/include/unknown/`, `RM3_OFFSET` checks, `tools/check_types.py`
+  in CI (T-60, CONVENTIONS.md "Types").
 - **Not supported yet:** `COMMON` symbols (a C global without an initializer, such as LibTomCrypt's
   `ltc_mp`). Configure stops with a message.
 
 **Next, in order:**
-1. **T-60** (#38): shared types. Where a type goes as it gets a real name, and how two partial views
-   merge (`decomp/include/unknown.h`).
-2. **Open the decompilation packages.**
-   - One package per block of `EBOOT_MAP.md`; a block always holds whole files. Small blocks first.
-   - Write them like the existing issues (scope, done-when, claim rules), add them to
-     `WORK_PACKAGES.md` and the board, and announce them in Discussions only if the maintainer agrees.
-   - Block 3 (1.3 MB) needs splitting into ranges first.
+1. **Decompilation packages** (`T-1NN` = block NN of `EBOOT_MAP.md`). The first batch is open: the 8
+   smallest blocks (T-101, T-113, T-128, T-129, T-131, T-133, T-134, T-136; issues #49 to #56), listed
+   in `WORK_PACKAGES.md`. Not yet on the board (token scope) nor announced in Discussions (only if the
+   maintainer agrees). Open the next batch as these come back, the same way; block 3 (1.3 MB) needs
+   splitting into ranges first.
+2. **The maintainer works a block too,** to check the packages are doable as written.
 3. **Open packages that anyone can take:**
    - T-08: bring each further LibTomCrypt object that matches entirely into the build
      (`decomp/src/lib/libtomcrypt/README.md`). Data-only objects can enter now with an anchor row;
@@ -214,7 +215,7 @@ Needed:
 - pin Discussion #29;
 - set the board view to Board layout;
 - check the board workflows;
-- move T-63 (#43) to Done on the board. The `gh` token on the Downloads machine has no `project` scope:
+- move T-60 (#38) and T-63 (#43) to Done on the board, and add issues #49 to #56 to it (Open). The `gh` token on the Downloads machine has no `project` scope:
   run `gh auth refresh -h github.com -s project` there.
 
 **Locally:** `experiments/cpp_flags/try/` can be deleted.

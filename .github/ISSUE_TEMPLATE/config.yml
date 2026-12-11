@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Work packages (what's open, who has what)
-    url: https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/blob/main/TRABALHO.md
+    url: https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/blob/main/WORK_PACKAGES.md
     about: To take a listed package, comment on its issue.
   - name: Questions and ideas
     url: https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/discussions

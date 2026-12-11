@@ -11,7 +11,13 @@ import struct
 import sys
 
 SHT_NOBITS, SHT_REL, SHT_SYMTAB = 8, 9, 2
-SHF_ALLOC = 2
+SHF_ALLOC, SHF_EXECINSTR = 2, 4
+
+
+def eh_codigo(nome):
+    """Seção de código de um objeto C/C++: `.text`, `.text.<função>` (`-ffunction-sections`, P-NOVO) ou
+    uma cópia COMDAT `.gnu.linkonce.t.<função>`."""
+    return nome == '.text' or nome.startswith(('.text.', '.gnu.linkonce.t.'))
 
 
 class Objeto:
@@ -51,6 +57,20 @@ class Objeto:
     def secao(self, nome):
         return next((s for s in self.secoes if s['nome'] == nome), None)
 
+    def codigo(self):
+        """As seções de código alocadas e não vazias, na ordem em que o ld as põe (a da tabela de seções,
+        com o alinhamento de cada uma), e o deslocamento de cada uma a partir do começo do arquivo no
+        EBOOT: [(seção, deslocamento)]. Uma cópia COMDAT descartada (tools/elf_comdat.py) deixa de ser
+        alocada e não entra."""
+        out, pos = [], 0
+        for s in self.secoes:
+            if s['flags'] & SHF_ALLOC and s['tam'] and eh_codigo(s['nome']):
+                al = max(s['align'], 1)
+                pos = (pos + al - 1) // al * al
+                out.append((s, pos))
+                pos += s['tam']
+        return out
+
     def alocadas(self):
         """Seções alocadas e não vazias: [(nome, tamanho)]."""
         return [(s['nome'], s['tam']) for s in self.secoes if s['flags'] & SHF_ALLOC and s['tam']]
@@ -66,6 +86,50 @@ class Objeto:
                 dados[k] = 0
                 masc[k] = 0
         return bytes(dados), bytes(masc)
+
+
+class Original:
+    """O EBOOT original (ELF do PSP, um PT_LOAD), lido por endereço."""
+
+    def __init__(self, caminho):
+        self.d = open(caminho, 'rb').read()
+        phoff, = struct.unpack_from('<I', self.d, 0x1C)
+        _t, p_off, p_vaddr = struct.unpack_from('<III', self.d, phoff)
+        self.delta = p_vaddr - p_off
+
+    def u32(self, va):
+        return struct.unpack_from('<I', self.d, va - self.delta)[0]
+
+    def bytes(self, va, n):
+        return self.d[va - self.delta:va - self.delta + n]
+
+
+def relocacoes(obj, sec, base, u32):
+    """Cada relocação da seção `sec` do objeto, com o valor final que o original tem no mesmo lugar (a
+    seção está em `base` no EBOOT; `u32(endereço)` lê o original): [(índice do símbolo, adendo, valor
+    final, offset)]. Pares %hi/%lo seguem a regra REL do MIPS: um LO16 fecha os HI16 do mesmo símbolo que
+    vieram antes dele. Um HI16 sem LO16 não entra."""
+    def sext(v):
+        return v - 0x10000 if v & 0x8000 else v
+    out, pend, ultimo = [], {}, {}
+    for off, tipo, k in obj.relocs.get(sec['i'], []):
+        comp = int.from_bytes(sec['dados'][off:off + 4], 'little')
+        orig = u32(base + off)
+        if tipo == 4:  # R_MIPS_26 (jal/j)
+            final = ((base + off + 4) & 0xF0000000) | ((orig & 0x3FFFFFF) << 2)
+            out.append((k, (comp & 0x3FFFFFF) << 2, final, off))
+        elif tipo == 2:  # R_MIPS_32
+            out.append((k, comp, orig, off))
+        elif tipo == 5:  # R_MIPS_HI16
+            pend.setdefault(k, []).append((comp, orig))
+        elif tipo == 6:  # R_MIPS_LO16
+            his = pend.pop(k, None) or ([ultimo[k]] if k in ultimo else [])
+            if his:
+                ultimo[k] = his[-1]
+                hc, ho = his[-1]
+                final = (((ho & 0xFFFF) << 16) + sext(orig & 0xFFFF)) & 0xFFFFFFFF
+                out.append((k, (((hc & 0xFFFF) << 16) + sext(comp & 0xFFFF)) & 0xFFFFFFFF, final, off))
+    return out
 
 
 def main():

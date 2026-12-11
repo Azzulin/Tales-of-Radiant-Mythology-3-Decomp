@@ -74,6 +74,11 @@ def medir():
     casadas = {va: c for va, c in casadas.items() if rotulos.get(va) == c[0]}
     decomp = {int(r['vaddr'], 16): int(r['bytes'])
               for r in ler_csv(os.path.join(PROG, 'decompiled.csv'))}
+    # uma função decompilada que o Ghidra não separou (uma cópia COMDAT colada na anterior) conta também;
+    # uma linha fora do .text ancora dados e não é função (T-63)
+    ja = {va for va, _t, _n in funcs}
+    funcs = sorted(funcs + [(va, n, f'FUN_{va:08x}') for va, n in decomp.items()
+                            if TEXT_DE <= va < TEXT_ATE and va not in ja])
 
     def classe(va):
         if va in decomp:

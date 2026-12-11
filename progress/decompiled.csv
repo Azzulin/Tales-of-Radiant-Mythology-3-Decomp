@@ -16,6 +16,14 @@ vaddr,bytes,arquivo
 0x0895136C,80,decomp/src/unknown/0895136C.cpp
 0x089513BC,32,decomp/src/unknown/0895136C.cpp
 0x08A67FA4,12,decomp/src/unknown/08A67FA4.cpp
+0x08A98A2C,76,decomp/src/unknown/08A98A2C.cpp
+0x08A98A78,16,decomp/src/unknown/08A98A2C.cpp
+0x08A98A88,40,decomp/src/unknown/08A98A2C.cpp
+0x08A98AB0,28,decomp/src/unknown/08A98A2C.cpp
+0x08A98ACC,28,decomp/src/unknown/08A98A2C.cpp
+0x08A98AE8,8,decomp/src/unknown/08A98A2C.cpp
+0x08A98AF0,32,decomp/src/unknown/08A98A2C.cpp
+0x08A98B10,32,decomp/src/unknown/08A98A2C.cpp
 0x08AAF3F8,12,decomp/src/unknown/08AAF3F8.cpp
 0x08AAF404,12,decomp/src/unknown/08AAF3F8.cpp
 0x08AB6F78,488,decomp/src/lib/libtomcrypt/modes/cbc/cbc_decrypt.c
@@ -33,3 +41,4 @@ vaddr,bytes,arquivo
 0x08ABAE7C,208,decomp/src/lib/libtomcrypt/pk/asn1/der/boolean/der_decode_boolean.c
 0x08ABAF4C,84,decomp/src/lib/libtomcrypt/pk/asn1/der/boolean/der_length_boolean.c
 0x08ABC548,156,decomp/src/lib/libtomcrypt/pk/asn1/der/octet/der_length_octet_string.c
+0x099AD41C,3072,decomp/src/lib/libtomcrypt/misc/crypt/crypt_cipher_descriptor.c

@@ -104,6 +104,7 @@ segments:
       - [0x264FA4, cpp, unknown/08A67FA4]
       - [0x264FB0, asm, game/blk35_08A67FB0]
       - [0x294D30, asm, game/blk36_08A97D30]
+      - [0x295A2C, cpp, unknown/08A98A2C]
       - [0x295B30, asm, game/blk37_08A98B30]
       - [0x2AC12C, asm, game/blk38_08AAF12C]
       - [0x2AC3F8, cpp, unknown/08AAF3F8]
@@ -394,8 +395,12 @@ segments:
       - { start: 0x597080, type: bss, vram: 0x08D9A080, name: bss }
       - { start: 0x597080, type: .bss, vram: 0x08D9A3D0, name: unknown/0895136C }
       - { start: 0x597080, type: bss, vram: 0x08D9A3D4, name: bss_08D9A3D4 }
+      - { start: 0x597080, type: .bss, vram: 0x0991F610, name: unknown/08A98A2C }
+      - { start: 0x597080, type: bss, vram: 0x0991F614, name: bss_0991F614 }
       - { start: 0x597080, type: .bss, vram: 0x099AAF5C, name: unknown/08AAF3F8 }
       - { start: 0x597080, type: bss, vram: 0x099AAF60, name: bss_099AAF60 }
+      - { start: 0x597080, type: .bss, vram: 0x099AD41C, name: lib/libtomcrypt/misc/crypt/crypt_cipher_descriptor }
+      - { start: 0x597080, type: bss, vram: 0x099AE01C, name: bss_099AE01C }
   - name: tail
     type: bin
     start: 0x597080

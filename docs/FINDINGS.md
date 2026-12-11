@@ -542,3 +542,102 @@ Pacote T-62. Entram 5 funções do jogo, e o build segue idêntico com **31 arqu
 python3 decomp/configure.py && ninja -C decomp
 ~/rm3-toolchain/bin/objdiff-cli report generate -p decomp -o /tmp/report.json
 ```
+
+## P-NOVO — Seções COMDAT e arquivos só de dados no build: o jogo foi compilado com `-ffunction-sections`; 42 funções em C/C++, EBOOT idêntico  ✅ 11/12/2026
+
+Pacote T-63. Entram as 8 funções do fim do bloco 36 (`0x08A98A2C`–`0x08A98B30`) e o primeiro arquivo só de
+dados (`crypt_cipher_descriptor.c` da LibTomCrypt). O build segue idêntico com **33 arquivos e 42 funções em
+C/C++** (27 do jogo, 15 da LibTomCrypt); o objdiff dá 42/42 a 100%.
+
+**1. O C++ do jogo foi compilado com `-ffunction-sections`** (complementa P-102).
+- **A pista.** O fim do bloco 36 é um arquivo com um global de uma classe cujos destrutores e virtuais são
+  todos `inline`. A ordem no original é:
+  1. o inicializador estático (`__static_initialization_and_destruction_0`, `0x08A98A2C`, 0x4C B);
+  2. as cópias fora de linha dos destrutores D1 e D0 da subclasse e dos seus três virtuais
+     (`0x08A98A78`–`0x08A98AF0`);
+  3. `_GLOBAL__I_` (`0x08A98AF0`) e `_GLOBAL__D_` (`0x08A98B10`).
+- **Por que isso prova a flag.** O GCC 3.3 põe o inicializador e os `_GLOBAL__` na mesma `.text`, e cada
+  cópia inline numa `.gnu.linkonce.t.<nome>`. Sem a flag, a `.text` é uma seção só, e o linker nunca a
+  corta: o inicializador e o `_GLOBAL__I_` ficariam vizinhos. Com `-ffunction-sections`, cada função é uma
+  `.text.<nome>`, e as seções saem na ordem em que o compilador as emite: a mesma do original, função por
+  função, com os mesmos tamanhos.
+- **Não muda o código.** Os 31 arquivos que já estavam no build continuam idênticos com a flag. O
+  `configure.py` passa a usá-la no C++ do jogo; a LibTomCrypt continua sem ela.
+
+**2. Seções COMDAT.**
+- **O que o arquivo emite.** Uma classe sem função-chave (todos os virtuais `inline` ou puros) tem a vtable
+  emitida como cópia em cada arquivo que a usa (`.gnu.linkonce.r.<_ZTV…>`, no `.rodata`), junto com os
+  destrutores e virtuais que ela referencia (`.gnu.linkonce.t.<nome>`). O linker original manteve só a
+  primeira cópia, na ordem de link.
+- **No arquivo de teste:**
+
+  | Cópia | Onde o original a manteve |
+  |---|---|
+  | D1, D0, `v2`, `v3`, `v4` de `Unk08D33868` (a subclasse) | dentro do próprio arquivo |
+  | D1 e D0 de `Unk08D05550` (a base) | no bloco 35, `0x08A603F4` e `0x08A60404` |
+  | as duas vtables | `0x08D05548` e `0x08D33860`, no `.rodata` |
+
+- **`tools/elf_comdat.py`** roda depois de compilar (`psp_cc.sh --inicio/--fim`), antes do
+  `elf_cst_abs.py`.
+  - **Busca.** Procura as escolhas de cópias mantidas cujos bytes (fora as palavras com relocação)
+    reproduzem `[--inicio, --fim)`, com as seções na ordem do objeto.
+  - **Desempate pelas relocações.** Cada chamada ou slot de vtable para uma cópia mantida tem de apontar
+    para ela no original; para uma descartada, para fora do arquivo. Os dados COMDAT entram nessa
+    conferência no lugar que o código dá a eles.
+  - **No teste, 3 escolhas batem só pelos bytes,** porque `Unk08D05550::~Unk08D05550` e
+    `Unk08D33868::~Unk08D33868` têm o mesmo código: as duas só gravam a vtable da base. Os slots da vtable
+    da base no original (D1 → `0x08A603F4`) eliminam duas. A escolha tem de ser única; senão o build para
+    e lista as candidatas.
+- **O que muda no objeto.**
+  - **Cópia de código mantida:** passa a se chamar `.text.<nome>`, como as outras funções do arquivo.
+  - **Cópia descartada:** vira `.comdat_descartada<nome>`, sem `SHF_ALLOC`. Os símbolos dela viram globais
+    indefinidos com o mesmo nome, e o `splat_config.py` lê o endereço deles no original, como qualquer
+    símbolo de fora.
+  - **Dados COMDAT (vtables):** são sempre descartados e ficam no asm do `.rodata`, como as constantes
+    `float` do P-107. Os bytes são conferidos.
+- **Por que renomear.** Cada problema abaixo apareceu nos testes:
+  - o `ld` põe uma seção que o linker script pede pelo nome mesmo sem `SHF_ALLOC`: as cópias descartadas
+    entraram no meio do código e deslocaram o EBOOT inteiro;
+  - o objdiff pareia `.text.*` com o asm de referência, mas não `.gnu.linkonce.t.*` (5 das 8 funções
+    ficaram de fora até a troca de nome);
+  - o `ld` moderno deduplica `.gnu.linkonce.*` pelo nome entre objetos.
+- **Erro de código:** trocar o corpo de `v4` faz o `elf_comdat.py` parar com "nenhuma escolha de cópias
+  COMDAT reproduz o original".
+
+**3. Arquivo só de dados.**
+- **O problema.** Sem código, nada diz onde os dados ficam.
+- **A solução.** Uma linha do `progress/decompiled.csv` com endereço fora do `.text` é uma **âncora**: dá o
+  endereço e o tamanho de uma seção de dados do arquivo. A mesma âncora serve para dados de um arquivo
+  com código que o código não usa.
+- **O teste.** `crypt_cipher_descriptor.c`, o fonte original da LibTomCrypt 1.17, só define
+  `cipher_descriptor[32]`: 3.072 B, tudo zero, no `.bss`. A âncora é `0x099AD41C,3072`.
+- **A conferência.** Outro arquivo que usa o dado pelo nome tem de concordar com a âncora. Com a âncora em
+  `0x099AD420`, o build para com: "`cipher_descriptor`: `cbc_decrypt+0x84` usa `0x099AD41C` no original,
+  mas o arquivo que o define o põe em `0x099AD420`". Um tamanho errado também para o build.
+- **Ainda não suportado:** símbolo `COMMON` (uma definição sem inicializador, como `ltc_math_descriptor
+  ltc_mp;` em `crypt_ltc_mp_descriptor.c`). Ele não está em seção nenhuma, então a âncora não o alcança.
+
+**4. Mudanças no build:**
+- **Linker script.** Cada objeto C/C++ entra com `(.text .text.*)`, na ordem do objeto. O `configure.py`
+  reescreve o `(.text)` que o `splat` gera.
+- **Várias seções de código.** O `splat_config.py`, o `elf_cst_abs.py` e o `elf_obj.py` (novo
+  `Objeto.codigo()`) tratam o código como uma lista de seções, cada uma no seu lugar.
+- **Funções que o Ghidra não separou.** As cópias COMDAT estavam coladas em `func_08A98A2C`. Agora toda
+  linha do `decompiled.csv` no `.text` vira função no `symbol_addrs.txt` e conta no `progress.py`.
+
+**5. Lições para decompilar:**
+- **Construtor.** Para o construtor da subclasse sair expandido no inicializador, como no original, ele tem
+  de estar escrito na classe (`Unk08D33868() {}`). O construtor implícito sai como `jal` para uma cópia
+  COMDAT.
+- **Destrutor.** Com `virtual ~Unk08D33868() {}` escrito, o GCC emite D1 antes de D0, como no original. Com
+  o implícito, emite D0 antes.
+- **Nomes de graça.** O `operator delete` (`_ZdlPv`, `0x08804858`) ganhou o nome real só por ser chamado
+  pelo D0. Os slots puros da base apontam para `__cxa_pure_virtual`, em `0x08AED5E0`.
+
+**Reproduzir** (WSL, a partir de `rm3-decomp/`):
+
+```
+python3 decomp/configure.py && ninja -C decomp
+~/rm3-toolchain/bin/objdiff-cli report generate -p decomp -o /tmp/report.json
+python3 tools/elf_comdat.py --help
+```

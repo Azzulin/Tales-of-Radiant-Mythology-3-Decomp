@@ -100,7 +100,8 @@ ganha escritor.
       normalizado). Decide se os 6,9 MB de batalha são 6,9 MB de trabalho ou bem menos.
 - [~] 1.4 **Identificar o compilador e as flags:** **compilador identificado** (psp-gcc 1.7.1 da Sony,
       GCC 3.3.3, `-O3 -G0` no C de terceiros; P-101) e **flags do C++ do jogo medidas: `-O2 -G0
-      -fno-exceptions -fno-rtti`** (T-01, 11 funções do jogo idênticas; P-102). Falta: o
+      -fno-exceptions -fno-rtti`** (T-01, 11 funções do jogo idênticas; P-102), mais
+      **`-ffunction-sections`** (T-63, P-NOVO). Falta: o
       `ext`/`ins` (1,6%, T-02).
       Detalhe original: padrões de código (prólogo, *delay slot*,
       `branch-likely`, CIE do `.eh_frame`) contra psp-gcc 3.3.3 / 4.0.x; compilar candidatos da libc
@@ -160,8 +161,9 @@ continua idêntico. O `objdiff` dá 100% nas 12. Antes de abrir os pacotes de de
       **29 funções, 7.312 bytes em C/C++**, build idêntico;
 - [x] T-62 constantes `float` (mescladas pelo linker entre arquivos) e construtores estáticos (P-107):
       **34 funções em C/C++**, build idêntico;
-- [ ] T-63 seções COMDAT do C++ (`.gnu.linkonce`: inline fora de linha, templates, vtables) e arquivos
-      só de dados.
+- [x] T-63 seções COMDAT do C++ (`.gnu.linkonce`: inline fora de linha, templates, vtables) e arquivos
+      só de dados (P-NOVO): o jogo foi compilado com `-ffunction-sections`; **42 funções em C/C++** e um
+      arquivo só de dados, build idêntico. Falta: símbolo `COMMON` (global de C sem inicializador).
 
 Ordem (cada grupo vira um marco):
 
@@ -246,7 +248,9 @@ das unidades de compilação** (`EBOOT_MAP.md`).
    funções em C++ dentro do build idêntico, `objdiff` a 100%.
 7. ~~**T-61, dados por arquivo**~~ **feito em 11/12/2026** (29 funções em C/C++, 15 objetos da LibTomCrypt).
 8. ~~**T-62**~~ **feito em 11/12/2026** (`float` e construtores estáticos; 34 funções em C/C++).
-9. **T-63:** seções COMDAT do C++ e arquivos só de dados; **T-60**, tipos compartilhados. Depois deles, os
+9. ~~**T-63**~~ **feito em 11/12/2026** (cópias COMDAT, `-ffunction-sections`, arquivo só de dados; 42
+   funções em C/C++).
+10. **T-60**, tipos compartilhados. Depois dele, os
    pacotes de decompilação: um por bloco do `EBOOT_MAP.md` (arquivos inteiros), começando pelos blocos
    pequenos. As bibliotecas (M1) já podem entrar: T-08.
 

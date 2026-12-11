@@ -38,8 +38,14 @@ CFLAGS = [
     # LibTomCrypt 1.17 (P-101): compilada da raiz da árvore dela, com os cabeçalhos originais
     ('src/lib/libtomcrypt/', {'.c': '-O3 -G0 -I include/libtomcrypt -I include/libc'}, 'src/'),
     ('src/lib/', {'.c': '-O3 -G0', '.cpp': '-O3 -G0'}, None),                    # outras de terceiros
-    ('src/', {'.c': '-O2 -G0', '.cpp': '-O2 -G0 -fno-exceptions -fno-rtti'}, None),  # o jogo (P-102)
+    # o jogo (P-102); -ffunction-sections: as cópias COMDAT ficam entre as funções do arquivo (P-NOVO)
+    ('src/', {'.c': '-O2 -G0', '.cpp': '-O2 -G0 -fno-exceptions -fno-rtti -ffunction-sections'}, None),
 ]
+# seções de código de um objeto C/C++ no linker script: todas, na ordem em que estão no objeto. O splat só
+# escreve `(.text)`; com -ffunction-sections cada função é uma `.text.<nome>`, e as cópias COMDAT que o
+# original manteve no arquivo (tools/elf_comdat.py as renomeia de `.gnu.linkonce.t.<nome>` para
+# `.text.<nome>`) ficam entre elas.
+SECOES_DE_CODIGO = '.text .text.*'
 
 
 def regra_de(fonte):
@@ -51,27 +57,50 @@ def regra_de(fonte):
     raise SystemExit(f'{fonte}: sem regra de compilação')
 
 
-def inicios_dos_fontes():
-    """{fonte em src/...: endereço da primeira função dele} (progress/decompiled.csv)."""
+def fontes_do_csv():
+    """{fonte em src/...: [(endereço, bytes)]} (progress/decompiled.csv)."""
     import csv
     out = {}
     with open(os.path.join(RAIZ, 'progress', 'decompiled.csv'), encoding='utf-8') as f:
         for r in csv.DictReader(f):
             arq = r['arquivo'].replace('\\', '/')
             if arq.startswith('decomp/src/'):
-                fonte = arq[len('decomp/'):]
-                va = int(r['vaddr'], 16)
-                out[fonte] = min(out.get(fonte, va), va)
+                out.setdefault(arq[len('decomp/'):], []).append((int(r['vaddr'], 16), int(r['bytes'])))
+    return out
+
+
+def inicios_dos_fontes():
+    """{fonte em src/...: (endereço da primeira função dele, fim da última)}. Só as linhas no `.text`: uma
+    linha fora dele ancora dados, e um arquivo só de dados não aparece aqui (T-63)."""
+    spec = json.load(open(os.path.join(AQUI, 'eboot_layout.json'), encoding='utf-8'))
+    t = next(s for s in spec['secoes'] if s['nome'] == '.text')
+    lo, hi = int(t['addr'], 16), int(t['addr'], 16) + int(t['tam'], 16)
+    out = {}
+    for fonte, linhas in fontes_do_csv().items():
+        cod = [(va, n) for va, n in linhas if lo <= va < hi]
+        if cod:
+            out[fonte] = (min(va for va, _n in cod), max(va + n for va, n in cod))
     return out
 
 
 def opcoes_cc(fonte, inicios):
-    """Opções do psp_cc.sh para um fonte: caminho lógico (__FILE__) e endereço no EBOOT (constantes)."""
+    """Opções do psp_cc.sh para um fonte: caminho lógico (__FILE__) e onde o código dele fica no EBOOT
+    (cópias COMDAT, constantes)."""
     _flags, logico = regra_de(fonte)
     op = ['--nome', logico] if logico else []
     if fonte in inicios:
-        op += ['--inicio', f'0x{inicios[fonte]:08X}']
+        ini, fim = inicios[fonte]
+        op += ['--inicio', f'0x{ini:08X}', '--fim', f'0x{fim:08X}']
     return op
+
+
+def linker_script_com_codigo_todo(caminho):
+    """Troca `build/src/<x>.o(.text);` por todas as seções de código do objeto (SECOES_DE_CODIGO)."""
+    ld = open(caminho, encoding='utf-8').read()
+    novo = re.sub(r'(build/src/\S+\.o)\(\.text\);', lambda m: f'{m.group(1)}({SECOES_DE_CODIGO});', ld)
+    if novo != ld:
+        with open(caminho, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(novo)
 
 
 def precompilar():
@@ -79,7 +108,7 @@ def precompilar():
     achar os dados de cada um no original (T-61). O ninja recompila depois, do mesmo jeito."""
     import concurrent.futures
     inicios = inicios_dos_fontes()
-    fontes = set(inicios)
+    fontes = set(fontes_do_csv())
 
     def um(fonte):
         flags, _logico = regra_de(fonte)
@@ -122,6 +151,7 @@ def main():
             rodar([a.python, os.path.join(RAIZ, 'tools', 'splat_psp.py'), 'split', 'rm3_expected.yaml'])
             rodar([a.python, os.path.join(RAIZ, 'tools', 'asm_fixes.py'), 'build/expected/asm'])
 
+    linker_script_com_codigo_todo(os.path.join(AQUI, 'build', 'eboot.ld'))
     ld = open(os.path.join(AQUI, 'build', 'eboot.ld'), encoding='utf-8').read()
     objetos = list(dict.fromkeys(re.findall(r'(build/\S+?\.o)\(', ld)))
     py = shlex.quote(a.python)
@@ -154,7 +184,8 @@ def main():
         if fonte.endswith(('.c', '.cpp')):
             flags, _logico = regra_de(fonte)
             dep = ' | ' + ' '.join(cabecalhos + ['../tools/psp_cc.sh', '../tools/elf_fix_symtab.py',
-                                                 '../tools/elf_cst_abs.py'])
+                                                 '../tools/elf_comdat.py', '../tools/elf_cst_abs.py',
+                                                 '../tools/elf_obj.py'])
             L.append(f'build {o}: cc {fonte}{dep}')
             L.append(f'  cflags = {flags}')
             L.append(f'  nome = {" ".join(opcoes_cc(fonte, inicios))}')

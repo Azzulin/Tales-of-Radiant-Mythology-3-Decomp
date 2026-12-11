@@ -1,27 +1,27 @@
 {
   "eboot": {
-    "functions": 17863,
+    "functions": 17866,
     "named": 828,
-    "decompiled_functions": 34,
-    "decompiled_bytes": 7480,
-    "matched_functions": 772,
-    "matched_bytes": 169780,
+    "decompiled_functions": 42,
+    "decompiled_bytes": 7740,
+    "matched_functions": 780,
+    "matched_bytes": 170040,
     "text_bytes": 3258372,
-    "game_decompiled_pct": 0.03,
-    "matched_pct": 5.21,
-    "named_pct": 4.64
+    "game_decompiled_pct": 0.04,
+    "matched_pct": 5.22,
+    "named_pct": 4.63
   },
   "regions": [
     {
       "region": "Game code",
       "start": "0x08804040",
       "end": "0x08AB0000",
-      "functions": 15826,
+      "functions": 15829,
       "bytes": 2801600,
       "named": 1,
       "decompiled": [
-        19,
-        780
+        27,
+        1040
       ],
       "sdk_matched": [
         0,
@@ -125,9 +125,9 @@
     {
       "phase": 3,
       "title": "Function-by-function decompilation",
-      "done": 2,
+      "done": 3,
       "partial": 1,
-      "open": 6
+      "open": 5
     },
     {
       "phase": 4,

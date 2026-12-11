@@ -29,6 +29,11 @@ struct Unk088065DC {
     char flag;      /* +0x480 */
 };
 
+extern "C" {
+void func_08AAF5D0(void* p);
+void func_08AAF62C(void* p);
+}
+
 /* func_0880B5FC: an object that calls slot 4 of a handler it holds. */
 struct Unk0880B5FCHandler {
     virtual void v0();
@@ -86,6 +91,30 @@ struct Unk0887CE58 {
 /* func_08947278: a vector of three floats. */
 struct Vec3f {
     float x, y, z;
+};
+
+/* Abstract class whose vtable slots start at 0x08D05550 (_ZTV at 0x08D05548): an inline virtual destructor
+ * and three pure virtuals. Every virtual is inline, so it has no key function: each file that needs it
+ * emits the vtable and the destructors as COMDAT copies (.gnu.linkonce). The copies the linker kept are in
+ * block 35 (D1 at 0x08A603F4, D0 at 0x08A60404). */
+class Unk08D05550 {
+public:
+    virtual ~Unk08D05550() {}
+    virtual void v2(void* p) = 0;
+    virtual void v3(void* p) = 0;
+    virtual void v4() = 0;
+};
+
+/* Subclass of Unk08D05550 with vtable slots at 0x08D33868 (_ZTV at 0x08D33860). All inline too: the kept
+ * copies of its destructors and virtuals are inside the file that ends block 36 (0x08A98A78-0x08A98AF0).
+ * One global object of it lives at 0x0991F610. */
+class Unk08D33868 : public Unk08D05550 {
+public:
+    Unk08D33868() {}
+    virtual ~Unk08D33868() {}
+    virtual void v2(void* p) { func_08AAF5D0(p); }
+    virtual void v3(void* p) { func_08AAF62C(p); }
+    virtual void v4() {}
 };
 
 extern "C" {

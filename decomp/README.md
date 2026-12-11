@@ -7,13 +7,15 @@ From here on, every change (a function rewritten in C, a new name, a finer split
 check passing. The problems met on the way and the facts about the ELF format are recorded as P-104
 in [`docs/FINDINGS.md`](../docs/FINDINGS.md).
 
-**Phase 3 has started.** The build already contains **34 functions written in C/C++, in 31 files**,
+**Phase 3 has started.** The build already contains **42 functions written in C/C++, in 33 files**,
 compiled by Sony's toolchain, and the binary is still identical:
-- 19 game functions in 16 C++ files under `src/unknown/`, including `float` code and a static
-  constructor;
-- 15 whole LibTomCrypt objects under `src/lib/libtomcrypt/`, the library's own source, unchanged.
+- 27 game functions in 17 C++ files under `src/unknown/`, including `float` code, static constructors
+  and out-of-line inline functions (COMDAT copies);
+- 15 whole LibTomCrypt objects under `src/lib/libtomcrypt/`, the library's own source, unchanged, plus
+  one LibTomCrypt file that holds only data (`crypt_cipher_descriptor.c`).
 
-Files can own data (`.rodata`, `.data`, `.bss`), use `float` constants and have static constructors.
+Files can own data (`.rodata`, `.data`, `.bss`), use `float` constants, have static constructors, emit
+COMDAT copies (inline functions, vtables), or hold only data.
 `objdiff` compares each C/C++ file against the original, function by function.
 
 Packages: [T-50](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/33) (`splat`
@@ -21,7 +23,8 @@ configuration), [T-51](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-D
 (build), [T-52](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/35) (check),
 [T-53](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/36) (`objdiff`),
 [T-61](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/39) (data per file),
-[T-62](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/41) (floats, static constructors).
+[T-62](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/41) (floats, static constructors),
+[T-63](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/43) (COMDAT, data-only files).
 
 ## Requirements (Linux or WSL)
 
@@ -100,8 +103,8 @@ None of this blocks phase 3. It only means those bytes cannot move yet.
 ## Decompiling a function (phase 3)
 
 1. Write the function in `src/unknown/<address>.cpp`, or in the file named after the source path the
-   binary leaks, if one does. Game code is C++. It is compiled with `-O2 -G0 -fno-exceptions -fno-rtti`
-   (P-102); third-party C under `src/lib/` uses `-O3 -G0` (P-101).
+   binary leaks, if one does. Game code is C++. It is compiled with `-O2 -G0 -fno-exceptions -fno-rtti
+   -ffunction-sections` (P-102, P-NOVO); third-party C under `src/lib/` uses `-O3 -G0` (P-101).
 2. **Types:** use and extend `include/unknown.h`. Never define a struct inside the `.cpp`
    ([CONVENTIONS.md](../CONVENTIONS.md)).
 3. **Names.**
@@ -115,11 +118,14 @@ None of this blocks phase 3. It only means those bytes cannot move yet.
 4. **Register it:** add one row per function to [`progress/decompiled.csv`](../progress/decompiled.csv)
    (`vaddr,bytes,arquivo`). The functions of one file must be neighbours in the binary, and a file must
    not cross an exact file end of the [map](../EBOOT_MAP.md). `tools/splat_config.py` cuts the file out
-   of its assembly block.
+   of its assembly block. Out-of-line inline functions that the original kept inside the file (see
+   below) get a row too, at their place among the others.
 5. **Data.** Nothing to declare. `configure.py` compiles each file first. The generator then finds the
    file's `.rodata` and `.data` in the original, by the addresses its code uses and by the bytes
    (relocated words don't count). The `.bss` is placed by the addresses used. If the compiled data is
-   not in the original, configure stops and says so.
+   not in the original, configure stops and says so. Data that no code of the file uses (or a file
+   with no code at all) needs an **anchor**: a row whose address is outside `.text`, giving the start
+   and size of that data section in the original (`0x099AD41C,3072,decomp/src/lib/…/crypt_cipher_descriptor.c`).
 6. **Build:** `python3 decomp/configure.py && ninja -C decomp`. The check must still say `OK`.
 7. **Compare:** if it is not identical, compare function by function with
    `objdiff-cli report generate -p decomp`, or the `objdiff` GUI on `decomp/`. The *target* is the
@@ -158,9 +164,21 @@ How data is placed (P-106 in `docs/FINDINGS.md`, package T-61):
   global destructor, also `_GLOBAL__D_` and `.dtors`. The generator checks that each entry points to a
   function of the file and exists in the original table. The table itself stays in the assembly.
 
-**Not yet supported** (package [T-63](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/43)):
-- C++ COMDAT sections (`.gnu.linkonce.*`). They hold out-of-line inline functions, template instances
-  and some vtables; the original linker kept only the first copy.
-- Files with data but no functions.
+**COMDAT copies and data-only files** (P-NOVO, package T-63):
+- **`-ffunction-sections`.** The game's C++ was built with it: each function is its own `.text.<name>`
+  section, and the linker script takes a C/C++ object's `(.text .text.*)` in the object's order. Without
+  it, out-of-line inline functions could not sit between a file's static initializer and its
+  `_GLOBAL__I_`, as they do in the original.
+- **COMDAT copies.** A C++ file emits a copy of each inline function that was not inlined, each template
+  instance and each vtable of a class without a key function (`.gnu.linkonce.*`). The original linker
+  kept only the first copy. After compiling, `tools/elf_comdat.py` finds which code copies the original
+  kept inside the file's range: the bytes must match, and every call or vtable slot must point where the
+  original points. The choice must be unique.
+  - A kept copy becomes `.text.<name>`, like the file's other functions.
+  - A dropped copy, and every data copy (vtables), is renamed out of the link. Its symbols become
+    undefined, and their addresses come from the original, like any outside symbol.
+- **Data-only files** are placed by their anchor rows (step 5). If another file uses the data by name,
+  the original address at that use must agree with the anchor.
 
-Configure stops with a clear message when a file needs one of these.
+**Not yet supported:** `COMMON` symbols (a global defined without an initializer in a C file, such as
+LibTomCrypt's `ltc_mp`). Configure stops with a clear message when a file needs one.

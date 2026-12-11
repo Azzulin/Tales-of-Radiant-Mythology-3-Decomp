@@ -11,3 +11,8 @@ the path the library's own build used (`src/...`, which `__FILE__` puts into `.r
 To add another object: copy the `.c` file with its path under `src/` here; add a row per function to
 `progress/decompiled.csv`; then run `python3 decomp/configure.py && ninja -C decomp`. Only objects whose
 every function matches can enter the build (package T-08).
+
+A file with no functions, such as `misc/crypt/crypt_cipher_descriptor.c` (the cipher table, 3,072 bytes
+of `.bss`), gets one row per data section instead: its address and size in the original
+(`0x099AD41C,3072,…`). Files whose table is a `COMMON` symbol (`crypt_ltc_mp_descriptor.c`) can't enter
+yet (`decomp/README.md`).

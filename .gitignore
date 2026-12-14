@@ -35,6 +35,8 @@ ghidra/*.console.txt
 experiments/compiler/third_party/
 # variantes geradas durante uma busca de casamento (ex.: experiments/cpp_flags/try/)
 experiments/*/try/
+# LLM local (tools/llm_decomp.py, T-64): prompts e tentativas contêm o asm do jogo
+experiments/llm/
 
 # --- Python / editores ---
 __pycache__/

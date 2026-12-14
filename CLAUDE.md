@@ -105,6 +105,7 @@ Needed:
 | Every finding with evidence (P-98 onward) | `docs/FINDINGS.md` (pt) |
 | Which source file each part of `.text` comes from | `EBOOT_MAP.md`, `symbols/units.csv` |
 | Build, and **how to decompile a function** | `decomp/README.md` |
+| Decompiling with a local LLM (`tools/llm_decomp.py`), and **how Claude audits its candidates** | `docs/LOCAL_LLM.md` (pt) |
 | Naming, types, file names, PRs | `CONVENTIONS.md` |
 | Contributor setup and rules | `CONTRIBUTING.md` |
 
@@ -190,6 +191,16 @@ Needed:
   in CI (T-60, CONVENTIONS.md "Types").
 - **Not supported yet:** `COMMON` symbols (a C global without an initializer, such as LibTomCrypt's
   `ltc_mp`). Configure stops with a message.
+
+**T-64, local LLM (14/12/2026, #58, claimed by the maintainer).** The maintainer wants a local model to do
+the bulk of the decompilation, with Claude as auditor: don't decompile function by function with Claude
+unless it is a near miss from the loop.
+- **Where things are.** Tools: `tools/llm_decomp.py`, `tools/llm_prompt.md`, `tools/llm_audit.py`. The
+  process, the measurements and the review checklist: `docs/LOCAL_LLM.md`.
+- **Measured.** With `qwen3-coder:30b` on the CPU, prompt v2 matched 6 of 15 functions in 31 min.
+- **The machine.** It is CPU-only, and `.wslconfig` gives WSL 24 GB.
+- **What the queue leaves out.** The 1,081 multiple-inheritance thunks (P-NOVO), and blocks someone else
+  has claimed (`--sem-blocos`).
 
 **Next, in order:**
 1. **Decompilation packages** (`T-1NN` = block NN of `EBOOT_MAP.md`). The first batch is open: the 8

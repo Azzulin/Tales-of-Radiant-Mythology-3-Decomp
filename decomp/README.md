@@ -135,6 +135,17 @@ None of this blocks phase 3. It only means those bytes cannot move yet.
    `objdiff-cli report generate -p decomp`, or the `objdiff` GUI on `decomp/`. The *target* is the
    original assembly of the same range; the *base* is your compiled file.
 
+**With a local LLM** (T-64), `tools/llm_decomp.py` runs steps 1 and 7 in a loop:
+1. a model on your own machine (Ollama, llama.cpp or LM Studio) writes the function;
+2. `tools/psp_cc.sh` compiles it with the game's flags;
+3. the result is compared with the original, and the side-by-side difference goes back to the model,
+   until it matches.
+
+Nothing enters the build that way. A matching candidate goes through `tools/llm_audit.py`, which
+compiles it again and checks that every name it uses points to the address the original has there.
+Then come review and steps 2 to 6, by hand. The process is in
+[`docs/LOCAL_LLM.md`](../docs/LOCAL_LLM.md) (Portuguese). Only use it in a block you have claimed.
+
 How the C/C++ side is built (P-105 in `docs/FINDINGS.md`):
 - **Sony's toolchain.** Each file is compiled by psp-gcc 1.7.1 *and assembled by Sony's assembler
   (binutils 2.14)*. The modern assembler expands `move` and `break` differently, and changes 6 of the

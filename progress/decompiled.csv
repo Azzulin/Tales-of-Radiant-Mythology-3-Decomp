@@ -1,4 +1,6 @@
 vaddr,bytes,arquivo
+0x08804D7C,8,decomp/src/unknown/08804D7C.cpp
+0x088055A0,20,decomp/src/unknown/088055A0.cpp
 0x088065DC,84,decomp/src/unknown/088065DC.cpp
 0x0880B5FC,40,decomp/src/unknown/0880B5FC.cpp
 0x0881B514,32,decomp/src/unknown/0881B514.cpp

@@ -721,7 +721,7 @@ def ja_tentadas(caminho, modelo):
 # --------------------------------------------------------------------------- comandos
 
 def eh_thunk(palavras):
-    """Um thunk não virtual de herança múltipla (P-NOVO, docs/FINDINGS.md): o GCC 3.3 o emite como
+    """Um thunk não virtual de herança múltipla (P-110, docs/FINDINGS.md): o GCC 3.3 o emite como
     função comum, que chama o método com o `this` diminuído do deslocamento da base:
     addiu $sp,-0x10 / sw $ra / jal <método> / addiu $a0,$a0,-N / lw $ra / jr $ra / addiu $sp,0x10.
     Não é código do fonte: sai sozinho quando a classe é reconstruída, por isso a fila o deixa de fora."""
@@ -850,7 +850,7 @@ def main():
     f.add_argument('--sem', default='vfpu,extins', help='marcas do function_features.py a excluir')
     f.add_argument('--folha', action='store_true', help='só funções que não chamam outras')
     f.add_argument('--com-thunks', action='store_true',
-                   help='inclui os thunks de herança múltipla (o compilador os gera: P-NOVO)')
+                   help='inclui os thunks de herança múltipla (o compilador os gera: P-110)')
     f.add_argument('--sem-blocos', help='blocos do EBOOT_MAP.md a pular (o NN do pacote T-1NN), '
                                         'por exemplo os reservados por outra pessoa: 29,101')
     for nome in ('rodar', 'banco'):

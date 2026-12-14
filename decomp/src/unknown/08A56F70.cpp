@@ -6,7 +6,7 @@
 // Still in assembly: the static initializer (0x08A573A8) and _GLOBAL__I_ (0x08A57400). The labels of the
 // table come from string pointers of another file, so they are not constant. The original keeps the rest
 // of the table as static data and stores only the four labels at startup; psp-gcc 1.7.1 (GCC 3.3.3)
-// initializes the whole table at startup and puts it in .bss (P-NOVO). Here the table holds only its
+// initializes the whole table at startup and puts it in .bss (P-109). Here the table holds only its
 // static part, which is what the original .data has; NON_MATCHING shows the probable source.
 #include "unknown.h"
 

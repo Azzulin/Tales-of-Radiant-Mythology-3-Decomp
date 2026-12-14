@@ -2,13 +2,13 @@
   "eboot": {
     "functions": 17868,
     "named": 828,
-    "decompiled_functions": 49,
-    "decompiled_bytes": 8848,
-    "matched_functions": 787,
-    "matched_bytes": 171148,
+    "decompiled_functions": 88,
+    "decompiled_bytes": 9160,
+    "matched_functions": 826,
+    "matched_bytes": 171460,
     "text_bytes": 3258372,
-    "game_decompiled_pct": 0.08,
-    "matched_pct": 5.25,
+    "game_decompiled_pct": 0.09,
+    "matched_pct": 5.26,
     "named_pct": 4.63
   },
   "regions": [
@@ -20,8 +20,8 @@
       "bytes": 2801600,
       "named": 1,
       "decompiled": [
-        34,
-        2148
+        73,
+        2460
       ],
       "sdk_matched": [
         0,

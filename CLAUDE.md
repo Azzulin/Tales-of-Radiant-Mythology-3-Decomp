@@ -180,13 +180,13 @@ Needed:
 **As of 14/12/2026**
 
 - **Phase:** 3. M0 reached.
-- **In the build:** 49 functions in C/C++ in 36 files:
-  - 34 game functions in 20 files in `decomp/src/unknown/`, including out-of-line inline functions
-    (COMDAT copies, `08A98A2C.cpp`), 5 of the 7 of block 29 (T-129) and the first 2 written by the local
-    LLM loop (T-64);
+- **In the build:** 88 functions in C/C++ in 63 files:
+  - 73 game functions in 47 files in `decomp/src/unknown/`, including out-of-line inline functions
+    (COMDAT copies, `08A98A2C.cpp`), 5 of the 7 of block 29 (T-129), and 41 written by the local LLM
+    loop (T-64, then T-65's first batch);
   - 15 whole LibTomCrypt objects in `decomp/src/lib/libtomcrypt/`, the library's own source, plus one
     data-only file (`misc/crypt/crypt_cipher_descriptor.c`).
-- **objdiff:** 49/49. Findings go up to P-110.
+- **objdiff:** 88/88. Findings go up to P-110.
 - **Done:** T-01, T-03, T-50, T-51, T-52, T-53, T-60, T-61, T-62, T-63, T-64. In progress: T-129
   (maintainer, 5 of 7 functions).
 - **Types:** one header per type in `decomp/include/unknown/`, `RM3_OFFSET` checks, `tools/check_types.py`
@@ -203,11 +203,13 @@ near miss from the loop.
 - **The machine.** It is CPU-only, and `.wslconfig` gives WSL 24 GB.
 - **What the queue leaves out.** The 1,081 multiple-inheritance thunks (P-110), and blocks someone else
   has claimed (`--sem-blocos`).
-- **First queue run** (14/12/2026, on the maintainer's machine): the 300 smallest functions, all of 8 B.
-  The candidates sit in the git-ignored `experiments/llm/`. Next: `tools/llm_audit.py --todos`, review,
-  and pull requests of 20 to 50 functions that cite each block's package. The 1,269 functions of 8 B are
-  mostly getters, setters and empty functions; 87 of them are pointed to from data (vtable slots?), and
-  the audit flags those.
+- **First queue run** (14/12/2026, on the maintainer's machine). It took the 300 smallest functions, all
+  of 8 B. All 300 matched, in about 1.5 h. The candidates are in the git-ignored `experiments/llm/`.
+- **What went in.** T-65 (#62) brings them into the build in reviewed batches:
+  - batch 1 has the 39 that need nothing outside their own file (`tools/llm_integrate.py`);
+  - 223 accessors wait for their classes, by the maintainer's decision (`docs/LOCAL_LLM.md` section 6);
+  - 36 more are pointed to from data, probably vtable slots, and wait for their classes too.
+- **Next run.** Continue the queue past the 300 already tried; the loop skips them by itself.
 
 **Next, in order:**
 1. **Decompilation packages** (`T-1NN` = block NN of `EBOOT_MAP.md`). The first batch is open: the 8

@@ -16,7 +16,7 @@ própria máquina, em laço com o compilador da Sony. O Claude, que é pago, ent
 | 2. Propor C++ e corrigir pela diferença | LLM local | CPU, sem pagar nada | `tools/llm_decomp.py rodar --aplicar` |
 | 3. Provar que casa | psp-gcc 1.7.1 + comparação | nenhum | dentro do laço, a cada tentativa |
 | 4. Auditoria mecânica | máquina | nenhum | `tools/llm_audit.py --todos` |
-| 5. Revisão e integração | Claude | tokens, poucos por função | a lista da seção 6 |
+| 5. Revisão e integração | Claude | tokens, poucos por função | a lista da seção 6; `tools/llm_integrate.py` para os sem tipo |
 | 6. Prova final | build | nenhum | `configure.py` + `ninja` → `OK`, objdiff |
 
 Nenhum candidato entra no build sem passar pelas etapas 4, 5 e 6. O laço grava só em
@@ -170,6 +170,31 @@ terminar, porque a diferença já diz onde mexer. Outra saída é rodar de novo 
 é falha.
 
 ## 6. A revisão do Claude, função por função
+
+**O lote que não pede nada além do próprio arquivo.** `tools/llm_integrate.py` faz os passos 3 a 6
+sozinho para os candidatos que a auditoria aprova sem nenhum achado. São funções vazias, `return` de
+constante, aritmética só com os argumentos: sem tipo novo, sem declaração, sem aviso.
+- **O que ele faz.**
+  - Põe funções vizinhas no mesmo arquivo.
+  - Muda só a forma, nunca o código: tira `(void)` e o `return;` final.
+  - Escreve as linhas do `decompiled.csv`.
+  - Sem `--aplicar` só mostra.
+- **Depois dele.** A revisão continua: ler o diff função por função (passos 2 e 5), depois os
+  passos 7 e 8.
+- **Pacotes.** `--sem-blocos` pula os blocos que têm pacote de outra pessoa ou aberto a contribuidores,
+  como a `fila`.
+
+**Getters e setters esperam** (decisão do mantenedor, 14/12/2026).
+- **O tamanho.** Das funções de 8 B, uns dois terços leem ou gravam um campo de um ponteiro, e cada uma
+  pediria um cabeçalho `UnkXXXXXXXX.h` de um campo só.
+- **Por que esperar.** Nada prova que duas delas são o mesmo tipo (CONVENTIONS.md, "Two views of one
+  type"), e seriam centenas de visões minúsculas para juntar depois.
+- **Quando entram.** Junto com a classe, quando um construtor, uma vtable ou o código que passa o
+  ponteiro mostrar o tipo inteiro.
+
+Os candidatos casados ficam em `experiments/llm/`. Rodar o laço de novo não refaz a função.
+
+Os outros candidatos passam pela lista abaixo, à mão.
 
 1. **`llm_audit.py` sem `ERRO`.**
 2. **Ler o C como código de gente.**

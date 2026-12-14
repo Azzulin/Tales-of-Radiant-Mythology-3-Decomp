@@ -94,7 +94,8 @@ rm3-decomp/
                          compare_function, match_object, manual_names, progress, function_features,
                          unit_map, splat_config, splat_psp, asm_fixes, elf_pack, elf_obj,
                          psp_cc.sh, elf_fix_symtab, elf_cst_abs, setup_wsl.sh, setup_windows.ps1,
-                         llm_decomp + llm_prompt.md + llm_audit (LLM local, docs/LOCAL_LLM.md)
+                         llm_decomp + llm_prompt.md + llm_audit + llm_integrate (LLM local,
+                         docs/LOCAL_LLM.md)
   symbols/               versionado: nids_ppsspp_v1.20.4.csv, eboot.csv (endereço, nome, origem),
                          ghidra_functions.csv (lista do Ghidra), manual_names.csv (nomes dados à mão),
                          units.csv (os blocos do EBOOT_MAP.md)

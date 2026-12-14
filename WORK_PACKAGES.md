@@ -114,6 +114,7 @@ request. All are **open, 1 owner**. Naming rules: [`CONVENTIONS.md`](CONVENTIONS
   | [T-62](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/41) | `float` constants (merged across files by the original linker), static constructors | **done** |
   | [T-63](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/43) | C++ COMDAT sections (`.gnu.linkonce`: out-of-line inline functions, templates, vtables) and data-only files | **done** |
   | [T-64](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/58) | Decompiling with a local LLM: proposal loop, mechanical audit, review ([`docs/LOCAL_LLM.md`](docs/LOCAL_LLM.md)) | **done** |
+  | [T-65](https://github.com/Azzulin/Tales-of-Radiant-Mythology-3-Decomp/issues/62) | Local LLM output, in reviewed batches (never in a claimed block, nor in one whose package is open) | maintainer |
 
   **Libraries can enter the build now:** a LibTomCrypt object whose every function matches goes in as
   its original source (`decomp/src/lib/libtomcrypt/`); 15 are in. That is package T-08.

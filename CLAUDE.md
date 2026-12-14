@@ -177,30 +177,37 @@ Needed:
 
 ## 8. Where things stand: update this section at the end of every session
 
-**As of 11/12/2026 (end of day)**
+**As of 14/12/2026**
 
 - **Phase:** 3. M0 reached.
-- **In the build:** 42 functions in C/C++ in 33 files:
-  - 27 game functions in 17 files in `decomp/src/unknown/`, including out-of-line inline functions
-    (COMDAT copies, `08A98A2C.cpp`);
+- **In the build:** 49 functions in C/C++ in 36 files:
+  - 34 game functions in 20 files in `decomp/src/unknown/`, including out-of-line inline functions
+    (COMDAT copies, `08A98A2C.cpp`), 5 of the 7 of block 29 (T-129) and the first 2 written by the local
+    LLM loop (T-64);
   - 15 whole LibTomCrypt objects in `decomp/src/lib/libtomcrypt/`, the library's own source, plus one
     data-only file (`misc/crypt/crypt_cipher_descriptor.c`).
-- **objdiff:** 42/42. Findings go up to P-108.
-- **Done:** T-01, T-03, T-50, T-51, T-52, T-53, T-60, T-61, T-62, T-63.
+- **objdiff:** 49/49. Findings go up to P-110.
+- **Done:** T-01, T-03, T-50, T-51, T-52, T-53, T-60, T-61, T-62, T-63, T-64. In progress: T-129
+  (maintainer, 5 of 7 functions).
 - **Types:** one header per type in `decomp/include/unknown/`, `RM3_OFFSET` checks, `tools/check_types.py`
   in CI (T-60, CONVENTIONS.md "Types").
 - **Not supported yet:** `COMMON` symbols (a C global without an initializer, such as LibTomCrypt's
   `ltc_mp`). Configure stops with a message.
 
-**T-64, local LLM (14/12/2026, #58, claimed by the maintainer).** The maintainer wants a local model to do
-the bulk of the decompilation, with Claude as auditor: don't decompile function by function with Claude
-unless it is a near miss from the loop.
+**Local LLM (T-64, done 14/12/2026, #58).** The maintainer wants a local model to do the bulk of the
+decompilation, with Claude as auditor: don't decompile function by function with Claude unless it is a
+near miss from the loop.
 - **Where things are.** Tools: `tools/llm_decomp.py`, `tools/llm_prompt.md`, `tools/llm_audit.py`. The
   process, the measurements and the review checklist: `docs/LOCAL_LLM.md`.
 - **Measured.** With `qwen3-coder:30b` on the CPU, prompt v2 matched 6 of 15 functions in 31 min.
 - **The machine.** It is CPU-only, and `.wslconfig` gives WSL 24 GB.
-- **What the queue leaves out.** The 1,081 multiple-inheritance thunks (P-NOVO), and blocks someone else
+- **What the queue leaves out.** The 1,081 multiple-inheritance thunks (P-110), and blocks someone else
   has claimed (`--sem-blocos`).
+- **First queue run** (14/12/2026, on the maintainer's machine): the 300 smallest functions, all of 8 B.
+  The candidates sit in the git-ignored `experiments/llm/`. Next: `tools/llm_audit.py --todos`, review,
+  and pull requests of 20 to 50 functions that cite each block's package. The 1,269 functions of 8 B are
+  mostly getters, setters and empty functions; 87 of them are pointed to from data (vtable slots?), and
+  the audit flags those.
 
 **Next, in order:**
 1. **Decompilation packages** (`T-1NN` = block NN of `EBOOT_MAP.md`). The first batch is open: the 8

@@ -49,7 +49,7 @@ decrypted dump of its `EBOOT.BIN` (see [Getting started](#getting-started)).
 | 0. Foundation | 4 | 0 | 1 |
 | 1. Binary map (Ghidra, compiler ID) | 1 | 3 | 1 |
 | 2. Build skeleton (byte-identical asm build) | 4 | 0 | 0 |
-| 3. Function-by-function decompilation ◀ current | 4 | 0 | 5 |
+| 3. Function-by-function decompilation ◀ current | 5 | 0 | 5 |
 | 4. Port / mods | 0 | 0 | 2 |
 | 5. Translation | 0 | 0 | 3 |
 
@@ -81,7 +81,7 @@ is out of date. History is kept in [`progress/history.csv`](progress/history.csv
 | Language | C++ (game code compiled without exceptions) plus C libraries |
 | Compiler | **Sony psp-gcc, GCC 3.3.3 (Allegrex), package 1.7.1**, flags **`-O3 -G0`** for third-party C. The game declares SDK 6.03 and compiler `0x00030306` (3.3.6); the original compiler also emits Allegrex `ext`/`ins`, which 3.3.3 does not (affects 1.6% of game functions). Flags for the game's own C++: **`-O2 -G0 -fno-exceptions -fno-rtti -ffunction-sections`** (11 game functions match, P-102, `experiments/cpp_flags/`; the last flag shows in where out-of-line inline functions sit, P-108) |
 | Text engine | `src/sys/gui/FontCache.cpp` on top of Sony's `sceLibFont` (8 imports named) |
-| Build | **Milestone M0:** the EBOOT builds from assembly, byte-identical to the original ([`decomp/README.md`](decomp/README.md), P-104). **Phase 3 has started:** 42 functions are C/C++ inside that build (27 game functions, including `float` code, static constructors and out-of-line inline functions, and 15 whole LibTomCrypt objects from the library's own source, plus one data-only LibTomCrypt file), compiled by Sony's toolchain, and it is still identical |
+| Build | **Milestone M0:** the EBOOT builds from assembly, byte-identical to the original ([`decomp/README.md`](decomp/README.md), P-104). **Phase 3 has started:** 49 functions are C/C++ inside that build (34 game functions, including `float` code, static constructors and out-of-line inline functions, and 15 whole LibTomCrypt objects from the library's own source, plus one data-only LibTomCrypt file), compiled by Sony's toolchain, and it is still identical |
 | Code map | [`EBOOT_MAP.md`](EBOOT_MAP.md): every range of `.text` belongs to the game or a library (LibTomCrypt, libstdc++, libsupc++, libm, libgcc, newlib), or is marked unassigned. 281 exact file ends, 282 blocks of whole files (T-03, P-103) |
 
 Details, with how each fact was verified: [`SURVEY.md`](SURVEY.md) (survey) and

@@ -166,6 +166,10 @@ continua idêntico. O `objdiff` dá 100% nas 12. Antes de abrir os pacotes de de
 - [x] T-63 seções COMDAT do C++ (`.gnu.linkonce`: inline fora de linha, templates, vtables) e arquivos
       só de dados (P-108): o jogo foi compilado com `-ffunction-sections`; **42 funções em C/C++** e um
       arquivo só de dados, build idêntico. Falta: símbolo `COMMON` (global de C sem inicializador).
+- [x] T-64 decompilação com LLM local (`docs/LOCAL_LLM.md`): o modelo na máquina do mantenedor propõe,
+      o psp-gcc prova, a auditoria (`tools/llm_audit.py`) e a revisão do Claude decidem o que entra. As 2
+      primeiras funções do laço estão no build (**49 funções em C/C++**). Achado no caminho: 1.081 funções
+      de 28 B são thunks de herança múltipla, que saem da classe (P-110).
 
 Ordem (cada grupo vira um marco):
 
@@ -231,7 +235,7 @@ Com o código do texto em C (M2), os limites deixam de ser paredes e passam a se
 | Módulos carregados em tempo de execução | cada `battle_prx` é um programa Ghidra próprio, no endereço observado no PPSSPP |
 | A tradução parada por muito tempo (ela só entra no fim, D4) | a `en35` continua publicada no repositório da tradução para quem quer jogar agora (a decomp não a usa, D12); nada do projeto de tradução é apagado |
 
-## 6. Próximos passos (atualizado 11/12/2026, fim do dia)
+## 6. Próximos passos (atualizado 14/12/2026)
 
 Feito: Fase 0 inteira (0.5, a cópia de segurança, é com o mantenedor); 1.1 para o EBOOT; 1.2 para
 importações, libc, exportações, FDE e bibliotecas; **1.4: compilador identificado** (P-101); **1.5: mapa
@@ -258,6 +262,9 @@ das unidades de compilação** (`EBOOT_MAP.md`).
    **Primeiro lote aberto em 11/12/2026:** os 8 menores blocos (T-101, T-113, T-128, T-129, T-131, T-133,
    T-134, T-136; issues #49 a #56). Abrir mais à medida que esses voltarem; o bloco 3 (1,3 MB) precisa ser
    dividido em faixas antes. As bibliotecas (M1) já podem entrar: T-08.
+12. ~~**T-64, LLM local**~~ **feito em 14/12/2026** (o laço, a auditoria e as 2 primeiras funções; P-110).
+   Daqui em diante, o laço produz candidatos em lote. Cada lote passa pela auditoria e pela revisão e
+   entra em PRs de 20 a 50 funções, sem tocar em bloco reservado por outra pessoa.
 
 T-01, T-02 e T-04 são pacotes abertos a contribuidores (`WORK_PACKAGES.md`): antes de começar um deles, o
 mantenedor também se atribui na issue, como qualquer um (`ORGANIZATION.md` §2.2).

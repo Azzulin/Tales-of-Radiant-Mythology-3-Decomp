@@ -642,7 +642,7 @@ python3 decomp/configure.py && ninja -C decomp
 python3 tools/elf_comdat.py --help
 ```
 
-## P-NOVO — O compilador original separa o inicializador de um agregado com campos não constantes; o psp-gcc 1.7.1 não. E um `operator new` de classe declarado `throw()`  ✅ 11/12/2026
+## P-109 — O compilador original separa o inicializador de um agregado com campos não constantes; o psp-gcc 1.7.1 não. E um `operator new` de classe declarado `throw()`  ✅ 11/12/2026
 
 Pacote T-129 (bloco 29). Entram 5 das 7 funções do bloco (952 de 1.200 B) e a tabela de dados dele.
 
@@ -694,7 +694,7 @@ python3 decomp/configure.py && ninja -C decomp
 ~/rm3-toolchain/bin/objdiff-cli report generate -p decomp -o /tmp/report.json
 ```
 
-## P-NOVO — 1.081 funções de 28 B são thunks de herança múltipla, que o psp-gcc 1.7.1 emite como função comum: não se decompilam, saem da classe  ✅ 14/12/2026
+## P-110 — 1.081 funções de 28 B são thunks de herança múltipla, que o psp-gcc 1.7.1 emite como função comum: não se decompilam, saem da classe  ✅ 14/12/2026
 
 Pacote T-64 (LLM local). Achado ao montar a fila do laço: em ordem de tamanho, ela chegaria a centenas de
 funções iguais a esta, mudando só o destino do `jal` e o `N`:

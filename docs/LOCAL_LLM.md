@@ -109,7 +109,7 @@ nohup ~/rm3-venv/bin/python tools/llm_decomp.py rodar --fila experiments/llm/fil
   (`--sem-blocos 29,31`). Um bloco do próprio mantenedor pode entrar na fila.
 - **`fila`** lista as funções do jogo que ainda são asm, das menores para as maiores. Ficam de fora:
   - as que usam VFPU ou `ext`/`ins`, que o GCC 3.3.3 não emite (T-02);
-  - os 1.081 thunks de herança múltipla, que o compilador gera sozinho (P-NOVO do T-64 em
+  - os 1.081 thunks de herança múltipla, que o compilador gera sozinho (P-110 em
     `docs/FINDINGS.md`; `--com-thunks` os inclui).
 
   Em 14/12/2026 sobravam 7.991 funções de até 120 bytes, das quais 1.269 de 8 bytes vêm primeiro.

@@ -693,3 +693,62 @@ Pacote T-129 (bloco 29). Entram 5 das 7 funções do bloco (952 de 1.200 B) e a 
 python3 decomp/configure.py && ninja -C decomp
 ~/rm3-toolchain/bin/objdiff-cli report generate -p decomp -o /tmp/report.json
 ```
+
+## P-NOVO — 1.081 funções de 28 B são thunks de herança múltipla, que o psp-gcc 1.7.1 emite como função comum: não se decompilam, saem da classe  ✅ 14/12/2026
+
+Pacote T-64 (LLM local). Achado ao montar a fila do laço: em ordem de tamanho, ela chegaria a centenas de
+funções iguais a esta, mudando só o destino do `jal` e o `N`:
+
+```
+addiu $sp, $sp, -0x10
+sw    $ra, 0x0($sp)
+jal   <método>
+addiu $a0, $a0, -N      # no delay slot: o this diminuído do deslocamento da base
+lw    $ra, 0x0($sp)
+jr    $ra
+addiu $sp, $sp, 0x10
+```
+
+**1. Quantas são, e quem aponta para elas.**
+- Das funções do jogo ainda em asm, **1.227** têm esse formato. Com `N` **negativo**, são **1.081**, e
+  **todas** (100%) são apontadas por uma palavra do `.rodata`/`.data` do original: são slots de vtable.
+- Com `N` positivo são 146, e só 17 (11%) são apontadas por dados. Essas são, quase todas, funções comuns
+  que chamam um método de um membro (`this->m_50.f()`), que o GCC 3.3 também não transforma em salto.
+- O deslocamento mais comum é `-0xAC` (769 funções), depois `-0x100` (130) e `-0x140` (76).
+
+**2. O que o compilador faz.** Uma classe com duas bases polimórficas, que sobrescreve um virtual da
+segunda base, compilada com as flags do jogo (P-102, P-108):
+
+```cpp
+struct A { virtual void f(); int a[42]; };
+struct B { virtual void g(); int b; };
+struct C : A, B { virtual void g(); int c; };
+void C::g() { c = 1; }
+```
+
+gera, além de `_ZN1C1gEv`, o thunk `_ZThn172_N1C1gEv` em `.gnu.linkonce.t._ZThn172_N1C1gEv`: as mesmas 7
+instruções, com `addiu $a0, $a0, -0xAC` (172 = o deslocamento de `B` dentro de `C`). O psp-gcc 1.7.1 não
+escreve o thunk como um salto com o `this` ajustado: emite uma função comum, com quadro e `jal`.
+
+**3. Consequências.**
+- **Não se escreve um thunk à mão.** Escrito como `func_X` que chama `func_Y(this - 0xAC)`, ele casaria
+  byte a byte e enganaria quem viesse depois: o fonte original não tem essa função. O thunk sai sozinho
+  quando a hierarquia da classe é declarada e o virtual é definido, como cópia COMDAT, que o build já
+  trata (P-108).
+- **Cada thunk é uma pista de tipo.** O `N` é o deslocamento de uma base dentro da classe, e o slot que
+  aponta para ele está na vtable secundária dessa base.
+- **A fila do laço os deixa de fora** (`tools/llm_decomp.py fila`, função `eh_thunk`; `--com-thunks`
+  inclui). A auditoria (`tools/llm_audit.py`) avisa quando qualquer candidato é apontado por dados do
+  original. Das 1.269 funções de 8 B ainda em asm, 87 (6%) são apontadas assim.
+
+**Reproduzir** (WSL, a partir de `rm3-decomp/`, com `decomp/configure.py` já rodado):
+
+```
+~/rm3-venv/bin/python tools/llm_decomp.py fila --n 0 --max 64                 # 4.945 funções
+~/rm3-venv/bin/python tools/llm_decomp.py fila --n 0 --max 64 --com-thunks    # 6.026: 1.081 thunks
+```
+
+O teste do item 2: salvar a classe num `.cpp` numa pasta temporária do Linux, compilar com
+`bash tools/psp_cc.sh t.o t.cpp -O2 -G0 -fno-exceptions -fno-rtti -ffunction-sections` e listar as seções do
+objeto com `python3 tools/elf_obj.py t.o`: aparece `.gnu.linkonce.t._ZThn172_N1C1gEv`, de 28 B, com uma
+relocação (o `jal`).

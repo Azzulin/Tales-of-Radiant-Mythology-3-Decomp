@@ -2,10 +2,10 @@
   "eboot": {
     "functions": 17868,
     "named": 828,
-    "decompiled_functions": 47,
-    "decompiled_bytes": 8820,
-    "matched_functions": 785,
-    "matched_bytes": 171120,
+    "decompiled_functions": 49,
+    "decompiled_bytes": 8848,
+    "matched_functions": 787,
+    "matched_bytes": 171148,
     "text_bytes": 3258372,
     "game_decompiled_pct": 0.08,
     "matched_pct": 5.25,
@@ -20,8 +20,8 @@
       "bytes": 2801600,
       "named": 1,
       "decompiled": [
-        32,
-        2120
+        34,
+        2148
       ],
       "sdk_matched": [
         0,

@@ -44,6 +44,8 @@ extern const char* D_08D65838;   /* string pointers of another file that block 2
 extern const char* D_08D6583C;
 extern const char* D_08D65840;
 extern const char* D_08D65844;
+extern int D_08D9A11C;   /* the pair that func_088055A0 sets */
+extern int D_08D9A120;
 }
 
 #endif
